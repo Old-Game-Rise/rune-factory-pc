@@ -283,6 +283,23 @@ rule 8 — renaming needs confidence >= medium + approval). Note: `Function
 .getBody()` returns `AddressSetView`; use `getNumAddresses()` for body size
 (not `getLength()`, which is on `AddressRange`).
 
+### Task E1 (2026-12-22): ARM7 import script created
+
+`analysis/scripts/import_arm7.java` — Ghidra 12.2 Java script, modeled on
+`import_arm9.java` (Task D2/D3) with ARM7 parameters: program `arm7` in
+project folder `/arm7`, load address 0x02380000, language ARM:LE:32:v4t
+(id verified present in `Ghidra/Processors/ARM/data/languages/ARM.ldefs`,
+line 388: "Generic ARM/Thumb v4 little endian (T-variant)"). Imports
+`extracted/arm7.bin` (166,336 B, sha256 `50437f37...161`, STATE.md "Extracted
+Binary Hashes") via `ProgramLoader.builder()` + `BinaryLoader` with
+`-loader-baseAddr` (D3-corrected option name). Refuses to clobber an existing
+program; warns if first block != 0x02380000 or size != file length. Does NOT
+run analysis (E3) or export functions (E4). Compiles cleanly against the
+installed Ghidra 12.2 jars with JDK 25 (`/usr/lib/jvm/java-25-openjdk/bin/javac`;
+classpath = Framework + Ghidra/Framework + Ghidra/Features jars —
+`ProgramLoader`/`GhidraScript` live in `Ghidra/Features/Base/lib/Base.jar`,
+NOT in Framework). Not yet executed — execution is Task E2.
+
 ## Extraction Status
 
 ### Extracted

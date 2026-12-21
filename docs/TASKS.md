@@ -55,8 +55,9 @@
 - [x] **Task D3**: Import ARM9 with correct base address and processor
   - **Done when**: Ghidra project created with ARM9 at 0x02000000, ARM:LE:32:v5t
   - Note (2026-12-21): Done — project `build/rf`, program `/arm9/arm9`, language ARM:LE:32:v5t, 1 block `ram` 0x02000000..0x02122db7 (0x122db8 B). Import script bug fixed (loader arg must be `-loader-baseAddr`, not `-baseAddr`); bad first import deleted via `analysis/scripts/remove_arm9.java`; verified with `analysis/scripts/verify_import.java`. Details in STATE.md "Task D3".
-- [ ] **Task D4**: Add ITCM, DTCM, and IO memory blocks in Ghidra
+- [x] **Task D4**: Add ITCM, DTCM, and IO memory blocks in Ghidra
   - **Done when**: memory map includes ITCM, DTCM, and IO blocks
+  - Note (2026-12-21): Done via `analysis/scripts/add_mem_blocks.java` — ITCM 0x00000000..0x00007fff (R-X, 32KB GBATEK), DTCM 0x027e0000..0x027e3fff (RW-, game base per Task C1), IO 0x04000000..0x04000fff (RWX volatile; 4KB size HYPOTHESIS). All uninitialized. Details in STATE.md "Task D4".
 - [ ] **Task D5**: Run auto-analysis on ARM9
   - **Done when**: auto-analysis completes without errors
 - [ ] **Task D6**: Export function list to report

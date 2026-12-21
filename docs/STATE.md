@@ -204,6 +204,26 @@ Result (verified by `analysis/scripts/verify_import.java`):
   script dirs, and `-import` must not be used with a bare `-postScript` here
   (it consumed `-postScript` as the import path).
 
+### Task D4 (2026-12-21): ITCM/DTCM/IO memory blocks added
+
+`analysis/scripts/add_mem_blocks.java` — adds three blocks to `/arm9/arm9`
+(idempotent: skips existing names; runs inside a `program.startTransaction`):
+
+| Block | Range | Perm | Evidence |
+|-------|-------|------|----------|
+| ITCM | 0x00000000..0x00007fff (32KB) | R-X | GBATEK NDS9 map: ITCM 32KB @ 0x00000000, fixed not moveable (`docs/reference/notes/memory-map-tcm.md`) |
+| DTCM | 0x027e0000..0x027e3fff (16KB) | RW- | Game's actual DTCM base, Task C1 VERIFIED (startup zeroes it, SP inside, IRQ slot 0x027e3ffc); GBATEK default 0x027c0000 NOT used |
+| IO | 0x04000000..0x04000fff (4KB) | RWX, volatile | GBATEK ARM9 I/O ports @ 0x04000000; **4KB size is HYPOTHESIS** (PU region 0 is 64MB; expand later if needed) |
+
+All three uninitialized (no file backing; runtime contents). Verified via
+script output: 4 blocks total (ITCM, ram, DTCM, IO). Ghidra 12.2 API notes:
+`Memory.createUninitializedBlock(name, start, size, overlay)` (not
+`createBlock` — that takes an existing MemoryBlock template); headless scripts
+must wrap DB writes in `int id = program.startTransaction(...)` /
+`program.endTransaction(id, true)`. Overlapping blocks are rejected by
+`MemoryMapDB.checkRange` — DTCM at the game base avoids all conflicts.
+Next: D5 (auto-analysis), D6 (function export).
+
 ## Extraction Status
 
 ### Extracted

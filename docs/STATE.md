@@ -439,6 +439,20 @@ stored pointers — HYPOTHESIS: analyzer artifacts / computed access; revisit
 in Phase G/H. Implication: ARM7 code doesn't reference strings via absolute
 pointers (consistent with firmware/glue role).
 
+### Task F Validation (2026-12-22, `python3 tools/validate_task_f.py`)
+
+All 29 checks PASS — Phase F validated. Re-checked against ground truth:
+F1 `arm9_strings.txt` well-formed, counts 569 ASCII + 24 UTF16LE match
+STATE.md, all 593 strings byte-match `extracted/arm9.bin` at
+(addr − 0x02000000); F2 same vs `extracted/arm7.bin` (10 + 3), ASCII set
+identical to `strings -n 4`; F3 report 21 sections, all bytes-verified,
+every pointer count re-derived independently from arm9.bin (match), all
+section addresses present in the strings export; F4 same vs arm7.bin
+(13 sections, 0 occurrences confirmed). All 4 Phase F scripts exist.
+Note: first validator run had 1 FAIL — its own range guard demanded 64
+bytes of tail slack and flagged `2.78.00` @ 0x23a8998 (40 B from end of
+arm7.bin); guard fixed to exact string length, re-run 29/29 PASS.
+
 ## Extraction Status
 
 ### Extracted

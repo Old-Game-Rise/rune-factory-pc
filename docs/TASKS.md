@@ -83,8 +83,16 @@
   - Note (2026-12-22): Done via `analysis/scripts/export_functions_arm7.java` —
     `analysis/reports/arm7_functions.csv` with 489 functions (address,name,
     size_bytes), sorted by address; matches E3 count. Details in STATE.md "Task E4".
-- [ ] **Task E5**: Import overlays into Ghidra (if applicable)
+- [x] **Task E5**: Import overlays into Ghidra (if applicable)
   - **Done when**: overlays imported or strategy documented
+  - Note (2026-12-22): Done — `analysis/scripts/import_overlays.java` imported
+    `overlay_0.bin` (0x8bce0 B @ 0x022d0000, ARM:LE:32:v5t) and `overlay_1.bin`
+    (32 B @ 0x02400000) as programs `/overlay_0/overlay_0` and
+    `/overlay_1/overlay_1` in project `build/rf`. ARM7 overlay table absent
+    (header 0x58/0x5C = 0/0), so no ARM7 overlays. Verified by
+    `analysis/scripts/verify_overlays.java` (addr/size/first-word all OK).
+    Auto-analysis of overlays not yet run (separate task). Details in STATE.md
+    "Task E5".
 
 ## Phase F: Auto-Analysis Exports
 

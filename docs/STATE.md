@@ -343,6 +343,24 @@ FUN_023949e4 (1,484 B), FUN_02393fc4 (1,308 B), FUN_023a7158 (1,200 B),
 FUN_0239346c (1,004 B). Names are Ghidra auto-generated `FUN_<addr>` (unknown
 per .rules rule 8 — renaming needs confidence >= medium + approval).
 
+### Task E5 (2026-12-22): Overlays imported into Ghidra
+
+`analysis/scripts/import_overlays.java` — modeled on `import_arm7.java`/`import_arm9.java`
+(same `-loader-baseAddr` detail, D3 correction). Imported both extracted overlay
+binaries into project `build/rf` as separate raw-binary programs:
+
+| program | file | load addr | size | language | project path |
+|---------|------|-----------|------|----------|--------------|
+| overlay_0 | `extracted/overlays/overlay_0.bin` | 0x022d0000 | 0x8bce0 (572,640) | ARM:LE:32:v5t | `/overlay_0/overlay_0` |
+| overlay_1 | `extracted/overlays/overlay_1.bin` | 0x02400000 | 0x20 (32) | ARM:LE:32:v5t | `/overlay_1/overlay_1` |
+
+Addresses/sizes are the OVT `ram_address`/`ram_size` values (verified 2026-12-20,
+see "ARM9 overlay table" above); load addresses do not overlap arm9/arm7 spans.
+ARM7 overlay table is absent (header 0x58/0x5C = 0/0), so no ARM7 overlays exist.
+Verified by `analysis/scripts/verify_overlays.java`: language, block start/end,
+size, and overlay_0 first word `0xe59f0008` (matches Task C3) — all OK.
+Auto-analysis of the overlay programs is not yet run (separate task, if desired).
+
 ## Extraction Status
 
 ### Extracted
@@ -381,7 +399,7 @@ binaries; GBATEK labels marked HYPOTHESIS where unverified.
 
 ## Known Unknowns
 
-1. **Overlay structure**: ARM9 overlay table @ 0x126e00 parsed 2026-12-20 (2 entries, see above); individual overlay binaries not yet extracted
+1. ~~**Overlay structure**: ARM9 overlay table @ 0x126e00 parsed 2026-12-20 (2 entries, see above); individual overlay binaries not yet extracted~~ **RESOLVED**: table parsed (C2), binaries extracted (C3, `extracted/overlays/`), and both imported into Ghidra (E5, programs `/overlay_0/overlay_0` @ 0x022d0000 and `/overlay_1/overlay_1` @ 0x02400000)
 - **File system**: FAT @ 0x1ef800 — start/end u32 pairs per file id verified for ids 0/1; FNT @ 0x1dba00 entry structure not yet parsed
 
 ### File System Extracted (Task C4, 2026-12-21, `python3 tools/extract_fs.py`)

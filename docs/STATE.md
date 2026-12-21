@@ -298,7 +298,22 @@ run analysis (E3) or export functions (E4). Compiles cleanly against the
 installed Ghidra 12.2 jars with JDK 25 (`/usr/lib/jvm/java-25-openjdk/bin/javac`;
 classpath = Framework + Ghidra/Framework + Ghidra/Features jars —
 `ProgramLoader`/`GhidraScript` live in `Ghidra/Features/Base/lib/Base.jar`,
-NOT in Framework). Not yet executed — execution is Task E2.
+NOT in Framework). Executed as Task E2 (see below).
+
+### Task E2 (2026-12-22): ARM7 imported at 0x02380000, ARM:LE:32:v4t
+
+Command (from project root; project `build/rf` already existed from D3):
+`/home/gigabyte/Applications/ghidra_12.2_PUBLIC/support/analyzeHeadless build rf -scriptPath analysis/scripts -postScript import_arm7.java extracted/arm7.bin`
+
+Result (verified by `analysis/scripts/verify_arm7.java`, modeled on D3's
+`verify_import.java`):
+- Program `/arm7/arm7` created and persisted in project `build/rf`.
+- Language `ARM:LE:32:v4t`, compiler spec `default`.
+- 1 memory block `ram`: start 0x02380000, end 0x023a89bf, size 0x289c0
+  (166,336 B = exact arm7.bin size), RWX.
+- `-loader-baseAddr` applied successfully (old: null, new: 0x2380000).
+- No ITCM/DTCM/IO blocks (those are ARM9-side, Task D4). No auto-analysis yet
+  (Task E3). No function export yet (Task E4).
 
 ## Extraction Status
 

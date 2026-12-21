@@ -72,8 +72,9 @@
 - [x] **Task E1**: Create Ghidra headless script for ARM7
   - **Done when**: script exists with correct parameters
   - Note (2026-12-22): Done — `analysis/scripts/import_arm7.java` (Java per D1 decision), modeled on `import_arm9.java`; ARM7 params: program `arm7`/folder `/arm7`, load 0x02380000, language ARM:LE:32:v4t (verified in ARM.ldefs), `-loader-baseAddr` per D3 correction. Compiles cleanly with JDK 25 against installed Ghidra 12.2 jars. Not executed (import is E2). Details in STATE.md "Task E1".
-- [ ] **Task E2**: Import ARM7 with correct base address and processor
+- [x] **Task E2**: Import ARM7 with correct base address and processor
   - **Done when**: Ghidra project created with ARM7 at 0x02380000, ARM:LE:32:v4t
+  - Note (2026-12-22): Done — ran `import_arm7.java` via `analyzeHeadless build rf` (project from D3); program `/arm7/arm7` created, language ARM:LE:32:v4t, 1 block `ram` 0x02380000..0x023a89bf (0x289c0 = exact arm7.bin size), RWX. Verified persisted via `analysis/scripts/verify_arm7.java`. Details in STATE.md "Task E2".
 - [ ] **Task E3**: Run auto-analysis on ARM7
   - **Done when**: auto-analysis completes
 - [ ] **Task E4**: Export function list to report

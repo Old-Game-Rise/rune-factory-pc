@@ -332,6 +332,17 @@ Result (2026-12-22, 8 s analysis time):
   `ram` block (0x02380000..0x023a89bf). If ARM7-side TCM/IO blocks are ever
   needed, that is a new decision, not part of E3.
 
+### Task E4 (2026-12-22): ARM7 function list exported
+
+`analysis/scripts/export_functions_arm7.java` — modeled on `export_functions.java`
+(Task D6): exports all functions of `/arm7/arm7` (incl. thunks) to
+`analysis/reports/arm7_functions.csv` (columns `address,name,size_bytes`,
+sorted by address). Result: **489 functions** (490 CSV lines incl. header) —
+matches the E3 function count exactly. 5 largest: FUN_02388b88 (2,504 B),
+FUN_023949e4 (1,484 B), FUN_02393fc4 (1,308 B), FUN_023a7158 (1,200 B),
+FUN_0239346c (1,004 B). Names are Ghidra auto-generated `FUN_<addr>` (unknown
+per .rules rule 8 — renaming needs confidence >= medium + approval).
+
 ## Extraction Status
 
 ### Extracted

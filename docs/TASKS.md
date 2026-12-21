@@ -78,8 +78,11 @@
 - [x] **Task E3**: Run auto-analysis on ARM7
   - **Done when**: auto-analysis completes
   - Note (2026-12-22): Done via `analysis/scripts/run_analysis_arm7.java` — 16,320 instructions, 489 functions, 0 ERROR-level log events (8 s). VERDICT: completed without errors. Details in STATE.md "Task E3".
-- [ ] **Task E4**: Export function list to report
+- [x] **Task E4**: Export function list to report
   - **Done when**: `analysis/reports/arm7_functions.md` contains all functions
+  - Note (2026-12-22): Done via `analysis/scripts/export_functions_arm7.java` —
+    `analysis/reports/arm7_functions.csv` with 489 functions (address,name,
+    size_bytes), sorted by address; matches E3 count. Details in STATE.md "Task E4".
 - [ ] **Task E5**: Import overlays into Ghidra (if applicable)
   - **Done when**: overlays imported or strategy documented
 

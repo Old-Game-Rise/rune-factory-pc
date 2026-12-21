@@ -174,13 +174,35 @@ one-time pip install (user approval) and the Python 3.14/jpype caveat above.
 `analysis/scripts/import_arm9.java` — Ghidra 12.2 Java script (GhidraScript).
 Imports `extracted/arm9.bin` as raw binary at 0x02000000, language
 ARM:LE:32:v5t (verified present in `Ghidra/Processors/ARM/data/languages/ARM.ldefs`),
-via `ProgramLoader.builder()` + `BinaryLoader` with `-baseAddr 0x02000000`
-(option names verified in BinaryLoader source); saves the program into the
-project and refuses to clobber an existing `arm9` program. Compiles cleanly
-against the installed Ghidra 12.2 jars (javac 25). Run (Task D3):
-`analyzeHeadless <projDir> <projName> -postScript analysis/scripts/import_arm9.java`.
+via `ProgramLoader.builder()` + `BinaryLoader`; saves the program into the
+project (folder `/arm9`, file `arm9`) and refuses to clobber an existing
+program. Compiles cleanly against the installed Ghidra 12.2 jars (javac 25).
 ITCM/DTCM/IO blocks (D4), auto-analysis (D5), function export (D6) are
 separate tasks and intentionally not in this script.
+
+**Correction (Task D3)**: the original script passed loader arg `-baseAddr`,
+which ProgramLoader silently skipped ("Skipping unsupported -baseAddr
+argument") and the program loaded at 0x00000000. Loader option command-line
+args are built with `Loader.createArg()` which prepends `COMMAND_LINE_ARG_PREFIX
+= "-loader"` (Base-src.zip, `ghidra/app/util/opinion/Loader.java:50,282`), so
+the matchable name is `-loader-baseAddr` (also `-loader-length`,
+`-loader-fileOffset`, `-loader-blockName`). Script fixed; bad 0x0-loaded
+program deleted via `analysis/scripts/remove_arm9.java` before re-import.
+
+### Task D3 (2026-12-21): ARM9 imported at 0x02000000, ARM:LE:32:v5t
+
+Command (from project root):
+`/home/gigabyte/Applications/ghidra_12.2_PUBLIC/support/analyzeHeadless build rf -scriptPath analysis/scripts -postScript import_arm9.java extracted/arm9.bin`
+
+Result (verified by `analysis/scripts/verify_import.java`):
+- Project `build/rf` created; program at `/arm9/arm9`.
+- Language `ARM:LE:32:v5t`, compiler spec `default`.
+- 1 memory block `ram`: start 0x02000000, end 0x02122db7, size 0x122db8
+  (1,191,352 B = exact arm9.bin size), RWX.
+- No ITCM/DTCM/IO blocks yet (Task D4). No auto-analysis yet (Task D5).
+- Note: analyzeHeadless requires `-scriptPath` for scripts outside Ghidra's
+  script dirs, and `-import` must not be used with a bare `-postScript` here
+  (it consumed `-postScript` as the import path).
 
 ## Extraction Status
 

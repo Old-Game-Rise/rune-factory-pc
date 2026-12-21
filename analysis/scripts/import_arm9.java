@@ -8,8 +8,9 @@
 //   path: extracted/arm9.bin relative to the working directory.
 //   Verified against Ghidra 12.2 sources (Base-src.zip / SoftwareModeling-src.zip):
 //   - ProgramLoader.builder() + BinaryLoader (ghidra.app.util.importer.ProgramLoader)
-//   - BinaryLoader options: "-baseAddr" (OPTION_NAME_BASE_ADDR), "-length",
-//     "-fileOffset", "-blockName" (ghidra.app.util.opinion.BinaryLoader)
+//   - BinaryLoader options: "-loader-baseAddr" (OPTION_NAME_BASE_ADDR;
+//     Loader.createArg() prepends the "-loader" prefix), "-loader-length",
+//     "-loader-fileOffset", "-loader-blockName" (BinaryLoader/Loader sources)
 //   - Language id "ARM:LE:32:v5t" exists in Ghidra/Processors/ARM/data/languages/ARM.ldefs
 //   - Loaded.save(monitor) persists into the project (ghidra.app.util.opinion.Loaded)
 //   Memory blocks ITCM/DTCM/IO are NOT created here (Task D4). Auto-analysis is
@@ -78,7 +79,10 @@ public class import_arm9 extends ghidra.app.script.GhidraScript {
                 .loaders(BinaryLoader.class)
                 .language(language)
                 .compiler("default")
-                .addLoaderArg("-baseAddr", "0x" + Long.toHexString(LOAD_ADDRESS))
+                // Option args are prefixed: Loader.createArg() prepends "-loader"
+                // (Loader.COMMAND_LINE_ARG_PREFIX), so the matchable name is
+                // "-loader-baseAddr" (BinaryLoader.getDefaultOptions).
+                .addLoaderArg("-loader-baseAddr", "0x" + Long.toHexString(LOAD_ADDRESS))
                 .monitor(mon)
                 .load()) {
 

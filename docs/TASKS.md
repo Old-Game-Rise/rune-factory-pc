@@ -52,8 +52,9 @@
 - [x] **Task D2**: Create Ghidra headless script for ARM9
   - **Done when**: script at `analysis/scripts/import_arm9.py` (or similar) exists
   - Note (2026-12-21): Done — `analysis/scripts/import_arm9.java` (Java per D1 decision). Imports extracted/arm9.bin at 0x02000000, ARM:LE:32:v5t, via ProgramLoader+BinaryLoader; compiles against installed Ghidra 12.2 jars. Run with analyzeHeadless -postScript (Task D3).
-- [ ] **Task D3**: Import ARM9 with correct base address and processor
+- [x] **Task D3**: Import ARM9 with correct base address and processor
   - **Done when**: Ghidra project created with ARM9 at 0x02000000, ARM:LE:32:v5t
+  - Note (2026-12-21): Done — project `build/rf`, program `/arm9/arm9`, language ARM:LE:32:v5t, 1 block `ram` 0x02000000..0x02122db7 (0x122db8 B). Import script bug fixed (loader arg must be `-loader-baseAddr`, not `-baseAddr`); bad first import deleted via `analysis/scripts/remove_arm9.java`; verified with `analysis/scripts/verify_import.java`. Details in STATE.md "Task D3".
 - [ ] **Task D4**: Add ITCM, DTCM, and IO memory blocks in Ghidra
   - **Done when**: memory map includes ITCM, DTCM, and IO blocks
 - [ ] **Task D5**: Run auto-analysis on ARM9

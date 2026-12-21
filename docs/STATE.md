@@ -169,6 +169,19 @@ headless run performed; evidence is filesystem/source-based):
 the fallback if a Python-driven workflow is preferred later — it needs a
 one-time pip install (user approval) and the Python 3.14/jpype caveat above.
 
+### Task D2 (2026-12-21): ARM9 import script
+
+`analysis/scripts/import_arm9.java` — Ghidra 12.2 Java script (GhidraScript).
+Imports `extracted/arm9.bin` as raw binary at 0x02000000, language
+ARM:LE:32:v5t (verified present in `Ghidra/Processors/ARM/data/languages/ARM.ldefs`),
+via `ProgramLoader.builder()` + `BinaryLoader` with `-baseAddr 0x02000000`
+(option names verified in BinaryLoader source); saves the program into the
+project and refuses to clobber an existing `arm9` program. Compiles cleanly
+against the installed Ghidra 12.2 jars (javac 25). Run (Task D3):
+`analyzeHeadless <projDir> <projName> -postScript analysis/scripts/import_arm9.java`.
+ITCM/DTCM/IO blocks (D4), auto-analysis (D5), function export (D6) are
+separate tasks and intentionally not in this script.
+
 ## Extraction Status
 
 ### Extracted

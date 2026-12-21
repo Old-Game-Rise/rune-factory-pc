@@ -49,8 +49,9 @@
 - [x] **Task D1**: Check which headless scripting engine Ghidra 12.2 supports (PyGhidra, Java, or both) and record it in STATE.md
   - **Done when**: supported engine(s) documented in STATE.md
   - Note (2026-12-21): Done — see STATE.md "Ghidra 12.2 Headless Scripting Engines". Engines: Java (built-in, JDK 21 present) and Python via PyGhidra (bundled, headless-capable but needs `pyghidra` pip install + PyGhidra-launched JVM; not installed; Python 3.14 vs bundled jpype cp313 caveat). Jython = optional extension only (stub errors without it); no JavaScript provider. Decision: Java scripts for Phase D/E/F.
-- [ ] **Task D2**: Create Ghidra headless script for ARM9
+- [x] **Task D2**: Create Ghidra headless script for ARM9
   - **Done when**: script at `analysis/scripts/import_arm9.py` (or similar) exists
+  - Note (2026-12-21): Done — `analysis/scripts/import_arm9.java` (Java per D1 decision). Imports extracted/arm9.bin at 0x02000000, ARM:LE:32:v5t, via ProgramLoader+BinaryLoader; compiles against installed Ghidra 12.2 jars. Run with analyzeHeadless -postScript (Task D3).
 - [ ] **Task D3**: Import ARM9 with correct base address and processor
   - **Done when**: Ghidra project created with ARM9 at 0x02000000, ARM:LE:32:v5t
 - [ ] **Task D4**: Add ITCM, DTCM, and IO memory blocks in Ghidra

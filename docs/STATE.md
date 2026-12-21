@@ -141,13 +141,22 @@ Evidence (offsets/values read), not just a conclusion:
 Qualified conclusion: arm9.bin is a faithful, unmodified copy and its entry-point code is real (decompressed) ARM, but the leading 0x800-byte region is anomalous and unexplained — do not treat the binary as fully clean until that is resolved.
 
 ### Not Yet Extracted
-- ❌ File system (FAT, directories, individual files)
 - ❌ ARM9 entry point disassembly
 
 ## Known Unknowns
 
 1. **Overlay structure**: ARM9 overlay table @ 0x126e00 parsed 2026-12-20 (2 entries, see above); individual overlay binaries not yet extracted
-2. **File system**: FAT @ 0x1ef800 — start/end u32 pairs per file id verified for ids 0/1; FNT @ 0x1dba00 entry structure not yet parsed
+- **File system**: FAT @ 0x1ef800 — start/end u32 pairs per file id verified for ids 0/1; FNT @ 0x1dba00 entry structure not yet parsed
+
+### File System Extracted (Task C4, 2026-12-21, `python3 tools/extract_fs.py`)
+
+FNT parsed as NitroROM filesystem (GBATEK layout, but main table entries are
+8 bytes not 6 — verified against ROM bytes). 3 directories (`dwc`, `res`,
+`txt`), 5,227 files (ids 2..5228). FAT ids 0/1 are overlay files (already in
+`extracted/overlays/`). Total 109,272,715 bytes extracted to `extracted/fs/`
+with directory tree preserved. All sha256 hashes verified against manifest.
+Manifest: `extracted/fs/manifest.json`. Parser: `tools/parse_nitrofs.py`;
+extractor: `tools/extract_fs.py`. Notes: `docs/reference/notes/nitrofs-fnt-fat.md`.
 3. **Entry point**: ARM9 entry is 0x02000800 (from header), but not yet disassembled
 4. **Libraries**: Need to identify SDK (NitroSDK, libc, Metrowerks runtime); ModuleParams sdk_version word 0x03027532 is HYPOTHESIS NitroSDK 3.2-era
 5. **Compiler**: Likely Metrowerks CodeWarrior mwccarm, not confirmed

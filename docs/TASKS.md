@@ -33,9 +33,10 @@
   - **Done when**: overlays extracted to `extracted/overlays/` with metadata
   - Note (2026-12-20): FAT[0] = 0x127000..0x1b2ce0 (572,640 B), FAT[1] = 0x1b2e00..0x1b2e20 (32 B) — ready to extract.
   - Note (2026-12-21): Done via `tools/extract_overlays.py` (re-parses OVT + FAT from ROM, cross-checks sizes, writes `overlay_0.bin`/`overlay_1.bin` + `manifest.json`). Sizes match OVT ram_size exactly; overlay_0 starts with valid ARM (`e59f0008`), overlay_1 is 32 zero bytes.
-- [ ] **Task C4**: Extract file system (FAT, directories, individual files)
+- [x] **Task C4**: Extract file system (FAT, directories, individual files)
   - **Done when**: FAT/FNT parsed; files extracted to `extracted/fs/` with metadata
   - Note (2026-12-20): FAT layout confirmed (u32 start/end pairs per file id, GBATEK); FNT structure not yet parsed.
+  - Note (2026-12-21): Done via `tools/parse_nitrofs.py` + `tools/extract_fs.py`. FNT main table entries are 8 bytes (not 6 as GBATEK says for non-root); parsed 3 dirs (`dwc`, `res`, `txt`), 5,227 files (ids 2..5228). FAT ids 0/1 = overlays (already in `extracted/overlays/`). 109MB extracted to `extracted/fs/` with manifest; all hashes verified.
 - [ ] **Task C5**: Document overlay memory map
   - **Done when**: memory map documented with overlay load addresses
 

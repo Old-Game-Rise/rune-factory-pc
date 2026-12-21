@@ -403,6 +403,27 @@ extracted/arm7.bin`: identical 10 ASCII strings, same content/order. Notable
 find: `2.78.00` at 0x23a8998 (near end of ram block) — HYPOTHESIS: firmware/
 SDK version string; relevant to Phase G (SDK identification).
 
+### Task F3 (2026-12-22): ARM9 key string xref report
+
+`analysis/scripts/string_xrefs_arm9.java` — for 21 key strings selected from
+`arm9_strings.txt` (SDK module tags, `/res/sound_data.sdat`, libc messages,
+build stamps, `- SOUND TEST -`): re-verifies string bytes at each address,
+scans all readable memory for 4-byte LE words equal to the string address
+(literal-pool/table pointers), reports containing function + up to 4 preceding
+instructions per occurrence, and lists Ghidra's recorded references.
+
+Result: `analysis/reports/arm9_string_xrefs.md` — 18 pointer occurrences.
+Notable: `exception` loaded by code at 0x200bfcc (`ldr r0,[0x200bfd4]`);
+`/res/sound_data.sdat` -> 0x202fc60; `Jul 10 2007`/`15:29:24` -> adjacent
+words 0x20763e8/ec (HYPOTHESIS: `__DATE__`/`__TIME__` struct); 5 of 6
+`[SDK+...]` tags have NO pointer in arm9.bin (HYPOTHESIS: referenced from
+overlay_0 or offset table — follow-up: scan overlay_0 for the same pointers).
+
+Bug found during run: first version compared signed bytes in the word scan
+(missed all pointers with bytes >= 0x80) and dropped the leading `!` from the
+0x2000b87 SDK string; both fixed, re-run verified against raw `arm9.bin`
+(python regex check of pointer bytes).
+
 ## Extraction Status
 
 ### Extracted

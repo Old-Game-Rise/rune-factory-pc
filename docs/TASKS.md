@@ -107,8 +107,12 @@
     (same scan as F1) — 10 ASCII + 3 UTF16LE = 13 strings; cross-checked
     against `strings -n 4 extracted/arm7.bin` (identical). Details in
     STATE.md "Task F2".
-- [ ] **Task F3**: Cross-reference report for key strings (ARM9)
+- [x] **Task F3**: Cross-reference report for key strings (ARM9)
   - **Done when**: `analysis/reports/arm9_string_xrefs.md` maps key strings to referencing code/data
+  - Note (2026-12-22): Done via `analysis/scripts/string_xrefs_arm9.java` —
+    21 key strings, 18 pointer occurrences; bytes re-verified; 5 SDK tags
+    unreferenced in arm9.bin (HYPOTHESIS: overlay_0). Details in STATE.md
+    "Task F3".
 - [ ] **Task F4**: Cross-reference report for key strings (ARM7)
   - **Done when**: `analysis/reports/arm7_string_xrefs.md` maps key strings to referencing code/data
 

@@ -361,6 +361,18 @@ Verified by `analysis/scripts/verify_overlays.java`: language, block start/end,
 size, and overlay_0 first word `0xe59f0008` (matches Task C3) — all OK.
 Auto-analysis of the overlay programs is not yet run (separate task, if desired).
 
+### Task E Validation (2026-12-22, `analysis/scripts/validate_task_e.java`)
+
+All 25 checks PASS — Task E validated. Re-verified against the live project:
+E1 import script exists; E2 `/arm7/arm7` language ARM:LE:32:v4t, block `ram`
+0x02380000..0x023a89bf (0x289c0 == extracted/arm7.bin length); E3 counts
+16,320 instructions / 489 functions match STATE.md; E4 `arm7_functions.csv`
+490 lines, header + well-formed addresses; E5 both overlay programs
+(`/overlay_0/overlay_0` 0x8bce0 @ 0x022d0000, `/overlay_1/overlay_1` 0x20 @
+0x02400000, ARM:LE:32:v5t, sizes == extracted/overlays/*.bin). Note: first
+run had 1 FAIL — the validator's own address-length check was too strict
+(assumed 11 chars; CSV uses unpadded lowercase hex); fixed, re-run 25/25 PASS.
+
 ## Extraction Status
 
 ### Extracted

@@ -113,8 +113,12 @@
     21 key strings, 18 pointer occurrences; bytes re-verified; 5 SDK tags
     unreferenced in arm9.bin (HYPOTHESIS: overlay_0). Details in STATE.md
     "Task F3".
-- [ ] **Task F4**: Cross-reference report for key strings (ARM7)
+- [x] **Task F4**: Cross-reference report for key strings (ARM7)
   - **Done when**: `analysis/reports/arm7_string_xrefs.md` maps key strings to referencing code/data
+  - Note (2026-12-22): Done via `analysis/scripts/string_xrefs_arm7.java` —
+    all 13 strings covered; 0 pointer occurrences (cross-checked vs raw
+    arm7.bin); only meaningful string `2.78.00` @ 0x23a8998 (HYPOTHESIS:
+    firmware version). Details in STATE.md "Task F4".
 
 ## Phase G: SDK and Library Identification
 

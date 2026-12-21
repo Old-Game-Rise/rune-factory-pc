@@ -424,6 +424,21 @@ Bug found during run: first version compared signed bytes in the word scan
 0x2000b87 SDK string; both fixed, re-run verified against raw `arm9.bin`
 (python regex check of pointer bytes).
 
+### Task F4 (2026-12-22): ARM7 string xref report
+
+`analysis/scripts/string_xrefs_arm7.java` — covers all 13 strings from
+`arm7_strings.txt` (F2): byte re-verification (ASCII + UTF16LE aware),
+4-byte LE pointer scan, containing function + preceding instructions,
+Ghidra references. Result: `analysis/reports/arm7_string_xrefs.md`.
+
+Result: **0 pointer occurrences** for all 13 strings — independently
+confirmed by python regex scan of extracted/arm7.bin (zero hits), so real.
+Only meaningful string: `2.78.00` @ 0x23a8998 (HYPOTHESIS: firmware version).
+The two `AVPT` strings have Ghidra READ refs (0x238cef4, 0x238d258) without
+stored pointers — HYPOTHESIS: analyzer artifacts / computed access; revisit
+in Phase G/H. Implication: ARM7 code doesn't reference strings via absolute
+pointers (consistent with firmware/glue role).
+
 ## Extraction Status
 
 ### Extracted

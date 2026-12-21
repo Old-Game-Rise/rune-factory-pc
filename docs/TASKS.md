@@ -29,9 +29,10 @@
   - **Done when**: overlay table parsed and saved to `analysis/reports/overlay_table.md`
   - Note (2026-12-20): 2 entries parsed via `tools/read_rom_header.py` section [8] (GBATEK OVT layout), cross-checked against FAT ids 0/1 — sizes match. Recorded in STATE.md.
   - Note (2026-12-21): Report file written (`analysis/reports/overlay_table.md`) after re-running the parser to re-verify the table against ROM bytes. Task genuinely complete.
-- [ ] **Task C3**: Extract individual overlay binaries
+- [x] **Task C3**: Extract individual overlay binaries
   - **Done when**: overlays extracted to `extracted/overlays/` with metadata
   - Note (2026-12-20): FAT[0] = 0x127000..0x1b2ce0 (572,640 B), FAT[1] = 0x1b2e00..0x1b2e20 (32 B) — ready to extract.
+  - Note (2026-12-21): Done via `tools/extract_overlays.py` (re-parses OVT + FAT from ROM, cross-checks sizes, writes `overlay_0.bin`/`overlay_1.bin` + `manifest.json`). Sizes match OVT ram_size exactly; overlay_0 starts with valid ARM (`e59f0008`), overlay_1 is 32 zero bytes.
 - [ ] **Task C4**: Extract file system (FAT, directories, individual files)
   - **Done when**: FAT/FNT parsed; files extracted to `extracted/fs/` with metadata
   - Note (2026-12-20): FAT layout confirmed (u32 start/end pairs per file id, GBATEK); FNT structure not yet parsed.

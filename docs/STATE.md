@@ -106,6 +106,12 @@ Both overlays' ram_size matches their FAT entry size exactly (script output
 2026-12-20). Overlay binary extraction (Task C3) can use FAT[0]/FAT[1] ranges.
 Full report: `analysis/reports/overlay_table.md` (written 2026-12-21; parser
 re-run same day — output identical).
+
+### Overlay binaries extracted (Task C3, 2026-12-21, `python3 tools/extract_overlays.py`)
+
+- `extracted/overlays/overlay_0.bin`: 572,640 B from ROM 0x127000..0x1b2ce0 (FAT[0]); sha256 `84f5e974433183b60e0f48ad106e92c5ca08679f403ee4aba9971e3f576d7d8f`. Loads to 0x022d0000 (+0x8bce0, bss +0x83e20). First word `0xe59f0008` (LDR PC) — valid ARM code at offset 0 (sanity check).
+- `extracted/overlays/overlay_1.bin`: 32 B from ROM 0x1b2e00..0x1b2e20 (FAT[1]); sha256 `66687aadf862bd776c8fc18b8e9f8e20089714856ee233b3902a591d0d5f2925`. Loads to 0x02400000 (+0x20). Content is 32 zero bytes (all-zero init block, consistent with init range 0x02400000..0x02400004).
+- Sizes verified == OVT ram_size == FAT range size for both; manifest at `extracted/overlays/manifest.json`.
 - **`.nsbca`** is a **3D animation format, not audio** (user correction 2026-12-19; names such as `00_jump.nsbca`, `00_ride.nsbca`, `00_hirou1.nsbca` corroborate animation content).
 
 ## Tool Paths
@@ -135,7 +141,6 @@ Evidence (offsets/values read), not just a conclusion:
 Qualified conclusion: arm9.bin is a faithful, unmodified copy and its entry-point code is real (decompressed) ARM, but the leading 0x800-byte region is anomalous and unexplained — do not treat the binary as fully clean until that is resolved.
 
 ### Not Yet Extracted
-- ❌ Overlay binaries (overlay table + individual overlays)
 - ❌ File system (FAT, directories, individual files)
 - ❌ ARM9 entry point disassembly
 

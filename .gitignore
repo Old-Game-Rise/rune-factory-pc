@@ -1,0 +1,15 @@
+# ROMs, extracted binaries, assets — never commit (see .rules)
+roms/
+extracted/
+
+# Build output
+build/
+
+# Ghidra project files
+*.rep
+*.lock
+*.opj
+*.project-files/
+
+# Reference specs — raw third-party material, not for git
+docs/reference/raw/

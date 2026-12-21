@@ -1,0 +1,92 @@
+# Project: Rune Factory 1 (Nintendo DS) — reverse engineering for PC port
+
+## Context
+- Target: Nintendo DS ROM in roms/original/. ARM9 = ARMv5TE (load 0x02000000),
+  ARM7 = ARMv4T (load 0x02380000). Game logic lives in arm9 + overlays.
+- Tools: Ghidra 12.2 (headless via analyzeHeadless), Ghidra MCP server,
+  Python 3, ndstool/ds-rom (once installed).
+- Legal: personal-use research. Never commit ROMs, extracted binaries, or assets.
+  Only our own code, notes, and scripts go in git.
+
+## Directory conventions
+- tools/             extraction and helper scripts (Python)
+- analysis/scripts/  Ghidra scripts (language per docs/STATE.md: PyGhidra or Java)
+- analysis/reports/  Markdown findings, one file per subsystem
+- docs/              STATE.md, TASKS.md, file format specs, memory map, symbols.csv
+- src/ include/      recovered C code only (decomp or reimplementation)
+
+## Working rules
+1. Work on ONE task at a time. State the plan in 3-5 lines before acting.
+2. Never guess addresses, struct layouts, or function purposes. Cite evidence
+   (address, disassembly snippet, string xref). Mark anything unverified as
+   "HYPOTHESIS". Never claim a fact (e.g. "decompressed") without a check
+   that proves it; record the evidence.
+3. Record confirmed findings in docs/symbols.csv
+   (address,name,type,confidence,notes) and the relevant report.
+4. Prefer scripts over manual steps so results are reproducible. Save every
+   script in tools/ or analysis/scripts/ and document how to run it.
+5. roms/ is read-only. In extracted/ you may ADD new files and folders
+   (e.g. overlays/, fs/) but never overwrite or delete existing ones.
+   Write everything else to analysis/, docs/, or tools/.
+6. Do NOT install software or change system configuration without asking me
+   first. Propose the exact command and wait for approval.
+7. After running a command, read its output and verify it before continuing.
+   If something fails twice, stop and report instead of looping.
+8. Ghidra naming: FUN_/DAT_ names are unknown; rename only with
+   confidence >= medium and after my approval. Prefix guesses with "maybe_".
+9. Keep responses short. Summarize results; put detail in reports.
+
+## Tool usage guide
+- Ghidra MCP tools are the primary way to inspect single functions:
+  decompilation, then callers/callees, then referenced strings/data.
+- For bulk work (all functions, all strings) use analyzeHeadless scripts,
+  not hundreds of individual MCP calls.
+- Use the terminal for: pipeline.py, ndstool/ds-rom, git.
+- Always confirm which program (arm9, arm7, overlay_N) is active before
+  reading or modifying anything.
+- Address format for tools: (fill in after first test)
+
+## Session protocol
+- Start of every thread: read docs/STATE.md and docs/TASKS.md. Do the first
+  unchecked task only.
+- End of every task: update STATE.md, tick the task in TASKS.md, then commit
+  only tools/, analysis/scripts/, analysis/reports/, docs/ and .rules.
+- Never paste large disassembly or decompiler output into chat. Write it to
+  analysis/reports/ and refer to it by path.
+- If a task needs more than ~15 tool calls, split it into subtasks in
+  TASKS.md and finish only the first.
+
+## Priorities (in order)
+1. Correct extraction: arm9 (verified decompressed), arm7, overlay tables,
+   overlays, filesystem, autoload/ITCM/DTCM info.
+2. Ghidra project with correct memory map (main RAM, ITCM, DTCM, IO) and
+   overlay handling.
+3. Identify SDK/libraries (NitroSDK, libc, Metrowerks runtime) and compiler.
+4. Locate entry point, main loop, VBlank handler, scene/state machine.
+5. Document file formats (maps, sprites, models, scripts, saves, text).
+6. Only then begin function-level decompilation.
+
+## References
+- Before any format or hardware question, read docs/reference/INDEX.md, then
+  open ONLY the one relevant file in docs/reference/raw/ or notes/.
+  Never load a whole spec; read a single section at a time.
+- Specs describe the typical case. The ROM is ground truth. Every field,
+  size, or layout taken from a spec stays "HYPOTHESIS" until verified
+  against actual ROM bytes (alignment, size divisibility, value sanity)
+  by a script whose output is recorded in STATE.md.
+- Searching a binary for names of struct fields (e.g. "compressed_static_end")
+  is invalid: those are not stored as text. Search for magic bytes or parse
+  the structure by offset.
+- Do arithmetic with a script or the terminal (e.g. python3 -c), never in your
+  head. Record start, size, and end addresses together.
+- After learning something from a reference, write a condensed note to
+  docs/reference/notes/<topic>.md with the source file and section named.
+  Do not paste raw spec text into chat or into notes beyond short field tables.
+- No web access in this profile. If a reference is missing, tell me which
+  one and why, and I will add it.
+
+## Tool call hygiene
+- One tool call per step. Wait for the result before the next call.
+- Use plain ASCII only in commands: straight quotes " ', and "--" for flags. Never smart quotes or en/em dashes.
+- Never inline multi-line Python via heredoc. Write the script to tools/ or analysis/scripts/ with the file tool, then run it.
+- Keep reasoning short. Decide, then act.

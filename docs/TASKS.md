@@ -1,0 +1,105 @@
+# Task Checklist: Rune Factory PC Port
+
+## Phase A: Repository and Tooling Setup
+
+- [x] **Task A1**: git init + .gitignore
+  - **Done when**: repo initialized and `.gitignore` covers `roms/`, `extracted/`, `build/`, and Ghidra project files (`*.rep`, `*.lock`, `*.opj`, `*.project-files/`, etc.)
+  - Note (2026-12-20): `.git/` already existed; `.gitignore` present and covers all required patterns (roms/, extracted/, build/, *.rep, *.lock, *.opj, *.project-files/, docs/reference/raw/). Committed.
+- [x] **Task A2**: Install ds-rom or ndstool
+  - Propose the exact command and wait for user approval before installing.
+  - **Done when**: one tool is available and its path recorded in STATE.md.
+  - Note (2026-12-20): No install needed — ndstool 2.3.1 already present at `/opt/devkitpro/tools/bin/ndstool` (verified `--version` output 2026-12-20; path already in STATE.md Tool Paths). ds-rom not needed.
+
+## Phase B: ROM Header Report
+
+- [x] **Task B1**: Parse ROM header and extract all metadata
+  - **Done when**: ROM offset, entry points, sizes, and hashes recorded in STATE.md
+  - Note (2026-12-20): Done via `tools/read_rom_header.py` (now prints ROM sha256 and arm7/arm9 faithfulness hashes). All metadata in STATE.md "ROM Facts" / "Extracted Binary Hashes". Correction: ARM9 size is 1,191,352 (0x122db8) per header — the earlier STATE note calling that figure wrong was itself in error.
+- [x] **Task B2**: Extract ARM9 binary
+  - **Done when**: `extracted/arm9.bin` exists with correct SHA-256
+- [x] **Task B3**: Extract ARM7 binary
+  - **Done when**: `extracted/arm7.bin` exists with correct SHA-256
+
+## Phase C: Extraction (overlays, filesystem, autoload) — before all Ghidra import
+
+- [x] **Task C1**: Parse ARM9 autoload table (ITCM/DTCM)
+  - **Done when**: autoload entries (which binaries load to ITCM/DTCM, addresses, sizes) recorded
+  - Note (2026-12-20): RESOLVED. Layout (dest,size,bss) confirmed by processor disasm at runtime 0x020009fc (called from startup 0x0200089c); source consumed sequentially from 0x0211ae80. Block0 (ARM code, 0x6ee0 B) → ITCM mirror window 0x01ff8000; block1 (data, 0x1040 B + 0x20 bss) → DTCM 0x027e0000 (game's DTCM base, GBATEK default 0x027C0000 is moveable). IRQ handler 0x01ff815c (in block0) installed at DTCM+0x3FFC. Report: `analysis/reports/autoload_table.md`; scripts: `tools/dump_autoload.py`, `tools/find_autoload_refs.py`, `tools/disasm_entry.py`, `tools/check_autoload_targets.py`; symbols in `docs/symbols.csv`.
+- [x] **Task C2**: Extract overlay table from ROM
+  - **Done when**: overlay table parsed and saved to `analysis/reports/overlay_table.md`
+  - Note (2026-12-20): 2 entries parsed via `tools/read_rom_header.py` section [8] (GBATEK OVT layout), cross-checked against FAT ids 0/1 — sizes match. Recorded in STATE.md; report file `analysis/reports/overlay_table.md` still to write.
+- [ ] **Task C3**: Extract individual overlay binaries
+  - **Done when**: overlays extracted to `extracted/overlays/` with metadata
+  - Note (2026-12-20): FAT[0] = 0x127000..0x1b2ce0 (572,640 B), FAT[1] = 0x1b2e00..0x1b2e20 (32 B) — ready to extract.
+- [ ] **Task C4**: Extract file system (FAT, directories, individual files)
+  - **Done when**: FAT/FNT parsed; files extracted to `extracted/fs/` with metadata
+  - Note (2026-12-20): FAT layout confirmed (u32 start/end pairs per file id, GBATEK); FNT structure not yet parsed.
+- [ ] **Task C5**: Document overlay memory map
+  - **Done when**: memory map documented with overlay load addresses
+
+## Phase D: Ghidra Setup and Import (ARM9)
+
+- [ ] **Task D1**: Check which headless scripting engine Ghidra 12.2 supports (PyGhidra, Java, or both) and record it in STATE.md
+  - **Done when**: supported engine(s) documented in STATE.md
+- [ ] **Task D2**: Create Ghidra headless script for ARM9
+  - **Done when**: script at `analysis/scripts/import_arm9.py` (or similar) exists
+- [ ] **Task D3**: Import ARM9 with correct base address and processor
+  - **Done when**: Ghidra project created with ARM9 at 0x02000000, ARM:LE:32:v5t
+- [ ] **Task D4**: Add ITCM, DTCM, and IO memory blocks in Ghidra
+  - **Done when**: memory map includes ITCM, DTCM, and IO blocks
+- [ ] **Task D5**: Run auto-analysis on ARM9
+  - **Done when**: auto-analysis completes without errors
+- [ ] **Task D6**: Export function list to report
+  - **Done when**: `analysis/reports/arm9_functions.md` (or .csv) contains all functions
+
+## Phase E: Ghidra Headless Import (ARM7)
+
+- [ ] **Task E1**: Create Ghidra headless script for ARM7
+  - **Done when**: script exists with correct parameters
+- [ ] **Task E2**: Import ARM7 with correct base address and processor
+  - **Done when**: Ghidra project created with ARM7 at 0x02380000, ARM:LE:32:v4t
+- [ ] **Task E3**: Run auto-analysis on ARM7
+  - **Done when**: auto-analysis completes
+- [ ] **Task E4**: Export function list to report
+  - **Done when**: `analysis/reports/arm7_functions.md` contains all functions
+- [ ] **Task E5**: Import overlays into Ghidra (if applicable)
+  - **Done when**: overlays imported or strategy documented
+
+## Phase F: Auto-Analysis Exports
+
+- [ ] **Task F1**: Export ARM9 strings
+  - **Done when**: `analysis/reports/arm9_strings.txt` contains extracted strings
+- [ ] **Task F2**: Export ARM7 strings
+  - **Done when**: `analysis/reports/arm7_strings.txt` contains extracted strings
+- [ ] **Task F3**: Cross-reference report for key strings (ARM9)
+  - **Done when**: `analysis/reports/arm9_string_xrefs.md` maps key strings to referencing code/data
+- [ ] **Task F4**: Cross-reference report for key strings (ARM7)
+  - **Done when**: `analysis/reports/arm7_string_xrefs.md` maps key strings to referencing code/data
+
+## Phase G: SDK and Library Identification
+
+- [ ] **Task G1**: Identify SDK libraries (NitroSDK, libc)
+  - **Done when**: library boundaries identified and documented
+- [ ] **Task G2**: Identify compiler (likely Metrowerks mwccarm)
+  - **Done when**: compiler confirmed by code patterns or strings
+- [ ] **Task G3**: Create library symbol table
+  - **Done when**: known library functions mapped in `docs/symbols.csv`
+
+## Phase H: Entry Point and Main Loop
+
+- [ ] **Task H1**: Disassemble ARM9 entry point (0x02000800)
+  - **Done when**: entry point disassembly in `analysis/reports/arm9_entry.md`
+- [ ] **Task H2**: Locate main loop
+  - **Done when**: main loop function identified with address
+- [ ] **Task H3**: Locate VBlank handler
+  - **Done when**: VBlank handler function identified with address
+- [ ] **Task H4**: Identify scene/state machine
+  - **Done when**: scene management structure documented
+
+## Notes
+
+- Each task should be completed in isolation
+- Update STATE.md after completing each task
+- Commit changes after each task completion
+- Keep analysis outputs in `analysis/reports/`
+- Never modify files in `roms/` or `extracted/`

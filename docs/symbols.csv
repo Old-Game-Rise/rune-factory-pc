@@ -1,0 +1,7 @@
+address,name,type,confidence,notes
+0x02000b64,module_params,data,high,"9 u32 words + magic 0xdec00621/0x2106c0de at arm9.bin 0xb64..0xb88; labels follow NitroSDK order (user-supplied HYPOTHESIS); values are ground truth; consumed by startup 0x02000800 and autoload processor 0x020009fc"
+0x02122da0,autoload_list,data,high,"2 entries of (dest_addr,size,bss_size); end 0x02122db8 = arm9.bin EOF; last 24 bytes of the binary; see analysis/reports/autoload_table.md"
+0x020009fc,autoload_processor,function,high,"per entry: copy size bytes from sequential source cursor (starts 0x0211ae80) to dest_addr, zero bss tail, flush I/D caches; called from startup 0x0200089c; disassembly confirms layout"
+0x01ff815c,maybe_irq_dispatcher,function,medium,"runtime addr inside autoload block0 (file 0x11afdc); startup installs it at [0x027e3ffc] = DTCM+0x3FFC IRQ redirect slot (GBATEK); reads flag/mask near 0x04000208..0x04000214, clz bit-scan, jump-table tail call"
+0x01ff8000,block0_dest_itcm,region,medium,"runtime destination of autoload block0 (ARM code, 0x6ee0 B, file 0x11ae80..0x121d60); inside GBATEK ITCM mirror window 0x00000000..0x01FFFFFF -> ITCM-resident hot code (280 self-references confirm runtime residence)"
+0x027e0000,block1_dest_dtcm,region,medium,"runtime destination of autoload block1 (data, 0x1040 B + 0x20 bss, file 0x121d60..0x122da0); game's DTCM base per GBATEK (DTCM moveable, default 0x027C0000) -> DTCM-resident data + stack + IRQ slot (16K zeroed at startup, SP inside, 21 self-references)"

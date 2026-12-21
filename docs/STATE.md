@@ -1,0 +1,158 @@
+# State: Rune Factory PC Port
+
+## Phase Status
+
+- **Phase A (repo + tooling)**: COMPLETE 2026-12-20. `.gitignore` covers roms/, extracted/, build/, Ghidra files, docs/reference/raw/. ndstool 2.3.1 at `/opt/devkitpro/tools/bin/ndstool` (re-verified via `--version`); ds-rom not needed. First commit made.
+
+## ROM Facts
+
+- **File**: `roms/original/Rune_Factory_A_Fantasy_Harvest_Moon_(U)(Xenophobia)UNDUB.nds`
+- **SHA-256**: `5593da44b5843f24790ec1dcbf6d15ba530e5c6b99d78735885ccbd270468ec6`
+- **Size**: 120,698,368 bytes (115 MB)
+
+- **Title**: RUNEFACTORY
+- **Game Code**: ARFE
+- **Maker Code**: E9
+- **Version**: 0
+
+### Binary Layout (from ROM header)
+
+- **ARM9**: offset 0x4000, load 0x02000000, entry 0x02000800, size 1,191,352 bytes (0x122db8) per ROM header field 0x2C; `extracted/arm9.bin` is that exact length (script check 2026-12-20). Note: an earlier STATE entry claimed 1,191,096 and called 1,191,352 "wrong" — re-verified 2026-12-20: header says 1,191,352 and arm9.bin matches it byte-exactly.
+- **ARM7**: offset 0x1b3000, load 0x02380000, entry 0x02380000, size 166,336 bytes (0x289c0)
+
+### Extracted Binary Hashes (Task B1, verified 2026-12-20 via `python3 tools/read_rom_header.py`)
+
+- `extracted/arm9.bin`: 1,191,352 bytes, sha256 `b4c3ad2c129d900a9367ac2e98d9dd508c99cbb9abe7a5ba0a3f739c94b974e5` — equals sha256(ROM[0x4000 : +1,191,352]); faithful copy.
+- `extracted/arm7.bin`: 166,336 bytes, sha256 `50437f370148d003e5ccee09587222cee2651191969e5064d1567074c7996161` — equals sha256(ROM[0x1b3000 : +166,336]); faithful copy.
+
+### ROM Header Table Offsets
+
+Read via `python3 tools/read_rom_header.py` (read-only). Little-endian u32 fields:
+
+| Region             | offset @ | size @ | value (offset) | value (size)      |
+|--------------------|----------|--------|----------------|-------------------|
+| FNT                | 0x40     | 0x44   | 0x1dba00       | 0x13dee (81,390)  |
+| FAT                | 0x48     | 0x4C   | 0x1ef800       | 0xa368 (41,832)   |
+| ARM9 overlay table | 0x50     | 0x54   | 0x126e00       | 0x40 (64)         |
+| ARM7 overlay table | 0x58     | 0x5C   | 0x000000       | 0x00 (absent)     |
+
+- **FNT** (file name table) @ 0x1dba00..0x1ef7ee — verified name strings: `utility.bin`, `00_brushing.nsbca`, `00_jump.nsbca`, `00_ride.nsbca`, plus fragments `dwc…`/`res` near 0x1dba22.
+  - **Correction (2026-12-19)**: the file names near 0x1db9c0 belong to the **FNT**, not overlays. 0x1db9c0 is 0xFF padding immediately after ARM7 (ARM7 ends 0x1b3000+0x289c0 = 0x1db9c0); the FNT begins 0x40 bytes later at 0x1dba00.
+- **FAT** @ 0x1ef800..0x1f9b68 — a table of little-endian u32 values; entry structure not yet parsed.
+- **ARM9 overlay table** @ 0x126e00 (size 0x40) — just PAST the end of arm9.bin (ARM9 spans 0x4000..0x126db8 = 0x4000 + 0x122db8; corrected 2026-12-20 — the earlier "0x1271b8 / within the tail" was wrong); sits in the gap before overlay0 data @ 0x127000. Parsed 2026-12-20, see below.
+- **ARM7 overlay table** — offset/size = 0 → absent/unused.
+
+### ModuleParams (arm9.bin, parsed 2026-12-20 via `tools/read_rom_header.py`)
+
+Struct @ arm9.bin 0xb64..0xb88 (ROM 0x4b64..0x4b88), 9 u32 words ending at the
+magic `21 06 C0 DE DE C0 06 21`. Labels follow NitroSDK ModuleParams order
+(user-specified); values are HYPOTHESIS until runtime-verified:
+
+| # | label | value | note |
+|---|-------|-------|------|
+| 0 | autoload_list_start | 0x02122da0 | -> file offset 0x122da0 |
+| 1 | autoload_list_end | 0x02122db8 | -> file offset 0x122db8 (= EOF) |
+| 2 | autoload_start | 0x0211ae80 | -> file offset 0x11ae80 |
+| 3 | static_bss_start | 0x0211ae80 | equals autoload_start |
+| 4 | static_bss_end | 0x022c9d80 | outside arm9.bin (runtime/other segment) |
+| 5 | compressed_static_end | **0x00000000** | see conclusion below |
+| 6 | sdk_version | 0x03027532 | HYPOTHESIS: NitroSDK 3.2-era |
+| 7 | nitro_code_be | 0xdec00621 | magic lo word |
+| 8 | nitro_code_le | 0x2106c0de | magic hi word |
+
+**Conclusion: arm9.bin is NOT compressed** — `compressed_static_end` (word 5)
+is 0. Evidence: the value read at arm9.bin 0xb78 (ROM 0x4b78) via
+`python3 tools/read_rom_header.py` 2026-12-20. (Caveat: the label mapping
+itself is user-supplied HYPOTHESIS; the zero value is ground truth.)
+
+Strings after the struct: `[SDK+NINTENDO:BACKUP]`, `[SDK+Actimagine:VX]`,
+`[SDK+NINTENDO:DWC1.2...]`, `[SDK+UBIQUITOUS:CPS]`, `[SDK+NINTENDO:WiFi1.0...]`
+— library identifiers present, SDK version identification stays open (Phase G).
+
+### Autoload list (arm9.bin 0x122da0..0x122db8, parsed 2026-12-20; RESOLVED by Task C1 2026-12-20)
+
+2 entries of 3 u32 `(dest_addr, size, bss_size)` — layout CONFIRMED by
+disassembly of the processor at runtime 0x020009fc (report:
+`analysis/reports/autoload_table.md`; symbols in `docs/symbols.csv`):
+
+| # | file offset | dest addr | size | bss_size | dest region |
+|---|-------------|-----------|------|----------|-------------|
+| 0 | 0x122da0 | 0x01ff8000 | 0x6ee0 (28,384) | 0 | ITCM mirror window (lower 32MB per GBATEK) — ARM **code** |
+| 1 | 0x122dac | 0x027e0000 | 0x1040 (4,160) | 0x20 (32) | game's **DTCM** base (GBATEK default 0x027C0000, moveable) — data + stack + IRQ slot |
+
+Source bytes are consumed **sequentially** from ModuleParams[2] = 0x0211ae80
+(file 0x11ae80): block0 @ 0x11ae80..0x121d60, block1 @ 0x121d60..0x122da0
+(0x11ae80 + 0x6ee0 + 0x1040 = 0x122da0 = list start, verified). The dest
+addresses are runtime destinations, NOT file offsets — this resolves the
+earlier "addr - load" puzzle (the list is not encrypted). Startup (0x800)
+zeroes 16KB at 0x027e0000, sets SP inside it, and writes IRQ handler
+0x01ff815c (inside block0) to 0x027e3ffc = DTCM+0x3FFC (GBATEK IRQ redirect
+slot). Block0 has 280 self-referencing u32s in [0x01ff8000,0x01fffee0);
+block1 has 21 in [0x027e0000,0x027e4000) — both destinations confirmed by
+the code's own references. Task C1 complete.
+
+### ARM9 overlay table + FAT cross-check (parsed 2026-12-20)
+
+OVT @ 0x126e00, 2 entries of 8 u32 (id, ram_address, ram_size, bss_size,
+static_init_start, static_init_end, file_id, reserved — GBATEK OVT layout).
+FAT @ 0x1ef800: pairs of u32 (start, end) per file id (GBATEK FAT layout).
+
+| id | ram_address | ram_size | bss_size | init range | file_id | FAT start..end | FAT size | match |
+|----|-------------|----------|----------|------------|---------|----------------|----------|-------|
+| 0 | 0x022d0000 | 0x8bce0 (572,640) | 0x83e20 (540,192) | 0x2356bcc..0x2356be8 | 0 | 0x127000..0x1b2ce0 | 0x8bce0 | YES |
+| 1 | 0x02400000 | 0x20 (32) | 0 | 0x2400000..0x2400004 | 1 | 0x1b2e00..0x1b2e20 | 0x20 | YES |
+
+Both overlays' ram_size matches their FAT entry size exactly (script output
+2026-12-20). Overlay binary extraction (Task C3) can use FAT[0]/FAT[1] ranges.
+- **`.nsbca`** is a **3D animation format, not audio** (user correction 2026-12-19; names such as `00_jump.nsbca`, `00_ride.nsbca`, `00_hirou1.nsbca` corroborate animation content).
+
+## Tool Paths
+
+- **Ghidra**: `/home/gigabyte/Applications/ghidra_12.2_PUBLIC/`
+  - Headless: `/home/gigabyte/Applications/ghidra_12.2_PUBLIC/support/analyzeHeadless`
+- **ndstool**: `/opt/devkitpro/tools/bin/ndstool` (v2.3.1; not in PATH — use full path; verified against ROM with `-i`)
+- **ds-rom**: Not found in PATH (may need installation)
+- **read_rom_header.py**: `tools/read_rom_header.py` — reads header table offsets + arm9.bin decompression evidence (read-only; run from project root)
+
+## Extraction Status
+
+### Extracted
+- ✅ `extracted/arm9.bin` (1.2 MB; faithful copy of ROM region — see verification below)
+- ✅ `extracted/arm7.bin` (162 KB)
+- ✅ `extracted/binary_manifest.json`
+
+### arm9.bin Decompression Verification (2026-12-19, `python3 tools/read_rom_header.py`)
+
+Evidence (offsets/values read), not just a conclusion:
+
+- **Faithful extraction**: sha256(ROM[0x4000 : +1,191,352]) == sha256(extracted/arm9.bin) == `b4c3ad2c…c94b974e5`. The file is a byte-exact copy of the ROM region; extraction did not alter it. Same check passes for arm7.bin (see Extracted Binary Hashes above).
+- **Entry region is valid ARM code**: at binary offset 0x800 (entry 0x02000800 − load 0x02000000) the words are valid ARM-mode instructions — `0xe3a0c301`, `0xe58cc208`, `0xeb000097` (BL), `0xe59f00f0` (LDR literal). A compressed image would not present a normal function prologue here.
+- **Anomaly — leading 0x800 bytes (Secure Area note, updated 2026-12-20)**: the first 12 bytes are `0xE7FFDEFF` (repeated `ff de ff e7` pattern), the rest is high entropy (all 256 byte values present) and probably still encrypted; the real code starts at 0x800 (entry 0x02000800 - load 0x02000000) where valid ARM code was verified. The earlier "encryObj check" is dropped. Decryption of the leading region is a late, low-priority task.
+- **Named fields not found**: `compressed_static_end`, `static_end`, `nitro`, `NITRO`, `NitroSDK` each return 0 hits in both the ROM and arm9.bin. The "NitroSDK module params" / "compressed_static_end" fields do not exist under those names; SDK identification stays open (Phase G).
+
+Qualified conclusion: arm9.bin is a faithful, unmodified copy and its entry-point code is real (decompressed) ARM, but the leading 0x800-byte region is anomalous and unexplained — do not treat the binary as fully clean until that is resolved.
+
+### Not Yet Extracted
+- ❌ Overlay binaries (overlay table + individual overlays)
+- ❌ File system (FAT, directories, individual files)
+- ❌ ARM9 entry point disassembly
+
+## Known Unknowns
+
+1. **Overlay structure**: ARM9 overlay table @ 0x126e00 parsed 2026-12-20 (2 entries, see above); individual overlay binaries not yet extracted
+2. **File system**: FAT @ 0x1ef800 — start/end u32 pairs per file id verified for ids 0/1; FNT @ 0x1dba00 entry structure not yet parsed
+3. **Entry point**: ARM9 entry is 0x02000800 (from header), but not yet disassembled
+4. **Libraries**: Need to identify SDK (NitroSDK, libc, Metrowerks runtime); ModuleParams sdk_version word 0x03027532 is HYPOTHESIS NitroSDK 3.2-era
+5. **Compiler**: Likely Metrowerks CodeWarrior mwccarm, not confirmed
+6. **Data formats**: Map, sprite, model, script, save, and text formats undocumented
+7. **arm9.bin leading bytes**: first 0x800 bytes — first 12 bytes 0xE7FFDEFF, rest high entropy, probably encrypted; real code at 0x800; decryption is late low-priority (see Secure Area note)
+8. ~~Autoload list address fields~~ **RESOLVED 2026-12-20 (Task C1)**: they are runtime copy destinations — block0 (code) → ITCM mirror window 0x01ff8000, block1 (data/stack/IRQ slot) → DTCM 0x027e0000; processor at 0x020009fc; see `analysis/reports/autoload_table.md`
+
+## Next Steps (from .rules priorities)
+
+1. ⚠️ Correct extraction: arm9/arm7 extracted (faithful); arm9 NOT compressed (compressed_static_end = 0); leading 0x800 bytes probably encrypted — see Decompression Verification
+2. ⏳ Extract overlays (OVT + FAT ranges known) + file system (FAT layout known for ids 0/1); autoload list RESOLVED (Task C1: ITCM/DTCM destinations — `analysis/reports/autoload_table.md`)
+3. ⏳ Ghidra project setup with correct memory map
+4. ⏳ Identify SDK/libraries and compiler
+5. ⏳ Locate entry point, main loop, VBlank handler
+6. ⏳ Document file formats

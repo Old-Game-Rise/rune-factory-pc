@@ -104,6 +104,8 @@ FAT @ 0x1ef800: pairs of u32 (start, end) per file id (GBATEK FAT layout).
 
 Both overlays' ram_size matches their FAT entry size exactly (script output
 2026-12-20). Overlay binary extraction (Task C3) can use FAT[0]/FAT[1] ranges.
+Full report: `analysis/reports/overlay_table.md` (written 2026-12-21; parser
+re-run same day — output identical).
 - **`.nsbca`** is a **3D animation format, not audio** (user correction 2026-12-19; names such as `00_jump.nsbca`, `00_ride.nsbca`, `00_hirou1.nsbca` corroborate animation content).
 
 ## Tool Paths

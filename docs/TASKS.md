@@ -27,7 +27,8 @@
   - Note (2026-12-20): RESOLVED. Layout (dest,size,bss) confirmed by processor disasm at runtime 0x020009fc (called from startup 0x0200089c); source consumed sequentially from 0x0211ae80. Block0 (ARM code, 0x6ee0 B) → ITCM mirror window 0x01ff8000; block1 (data, 0x1040 B + 0x20 bss) → DTCM 0x027e0000 (game's DTCM base, GBATEK default 0x027C0000 is moveable). IRQ handler 0x01ff815c (in block0) installed at DTCM+0x3FFC. Report: `analysis/reports/autoload_table.md`; scripts: `tools/dump_autoload.py`, `tools/find_autoload_refs.py`, `tools/disasm_entry.py`, `tools/check_autoload_targets.py`; symbols in `docs/symbols.csv`.
 - [x] **Task C2**: Extract overlay table from ROM
   - **Done when**: overlay table parsed and saved to `analysis/reports/overlay_table.md`
-  - Note (2026-12-20): 2 entries parsed via `tools/read_rom_header.py` section [8] (GBATEK OVT layout), cross-checked against FAT ids 0/1 — sizes match. Recorded in STATE.md; report file `analysis/reports/overlay_table.md` still to write.
+  - Note (2026-12-20): 2 entries parsed via `tools/read_rom_header.py` section [8] (GBATEK OVT layout), cross-checked against FAT ids 0/1 — sizes match. Recorded in STATE.md.
+  - Note (2026-12-21): Report file written (`analysis/reports/overlay_table.md`) after re-running the parser to re-verify the table against ROM bytes. Task genuinely complete.
 - [ ] **Task C3**: Extract individual overlay binaries
   - **Done when**: overlays extracted to `extracted/overlays/` with metadata
   - Note (2026-12-20): FAT[0] = 0x127000..0x1b2ce0 (572,640 B), FAT[1] = 0x1b2e00..0x1b2e20 (32 B) — ready to extract.

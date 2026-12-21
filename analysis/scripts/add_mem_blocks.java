@@ -85,6 +85,9 @@ public class add_mem_blocks extends ghidra.app.script.GhidraScript {
         } finally {
             program.endTransaction(txId, true);
         }
+        // Persist to the project database (endTransaction alone does NOT save).
+        program.save("Task D4: added ITCM/DTCM/IO blocks", monitor);
+        println("Done. Next: Task D5 (auto-analysis), D6 (function export).");
         program.release(this);
     }
 

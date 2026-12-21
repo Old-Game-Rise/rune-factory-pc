@@ -61,8 +61,11 @@
 - [x] **Task D5**: Run auto-analysis on ARM9
   - **Done when**: auto-analysis completes without errors
   - Note (2026-12-21): Done via `analysis/scripts/run_analysis.java` — 216,616 instructions, 3,399 functions, 0 ERROR-level log events (55 s). Details in STATE.md "Task D5".
-- [ ] **Task D6**: Export function list to report
+- [x] **Task D6**: Export function list to report
   - **Done when**: `analysis/reports/arm9_functions.md` (or .csv) contains all functions
+  - Note (2026-12-21): Done via `analysis/scripts/export_functions.java` —
+    `analysis/reports/arm9_functions.csv` with 3,399 functions (address,name,
+    size_bytes), sorted by address. Details in STATE.md "Task D6".
 
 ## Phase E: Ghidra Headless Import (ARM7)
 

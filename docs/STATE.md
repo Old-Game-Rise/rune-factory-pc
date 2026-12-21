@@ -245,6 +245,44 @@ Result (2026-12-21, 55 s total analysis time):
 - Note: analysis ran on the whole program memory (ram + ITCM/DTCM/IO blocks;
   TCM/IO blocks are uninitialized so contribute no code).
 
+### Task D Validation (2026-12-21, `analysis/scripts/validate_task_d.java`)
+
+Re-checked D2-D5 against the live project: **14 PASS, 0 FAIL — Task D
+validated.** Checks: D2 import script exists; D3 program/language/ram block
+(0x02000000..0x02122db7, size == arm9.bin length); D4 ITCM/DTCM/IO blocks
+with correct ranges+perms; D5 instruction count 216,616 and function count
+3,399 (match recorded D5 values).
+
+**Bug found and fixed during validation**: the original D4/D5 scripts called
+`program.endTransaction(id, true)` but never `program.save(...)`, so the
+block/analysis changes were committed to the in-memory DB but NOT persisted
+to the project file — a fresh analyzeHeadless run saw the pre-D4/D5 state.
+Fixed both scripts to call `program.save(comment, monitor)` after the
+transaction (pattern from Ghidra's own `CallAnotherScriptForAllPrograms.java`);
+D4 and D5 were re-run and the changes now persist (validation confirms).
+
+**Finding (entry point)**: entry 0x02000800 is defined as **data**, not code,
+after auto-analysis (bytes there are valid ARM `0xe3a0c301`/`0xe58cc208`, but
+no entry point was registered by the raw-binary import, so auto-analysis did
+not disassemble it; the ram block start 0x02000000..0x02001000 is also
+undefined/data). The 216,616 instructions/3,399 functions come from function
+-start searches elsewhere in the binary. Entry-point disassembly is **Phase
+H1**, not a D5 done-when criterion; recorded here as a follow-up. Scripts:
+`analysis/scripts/diag_entry.java`, `diag_start.java` (diagnostics).
+
+### Task D6 (2026-12-21): Function list exported
+
+`analysis/scripts/export_functions.java` — exports all functions of
+`/arm9/arm9` to `analysis/reports/arm9_functions.csv` (columns
+`address,name,size_bytes`, sorted by address; includes thunks via
+`getFunctions(true)`). Result: **3,399 functions** (3,400 CSV lines incl.
+header). 5 largest: FUN_02031978 (10,780 B), FUN_020862fc (8,956 B),
+FUN_020ca4d8 (8,500 B), FUN_0206b258 (7,796 B), FUN_020ecaf8 (6,628 B).
+Function names are Ghidra auto-generated `FUN_<addr>` (unknown per .rules
+rule 8 — renaming needs confidence >= medium + approval). Note: `Function
+.getBody()` returns `AddressSetView`; use `getNumAddresses()` for body size
+(not `getLength()`, which is on `AddressRange`).
+
 ## Extraction Status
 
 ### Extracted

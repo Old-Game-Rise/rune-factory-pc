@@ -109,6 +109,8 @@ public class run_analysis extends ghidra.app.script.GhidraScript {
             program.endTransaction(txId, true);
             root.removeAppender(collector);
         }
+        // Persist to the project database (endTransaction alone does NOT save).
+        program.save("Task D5: auto-analysis", monitor);
 
         // Report results.
         long numInstr = program.getListing().getNumInstructions();

@@ -58,8 +58,9 @@
 - [x] **Task D4**: Add ITCM, DTCM, and IO memory blocks in Ghidra
   - **Done when**: memory map includes ITCM, DTCM, and IO blocks
   - Note (2026-12-21): Done via `analysis/scripts/add_mem_blocks.java` — ITCM 0x00000000..0x00007fff (R-X, 32KB GBATEK), DTCM 0x027e0000..0x027e3fff (RW-, game base per Task C1), IO 0x04000000..0x04000fff (RWX volatile; 4KB size HYPOTHESIS). All uninitialized. Details in STATE.md "Task D4".
-- [ ] **Task D5**: Run auto-analysis on ARM9
+- [x] **Task D5**: Run auto-analysis on ARM9
   - **Done when**: auto-analysis completes without errors
+  - Note (2026-12-21): Done via `analysis/scripts/run_analysis.java` — 216,616 instructions, 3,399 functions, 0 ERROR-level log events (55 s). Details in STATE.md "Task D5".
 - [ ] **Task D6**: Export function list to report
   - **Done when**: `analysis/reports/arm9_functions.md` (or .csv) contains all functions
 

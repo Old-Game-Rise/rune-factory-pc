@@ -224,6 +224,27 @@ must wrap DB writes in `int id = program.startTransaction(...)` /
 `MemoryMapDB.checkRange` — DTCM at the game base avoids all conflicts.
 Next: D5 (auto-analysis), D6 (function export).
 
+### Task D5 (2026-12-21): Auto-analysis completed without errors
+
+`analysis/scripts/run_analysis.java` — runs auto-analysis on `/arm9/arm9`
+same path as analyzeHeadless's own analysis (`HeadlessAnalyzer.analyzeProgram`):
+`AutoAnalysisManager.getAnalysisManager(program)` -> `initializeOptions()` ->
+`reAnalyzeAll(null)` -> `startAnalysis(TaskMonitor.DUMMY)`, inside a
+transaction. Error capture: a log4j 2.26 `Appender` on the root logger
+collects ERROR+ events during analysis (analyzer failures go through
+`Msg.showError` -> log4j, not `MessageLog`; `Msg` in 12.2 has no listener
+API). log4j-core 2.26.1 is on the script classpath (Generic/lib).
+
+Result (2026-12-21, 55 s total analysis time):
+- Instructions disassembled: **216,616**
+- Functions created: **3,399**
+- ERROR-level log events: **0** -> VERDICT: auto-analysis completed
+  without errors. Task times: Decompiler Switch Analysis 35.6 s (dominant),
+  Stack 3.8 s, Disassemble 3.4 s, Subroutine References 1.4 s, Reference
+  1.3 s, Create Function 1.0 s, rest <1 s each.
+- Note: analysis ran on the whole program memory (ram + ITCM/DTCM/IO blocks;
+  TCM/IO blocks are uninitialized so contribute no code).
+
 ## Extraction Status
 
 ### Extracted

@@ -390,6 +390,19 @@ Format: `0x<addr>\t<encoding>\t<string>`. Spot-checked real strings present
 function \"%s\", line %d", 0x21083c0 "exception"); low-address entries are
 code-byte noise inherent to a raw scan (not filtered — export is raw).
 
+### Task F2 (2026-12-22): ARM7 strings exported
+
+`analysis/scripts/export_strings_arm7.java` — same raw scan as F1 (ASCII
+runs 0x20..0x7E len>=4 + UTF16LE runs >=4 chars) applied to `/arm7/arm7`
+(single `ram` block 0x02380000..0x023a89bf).
+
+Result: **10 ASCII + 3 UTF16LE = 13 strings** written to
+`analysis/reports/arm7_strings.txt`. Low count is plausible: the ARM7 image
+is mostly code/BIOS glue. Cross-checked with `strings -n 4
+extracted/arm7.bin`: identical 10 ASCII strings, same content/order. Notable
+find: `2.78.00` at 0x23a8998 (near end of ram block) — HYPOTHESIS: firmware/
+SDK version string; relevant to Phase G (SDK identification).
+
 ## Extraction Status
 
 ### Extracted

@@ -101,8 +101,12 @@
   - Note (2026-12-22): Done via `analysis/scripts/export_strings_arm9.java`
     (raw scan: ASCII runs 0x20..0x7E len>=4 + UTF16LE runs >=4 chars) —
     569 ASCII + 24 UTF16LE = 593 strings. Details in STATE.md "Task F1".
-- [ ] **Task F2**: Export ARM7 strings
+- [x] **Task F2**: Export ARM7 strings
   - **Done when**: `analysis/reports/arm7_strings.txt` contains extracted strings
+  - Note (2026-12-22): Done via `analysis/scripts/export_strings_arm7.java`
+    (same scan as F1) — 10 ASCII + 3 UTF16LE = 13 strings; cross-checked
+    against `strings -n 4 extracted/arm7.bin` (identical). Details in
+    STATE.md "Task F2".
 - [ ] **Task F3**: Cross-reference report for key strings (ARM9)
   - **Done when**: `analysis/reports/arm9_string_xrefs.md` maps key strings to referencing code/data
 - [ ] **Task F4**: Cross-reference report for key strings (ARM7)

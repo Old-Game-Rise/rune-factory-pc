@@ -1,0 +1,17 @@
+# ARM7 strings extracted from /arm7/arm7 (project build/rf)
+# date: 2026-12-22, script: analysis/scripts/export_strings_arm7.java
+# scan: all memory blocks; ASCII runs (0x20..0x7E) len>=4; UTF16LE runs len>=4 chars
+# ASCII: 10, UTF16LE: 3, total: 13
+0x238323d	ASCII	PE <
+0x238c748	ASCII	UUUU3333
+0x238cf54	ASCII	AVPT
+0x238d308	ASCII	AVPT
+0x238ffbe	ASCII	%+16<AGLQUZ^bfjmpsuxz{}~~
+0x23900f5	ASCII	&3?IT\dmt{
+0x2397098	ASCII	gfff
+0x2397a56	ASCII	/!80
+0x23a0057	ASCII	:%&@
+0x23a8998	ASCII	2.78.00
+0x23a83fa	UTF16LE	$0H`l
+0x23a862a	UTF16LE	 !&),-./034567e
+0x23a8670	UTF16LE	'M]^_`adf

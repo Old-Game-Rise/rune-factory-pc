@@ -141,7 +141,22 @@ Evidence (offsets/values read), not just a conclusion:
 Qualified conclusion: arm9.bin is a faithful, unmodified copy and its entry-point code is real (decompressed) ARM, but the leading 0x800-byte region is anomalous and unexplained — do not treat the binary as fully clean until that is resolved.
 
 ### Not Yet Extracted
-- ❌ ARM9 entry point disassembly
+- ❌ ARM9 entry point disassembly (Phase H)
+
+### Task C Validation (2026-12-21, `python3 tools/validate_task_c.py`)
+
+All 40 checks PASS: C1 autoload list/ModuleParams arithmetic, C2 OVT+FAT
+cross-check, C3 overlay binary hashes vs ROM, C4 all 5,227 fs files
+(sizes+sha256 vs ROM). Note: the autoload list lives at ROM 0x126da0
+(arm9.bin file offset 0x122da0 + load 0x4000), not raw ROM 0x122da0 —
+the validation script initially read the wrong offset and was corrected.
+
+### Memory Map Documented (Task C5, 2026-12-21)
+
+`docs/memory_map.md` — full ARM9 runtime memory map: ITCM window (block0),
+main RAM (arm9 + overlays 0/1), DTCM (block1 + IRQ slot), overlay detail
+table, filesystem footprint. All values ground-truth from ROM/extracted
+binaries; GBATEK labels marked HYPOTHESIS where unverified.
 
 ## Known Unknowns
 

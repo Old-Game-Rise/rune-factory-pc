@@ -37,8 +37,12 @@
   - **Done when**: FAT/FNT parsed; files extracted to `extracted/fs/` with metadata
   - Note (2026-12-20): FAT layout confirmed (u32 start/end pairs per file id, GBATEK); FNT structure not yet parsed.
   - Note (2026-12-21): Done via `tools/parse_nitrofs.py` + `tools/extract_fs.py`. FNT main table entries are 8 bytes (not 6 as GBATEK says for non-root); parsed 3 dirs (`dwc`, `res`, `txt`), 5,227 files (ids 2..5228). FAT ids 0/1 = overlays (already in `extracted/overlays/`). 109MB extracted to `extracted/fs/` with manifest; all hashes verified.
-- [ ] **Task C5**: Document overlay memory map
+- [x] **Task C5**: Document overlay memory map
   - **Done when**: memory map documented with overlay load addresses
+  - Note (2026-12-21): Done — `docs/memory_map.md` (ITCM/DTCM/main-RAM layout,
+    overlay table, autoload destinations, fs footprint). Also validated all of
+    Task C first: `tools/validate_task_c.py` — 40/40 checks PASS (C1 arithmetic,
+    C2 OVT+FAT, C3 overlay hashes, C4 all 5,227 fs files vs ROM).
 
 ## Phase D: Ghidra Setup and Import (ARM9)
 

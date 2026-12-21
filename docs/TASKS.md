@@ -46,8 +46,9 @@
 
 ## Phase D: Ghidra Setup and Import (ARM9)
 
-- [ ] **Task D1**: Check which headless scripting engine Ghidra 12.2 supports (PyGhidra, Java, or both) and record it in STATE.md
+- [x] **Task D1**: Check which headless scripting engine Ghidra 12.2 supports (PyGhidra, Java, or both) and record it in STATE.md
   - **Done when**: supported engine(s) documented in STATE.md
+  - Note (2026-12-21): Done — see STATE.md "Ghidra 12.2 Headless Scripting Engines". Engines: Java (built-in, JDK 21 present) and Python via PyGhidra (bundled, headless-capable but needs `pyghidra` pip install + PyGhidra-launched JVM; not installed; Python 3.14 vs bundled jpype cp313 caveat). Jython = optional extension only (stub errors without it); no JavaScript provider. Decision: Java scripts for Phase D/E/F.
 - [ ] **Task D2**: Create Ghidra headless script for ARM9
   - **Done when**: script at `analysis/scripts/import_arm9.py` (or similar) exists
 - [ ] **Task D3**: Import ARM9 with correct base address and processor

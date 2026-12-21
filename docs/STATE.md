@@ -122,6 +122,53 @@ re-run same day — output identical).
 - **ds-rom**: Not found in PATH (may need installation)
 - **read_rom_header.py**: `tools/read_rom_header.py` — reads header table offsets + arm9.bin decompression evidence (read-only; run from project root)
 
+### Ghidra 12.2 Headless Scripting Engines (Task D1, verified 2026-12-21)
+
+Inspected the install at `/home/gigabyte/Applications/ghidra_12.2_PUBLIC/` (no
+headless run performed; evidence is filesystem/source-based):
+
+1. **Java** (`.java`) — supported out of the box by `analyzeHeadless
+   -preScript/-postScript`. The class `ghidra.app.script.JavaScriptProvider`
+   is misleadingly named: `getExtension()` returns `.java`, description
+   "Java" (Base-src.zip). Requires **JDK 21** (`docs/ChangeHistory.md`:
+   "Ghidra now requires JDK 21 to run", GP-4122); system has OpenJDK
+   21.0.13.1 — OK.
+2. **Python via PyGhidra** (`.py`, native CPython 3) — bundled feature
+   `Ghidra/Features/PyGhidra`; `PyGhidraScriptProvider` has priority 1000
+   ("Enforce high priority so PyGhidra is the default Python provider") and
+   is headless-capable: `getScriptInstance()` uses `PyGhidraHeadlessScript`
+   when `SystemUtilities.isInHeadlessMode()` (PyGhidraScriptProvider.java:77).
+   **But** the JVM must be started from a PyGhidra Python environment —
+   otherwise "Ghidra was not started with PyGhidra. Python is not available"
+   (same file, line 74). So headless PyGhidra = a Python driver script using
+   the `pyghidra` package (`HeadlessPyGhidraLauncher`, per
+   `Ghidra/Features/PyGhidra/pypkg/README.md`), not bare `analyzeHeadless`.
+   - Package NOT installed on this machine: `import pyghidra` fails; no venv
+     in `~/.config/ghidra/ghidra_12.2_PUBLIC/`.
+   - Bundled offline wheels: `Ghidra/Features/PyGhidra/pypkg/dist/` contains
+     `pyghidra-3.2.0` + `jpype1-1.5.2` wheels for **cp39–cp313** and an sdist.
+     Install (no network): `python3 -m pip install --no-index -f
+     <install>/Ghidra/Features/PyGhidra/pypkg/dist pyghidra`
+     (`docs/GettingStarted.md` "PyGhidra Mode").
+   - System Python is **3.14.10** (only version present); GettingStarted.md
+     claims 3.9–3.15 support, but bundled jpype wheels stop at cp313 —
+     HYPOTHESIS: 3.14 would need an sdist build (needs C toolchain) or a
+     newer jpype; unverified. Installing anything requires user approval
+     (.rules rule 6).
+3. **Jython** (`.py`) — NOT bundled. Optional extension zip only:
+   `Extensions/Ghidra/ghidra_12.2_PUBLIC_20261016_Jython.zip`. Without it,
+   `JythonStubScriptProvider` throws "you must install the Jython Ghidra
+   extension". With PyGhidra at priority 1000, Jython is not the default
+   `.py` provider anyway. Not recommended.
+4. **JavaScript** — no provider exists in this install (full class scan of
+   all Ghidra jars found only the providers above; no `.js` provider).
+   JS scripting is gone in 12.2.
+
+**Decision for Phases D/E/F**: use **Java** scripts with `analyzeHeadless`
+(zero-dependency, works immediately with the installed JDK 21). PyGhidra is
+the fallback if a Python-driven workflow is preferred later — it needs a
+one-time pip install (user approval) and the Python 3.14/jpype caveat above.
+
 ## Extraction Status
 
 ### Extracted

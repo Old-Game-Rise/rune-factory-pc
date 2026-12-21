@@ -373,6 +373,23 @@ E1 import script exists; E2 `/arm7/arm7` language ARM:LE:32:v4t, block `ram`
 run had 1 FAIL — the validator's own address-length check was too strict
 (assumed 11 chars; CSV uses unpadded lowercase hex); fixed, re-run 25/25 PASS.
 
+### Task F1 (2026-12-22): ARM9 strings exported
+
+`analysis/scripts/export_strings_arm9.java` — Java GhidraScript (per D1
+decision), run via `analyzeHeadless build rf -scriptPath analysis/scripts
+-postScript export_strings_arm9.java`. Raw scan of all memory blocks of
+`/arm9/arm9`: maximal runs of printable bytes 0x20..0x7E (len >= 4) tagged
+ASCII, plus (printable,0x00) pair runs (>= 4 chars) tagged UTF16LE. ITCM/
+DTCM/IO blocks are uninitialized and unreadable (WARN logged, skipped by
+design — they contribute nothing anyway).
+
+Result: **569 ASCII + 24 UTF16LE = 593 strings** written to
+`analysis/reports/arm9_strings.txt` (597 lines incl. 4 header comments).
+Format: `0x<addr>\t<encoding>\t<string>`. Spot-checked real strings present
+(e.g. 0x20fea08 "INFINITY", 0x2107ee4 "Assertion (%s) failed in \"%s\",
+function \"%s\", line %d", 0x21083c0 "exception"); low-address entries are
+code-byte noise inherent to a raw scan (not filtered — export is raw).
+
 ## Extraction Status
 
 ### Extracted

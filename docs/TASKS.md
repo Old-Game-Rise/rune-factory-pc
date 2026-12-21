@@ -96,8 +96,11 @@
 
 ## Phase F: Auto-Analysis Exports
 
-- [ ] **Task F1**: Export ARM9 strings
+- [x] **Task F1**: Export ARM9 strings
   - **Done when**: `analysis/reports/arm9_strings.txt` contains extracted strings
+  - Note (2026-12-22): Done via `analysis/scripts/export_strings_arm9.java`
+    (raw scan: ASCII runs 0x20..0x7E len>=4 + UTF16LE runs >=4 chars) —
+    569 ASCII + 24 UTF16LE = 593 strings. Details in STATE.md "Task F1".
 - [ ] **Task F2**: Export ARM7 strings
   - **Done when**: `analysis/reports/arm7_strings.txt` contains extracted strings
 - [ ] **Task F3**: Cross-reference report for key strings (ARM9)

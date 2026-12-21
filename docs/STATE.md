@@ -315,6 +315,23 @@ Result (verified by `analysis/scripts/verify_arm7.java`, modeled on D3's
 - No ITCM/DTCM/IO blocks (those are ARM9-side, Task D4). No auto-analysis yet
   (Task E3). No function export yet (Task E4).
 
+### Task E3 (2026-12-22): ARM7 auto-analysis completed without errors
+
+`analysis/scripts/run_analysis_arm7.java` — modeled on `run_analysis.java`
+(Task D5): AutoAnalysisManager -> initializeOptions -> reAnalyzeAll ->
+startAnalysis inside a transaction, log4j ERROR-level capture, and
+`program.save(...)` after the transaction (D-Validation persistence lesson).
+
+Result (2026-12-22, 8 s analysis time):
+- Instructions disassembled: **16,320**
+- Functions created: **489**
+- ERROR-level log events: **0** -> VERDICT: auto-analysis completed
+  without errors. Language ARM:LE:32:v4t on `/arm7/arm7`.
+- Note: unlike arm9 (D4), no ITCM/DTCM/IO blocks were added for arm7 — the
+  ARM7 has no separate TCM map in this project; analysis ran on the single
+  `ram` block (0x02380000..0x023a89bf). If ARM7-side TCM/IO blocks are ever
+  needed, that is a new decision, not part of E3.
+
 ## Extraction Status
 
 ### Extracted

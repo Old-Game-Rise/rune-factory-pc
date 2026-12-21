@@ -75,8 +75,9 @@
 - [x] **Task E2**: Import ARM7 with correct base address and processor
   - **Done when**: Ghidra project created with ARM7 at 0x02380000, ARM:LE:32:v4t
   - Note (2026-12-22): Done — ran `import_arm7.java` via `analyzeHeadless build rf` (project from D3); program `/arm7/arm7` created, language ARM:LE:32:v4t, 1 block `ram` 0x02380000..0x023a89bf (0x289c0 = exact arm7.bin size), RWX. Verified persisted via `analysis/scripts/verify_arm7.java`. Details in STATE.md "Task E2".
-- [ ] **Task E3**: Run auto-analysis on ARM7
+- [x] **Task E3**: Run auto-analysis on ARM7
   - **Done when**: auto-analysis completes
+  - Note (2026-12-22): Done via `analysis/scripts/run_analysis_arm7.java` — 16,320 instructions, 489 functions, 0 ERROR-level log events (8 s). VERDICT: completed without errors. Details in STATE.md "Task E3".
 - [ ] **Task E4**: Export function list to report
   - **Done when**: `analysis/reports/arm7_functions.md` contains all functions
 - [ ] **Task E5**: Import overlays into Ghidra (if applicable)

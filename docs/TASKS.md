@@ -145,8 +145,20 @@
     wrong — `abi` is the Itanium-ABI alias for `__cxxabiv1` (ABI §1.3), so it
     proves conformance, not GCC. Need NitroSDK toolchain docs / MWCC-MSL docs /
     comparison binary to discriminate vendor. Details in STATE.md "Task G2".
+    Local check (2026-12-22): FF/mlbis `symbols.txt` use `__cxxabiv1::` full-name
+    mangling for base typeinfos; RF1 ROM uses `abi::` alias — potential
+    discriminator pointing away from mwccarm, but UNCONFIRMED (author-assigned
+    names, no prebuilt objects vendored). `docs/reference/compiler_notes.md`.
+    **compiler: unresolved, low priority.**
 - [ ] **Task G3**: Create library symbol table
   - **Done when**: known library functions mapped in `docs/symbols.csv`
+  - Note (2026-12-22, STARTED): FF ships **only sources** (no prebuilt
+    `.o`/`.a`/`.obj` in `libs/`; `extract/` has only README). Wrote
+    `analysis/scripts/find_sdk_functions.py` -> `analysis/reports/sdk_function_candidates.md`
+    (8 candidates, all HYPOTHESIS, low conf.). Candidates anchored on startup-region
+    proximity + known anchors (C1/G1); `0x02000b60` (4 B) coincidentally matches FF
+    `OSi_ReferSymbol` addr+size. G3 proper needs byte-comparison against a known
+    build or symbol recovery. Not committed to symbols.csv as confirmed.
 
 ## Phase H: Entry Point and Main Loop
 

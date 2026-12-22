@@ -519,29 +519,49 @@ Re-run: `python3 tools/identify_compiler.py && python3 tools/analyze_lib_region.
   GCC. (The libstdc++ doc in `raw/libstdcxx-typeinfo/` shows the real
   libstdc++ classes live in `__cxxabiv1::`, e.g.
   `__cxxabiv1::__class_type_info`.)
-- **Vendor: mwccarm is the well-supported hypothesis** (not absolutely
-  proven). No vendor fingerprint strings in arm9/arm7/overlay_0 (release
-  build). Capstone code patterns (entry/startup/assert/formatter) are
-  generic ARM, not compiler-specific. Exception-handling tables
-  (.ARM.extab/.ARM.exidx) not present in flat binaries.
+- **Vendor: UNRESOLVED, LOW PRIORITY (HYPOTHESIS).** No vendor fingerprint
+  strings in arm9/arm7/overlay_0 (release build). Capstone code patterns
+  (entry/startup/assert/formatter) are generic ARM, not compiler-specific.
+  Exception-handling tables (.ARM.extab/.ARM.exidx) not present in flat
+  binaries. Earlier "mwccarm well-supported" lean is **downgraded** by the
+  local-check finding below.
 - **Reference decomp projects** (`docs/reference/raw/projects/`, read-only):
-  `fossil-fighters-decomp` (Fossil Fighters USA, 2009) + `mlbis-decomp`
-  (Mario & Luigi BIS, 2009). INDEX.md: both "built with the same toolchain
-  family as Rune Factory 1 (Metrowerks mwccarm + NitroSDK)"; FF README
-  confirms mwccarm 2.0 + NitroSDK 4.0. FF `tools/rtti_names.py` defines
-  `TYPEINFO_VTABLES` for `__cxxabiv1::__class_type_info`/`__si_class_type_info`
-  /`__vmi_class_type_info` => **mwccarm 2.0 emits the same Itanium
-  `__cxxabiv1` typeinfo hierarchy RF1's ROM contains**. RF1 has
-  `abi::__class_type_info`/`abi::__si_class_type_info` (no `__vmi`; uses
-  `abi` alias not `__cxxabiv1` full name). Note:
-  `docs/reference/notes/mwccarm-typeinfo-evidence.md`.
-- **Caveat**: mwccarm and GCC/libstdc++ both produce the Itanium typeinfo
-  structure, so this is consistent-with-mwccarm, not unique proof. To
-  uniquely prove: a mwcc-vs-GCC discriminator (exception table format,
-  vendor runtime symbols, or byte-compare against a known mwccarm-built
-  NitroSDK lib). The NitroSDK *function* manual (URL provided) has no
-  toolchain info. Task G2: ABI conformance proven; vendor strongly
-  indicated (mwccarm) but unconfirmed.
+  `fossil-fighters-decomp` (Fossil Fighters USA, 2009, mwccarm 2.0) +
+  `mlbis-decomp` (Mario & Luigi BIS, 2009, mwccarm). INDEX.md: both "built
+  with the same toolchain family as RF1 (mwccarm + NitroSDK)". **No prebuilt
+  objects/asm/map/binaries are vendored** (`find` for `*.o *.a *.map *.asm
+  *.dcd *.bin *.nds` = empty; `extract/` has only README) — so no real
+  mwccarm-emitted typeinfo NTBS strings can be byte-inspected directly.
+- **Local check (HYPOTHESIS)** — `abi::` vs `__cxxabiv1::` mangling:
+  - FF `config/usa/arm9/symbols.txt` L6365-6371, L12998-13000 and mlbis
+    `config/arm9/symbols.txt` L2193-2195 use **`__cxxabiv1::` full-name
+    mangling** (`N10__cxxabiv1...`) for base typeinfos
+    (`_ZTIN10__cxxabiv117__class_type_infoE` etc.). FF `rtti_names.py` L106
+    docstring lists `N10__cxxabiv117__class_type_infoE` as an expected
+    mangled name; L22-23 `TYPEINFO_VTABLES` matches base typeinfos by vtable
+    *address* (not name string).
+  - RF1 ROM uses the **`abi::` alias** (`N3abi17__class_type_infoE` @
+    `0x2108568`, `N3abi20__si_class_type_infoE` @ `0x2108584`); `__cxxabiv1`
+    full name absent. RF1 also lacks `__vmi_class_type_info` (FF/mlbis have it).
+  - **Caveat**: FF/mlbis `symbols.txt` names are *author-assigned* (via
+    `rtti_names.py --apply` / hand-naming), not necessarily byte-extracted
+    ROM NTBS. No prebuilt ROM objects vendored to confirm. So the
+    `abi::`-vs-`__cxxabiv1::` difference is a *potential* discriminator
+    pointing away from mwccarm and toward GCC/libstdc++ (which per Itanium
+    ABI §1.3 uses the `abi` alias) — but UNCONFIRMED.
+  - Notes: `docs/reference/compiler_notes.md`,
+    `docs/reference/notes/mwccarm-typeinfo-evidence.md`,
+    `docs/reference/notes/cxx-typeinfo-abi.md`.
+- **External claims (UNVERIFIED, for lookup)** recorded in
+  `docs/reference/compiler_notes.md`: PowerPoint-era MWCC non-Itanium RTTI
+  layout (GameCube/Wii, applicability to mwccarm unknown); CodeWarrior 3.2
+  manual limits vendor-independent C++ ABI to Mac OS Mach-O; Nintendo picked
+  CodeWarrior as DS toolchain 2004; NitroSDK 4.1 (2007-07-10) vs RF1 build
+  stamp (likely coincidence — ModuleParams SDK word suggests 3.2).
+- **To resolve**: byte-inspect a known mwccarm-built DS binary's typeinfo NTBS
+  region (`N10__cxxabiv1...` vs `N3abi...`), and check GCC/libstdc++'s emitted
+  form. The NitroSDK *function* manual (URL provided) has no toolchain info.
+  **compiler: unresolved, low priority.**
 
 ## Extraction Status
 

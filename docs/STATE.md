@@ -503,29 +503,34 @@ Report: `analysis/reports/compiler_identification.md`. Scripts:
 `tools/analyze_lib_region.py` (library-region typeinfo/RTTI structure).
 Re-run: `python3 tools/identify_compiler.py && python3 tools/analyze_lib_region.py`.
 
-- **Compiler: GCC (arm-none-eabi) with libstdc++ (HYPOTHESIS, MEDIUM-HIGH
-  confidence).** No vendor fingerprint strings found in arm9/arm7/overlay_0
-  (expected in release builds). Code patterns (capstone disassembly of
-  entry/startup/assert/formatter functions) are generic ARM, not
-  compiler-specific.
-- **Decisive evidence: C++ typeinfo/RTTI structure** in the library region
-  (`0x20fe7a8..0x211b270`, Task G1 function gap). Typeinfo structures at
-  `0x20fe...`/`0x21082d8`/`0x2108508` follow the **Itanium ABI layout**:
-  `{vptr → type_info vtable, name_ptr → mangled name}` at +0x00/+0x04.
-  The vtable at `0x02108560` references `N3abi17__class_type_infoE` and
-  `N3abi20__si_class_type_infoE` — the **`abi::` namespace** is libstdc++
-  (GCC)'s internal typeinfo hierarchy. Metrowerks MSL uses different
-  internal naming (HYPOTHESIS; unverified without web access, but
-  `abi::__class_type_info` is the documented libstdc++ internal class).
-- Typeinfo name strings each referenced by exactly 1 pointer in region
-  (`St9type_info` @ `0x2108528`, `St9exception` @ `0x21082c8`, etc.),
-  consistent with a single libstdc++ typeinfo table.
-- Build stamp `Jul 10 2007` (G1) consistent with 2007-era DS game + GCC
-  toolchain. NitroSDK presence (G1) independent of compiler choice.
-- **Caveat**: Not absolute proof. `abi::` namespace evidence is strong but
-  cross-referencing a known MWCC sample (not in repo) would confirm.
-  Exception-handling tables (.ARM.extab/.ARM.exidx) not extractable from
-  flat binaries. Marked HYPOTHESIS pending user confirmation.
+- **C++ runtime: Itanium C++ ABI conformant (HIGH confidence).** Typeinfo
+  structures in the library region (`0x20fe7a8..0x211b270`, G1 function
+  gap) at `0x2108508`/`0x21082d8` follow the Itanium/LSB layout: typeinfo
+  `{basevtable, name}` at +0x00/+0x04, vtable `{offset_to_top, typeinfo,
+  virtfuncs}`. Matches `docs/reference/raw/lsb-cxx-classes/7-1-1-class-
+  representation.md` Fig 7-3/7-4 and Itanium ABI Ch.2/5.
+- **RETRACTION of earlier G2 claim**: I previously said the `abi::` namespace
+  (`N3abi17__class_type_infoE`, `N3abi20__si_class_type_infoE`) proves
+  libstdc++/GCC. **Wrong.** Per Itanium ABI §1.3
+  (`docs/reference/raw/itanium-cxx-abi/chapter-1-introduction.md`), `abi`
+  is the ABI-defined *namespace alias* for `__cxxabiv1`, and the spec says
+  users "will use the alias." Any Itanium-conforming runtime using the alias
+  emits these names. So the `abi::` strings prove Itanium conformance, NOT
+  GCC. (The libstdc++ doc in `raw/libstdcxx-typeinfo/` shows the real
+  libstdc++ classes live in `__cxxabiv1::`, e.g.
+  `__cxxabiv1::__class_type_info`.)
+- **Vendor (GCC/libstdc++ vs MWCC/MSL vs other): NOT determined — OPEN
+  HYPOTHESIS.** No vendor fingerprint strings in arm9/arm7/overlay_0
+  (release build). Capstone code patterns (entry/startup/assert/formatter)
+  are generic ARM, not compiler-specific. Exception-handling tables
+  (.ARM.extab/.ARM.exidx) not present in flat binaries.
+- Build stamp `Jul 10 2007` (G1) and NitroSDK presence (G1) do NOT
+  discriminate the compiler vendor.
+- **To discriminate vendor, need** (none currently in repo): NitroSDK
+  toolchain docs listing supported compilers; MWCC/MSL docs showing its
+  typeinfo naming; or a known comparison binary built with a different
+  compiler. Task G2 partially complete (ABI conformance proven, vendor
+  unresolved).
 
 ## Extraction Status
 

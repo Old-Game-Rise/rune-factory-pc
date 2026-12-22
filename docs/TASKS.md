@@ -134,18 +134,17 @@
     Correction to F3: BACKUP string is referenced (3 ptrs; F3 off-by-one).
     Per-function code boundaries + exact stdlib vendor deferred to G2/G3.
     Details in STATE.md "Task G1".
-- [x] **Task G2**: Identify compiler (likely Metrowerks mwccarm)
+- [ ] **Task G2**: Identify compiler (likely Metrowerks mwccarm)
   - **Done when**: compiler confirmed by code patterns or strings
-  - Note (2026-12-22): Done via `tools/identify_compiler.py` +
+  - Note (2026-12-22, PARTIAL): `tools/identify_compiler.py` +
     `tools/analyze_lib_region.py` -> `analysis/reports/compiler_identification.md`.
-    **GCC/libstdc++ identified (HYPOTHESIS, MEDIUM-HIGH confidence).** No vendor
-    fingerprint strings (release build). Decisive evidence: C++ typeinfo/RTTI
-    structure in library region (0x20fe7a8..0x211b270) follows Itanium ABI layout
-    with `abi::` namespace (`N3abi17__class_type_infoE`,
-    `N3abi20__si_class_type_infoE`) — libstdc++ (GCC) internal hierarchy.
-    Typeinfo vtable @ 0x02108560 references abi base classes. Metrowerks MSL
-    uses different naming (unverified, no web access). Build stamp Jul 10 2007
-    consistent. Marked HYPOTHESIS pending confirmation. Details in STATE.md "Task G2".
+    **C++ runtime confirmed Itanium-ABI-conformant (HIGH conf.)** — typeinfo/vtable
+    layout matches LSB Ch.7 + Itanium ABI Ch.2/5. **Vendor NOT determined**:
+    no fingerprint strings (release build); capstone patterns generic ARM.
+    RETRACTION: earlier claim that `abi::` namespace = libstdc++-specific was
+    wrong — `abi` is the Itanium-ABI alias for `__cxxabiv1` (ABI §1.3), so it
+    proves conformance, not GCC. Need NitroSDK toolchain docs / MWCC-MSL docs /
+    comparison binary to discriminate vendor. Details in STATE.md "Task G2".
 - [ ] **Task G3**: Create library symbol table
   - **Done when**: known library functions mapped in `docs/symbols.csv`
 

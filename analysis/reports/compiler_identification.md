@@ -27,35 +27,39 @@ release builds; the compiler is identified via code patterns instead (section 2)
 The library region contains C++ typeinfo tables. Analyzing their layout
 discriminates between GCC/libstdc++ and Metrowerks MSL:
 
-**GCC/libstdc++ (Itanium ABI) typeinfo layout:**
-- offset +0x00: vptr → type_info vtable
-- offset +0x04: name pointer → mangled name string
-- vtable contains pointers to base typeinfo structures
-- Internal namespace: `abi::` (mangled as `N3abi...`)
-
-**Metrowerks MSL typeinfo layout:**
-- Different internal structure and naming conventions
-- Does NOT use the `abi::` namespace for typeinfo hierarchy
+**Itanium C++ ABI typeinfo layout (standard, per LSB Ch.7 Fig 7-3/7-4**
+and Itanium ABI Ch.2/5):
+- typeinfo struct: `{basevtable, name}` at +0x00/+0x04 (no-base class),
+  or `{basevtable, name, basetype}` (single-base class)
+- vtable: `{offset_to_top, typeinfo_ptr, virtfuncs[...]}`
+- Internal namespace: the ABI places these APIs in `__cxxabiv1` and
+  declares a **namespace alias `abi`** for it (Itanium ABI §1.3).
 
 Evidence from `extracted/arm9.bin` library region (`0x20fe7a8..0x211b270`):
 
 - Typeinfo structure @ `0x02108508`:
-  - `+0x00`: `0x02108560` (vptr → type_info vtable)
+  - `+0x00`: `0x02108560` (basevtable → type_info vtable)
   - `+0x04`: `0x02108528` → `"St9type_info"` (mangled name)
-  - vtable at `0x02108560` references `N3abi17__class_type_infoE`
-    and `N3abi20__si_class_type_infoE` (base typeinfo structures)
+  - vtable at `0x02108560` = `{0x020115a0, 0x02011578, ...}` followed by
+    the name string `N3abi17__class_type_infoE`
 
 - Typeinfo structure @ `0x021082d8`:
-  - `+0x00`: `0x02108560` (same vtable)
+  - `+0x00`: `0x02108560` (same basevtable)
   - `+0x04`: `0x021082c8` → `"St9exception"` (mangled name)
 
-The `abi::` namespace (`N3abi...`) and this exact typeinfo vtable layout
-are **libstdc++ (GCC) signatures**. Metrowerks MSL uses different internal
-naming and structure for the C++ runtime.
+The structure matches the Itanium ABI / LSB typeinfo layout exactly.
+**IMPORTANT CORRECTION**: the `abi::` namespace (`N3abi...`) is the
+Itanium-ABI-defined *alias* for `__cxxabiv1::` (Itanium ABI §1.3,
+`docs/reference/raw/itanium-cxx-abi/chapter-1-introduction.md`). Any
+Itanium-ABI-conforming runtime that uses the alias emits these names.
+Therefore the `abi::` strings + typeinfo layout prove **Itanium C++ ABI
+conformance**, but do NOT by themselves discriminate GCC/libstdc++ from
+Metrowerks MSL or any other Itanium-conforming implementation.
 
-**Conclusion**: The C++ runtime is **libstdc++ (GCC)**, not Metrowerks MSL.
-Confidence: **MEDIUM-HIGH** (based on ABI structure analysis; no direct
-compiler fingerprint strings, but the typeinfo layout is distinctive).
+**Conclusion (revised)**: The C++ runtime implements the **Itanium C++ ABI**
+(high confidence — typeinfo/vtable layout matches LSB Ch.7 and Itanium
+ABI Ch.2/5). The specific vendor (GCC/libstdc++ vs MWCC/MSL vs other)
+is **NOT determined** by this evidence alone. See section 3.
 
 ## 2b. Exception-handling table scan
 
@@ -202,38 +206,35 @@ of either compiler. Release builds typically strip vendor strings.
 - **Vendor fingerprint strings**: NOT FOUND in any binary
 - **Code patterns**: analyzed via capstone; no compiler-specific idioms detected
 
-**Conclusion**: Based on C++ typeinfo/RTTI structure analysis (section 2c),
-the compiler is **GCC (arm-none-eabi) with libstdc++**.
+**Conclusion (revised)**: The C++ runtime implements the **Itanium C++ ABI**
+(typeinfo/vtable layout matches LSB Ch.7 Fig 7-3/7-4 and Itanium ABI
+Ch.2/5). The specific **vendor is NOT determined** by this evidence.
 
 Evidence:
-- Itanium ABI typeinfo layout: `{vptr, name_ptr}` at +0x00/+0x04
-- Internal `abi::` namespace (`N3abi17__class_type_infoE`,
-  `N3abi20__si_class_type_infoE`) — libstdc++ specific
-- Typeinfo vtable structure matches GCC's `__class_type_info` /
-  `__si_class_type_info` hierarchy
-- HYPOTHESIS: Metrowerks MSL uses different internal naming and does
-  NOT use the `abi::` namespace for typeinfo (unverified; no web access
-  to confirm, but `abi::__class_type_info` is the libstdc++ internal
-  hierarchy per Itanium ABI documentation)
+- Itanium ABI typeinfo layout: `{basevtable, name}` at +0x00/+0x04;
+  vtable `{offset_to_top, typeinfo, virtfuncs}` — matches LSB Ch.7
+- `abi::` namespace strings (`N3abi17__class_type_infoE`,
+  `N3abi20__si_class_type_infoE`): CORRECTION — `abi` is the
+  Itanium-ABI-defined *alias* for `__cxxabiv1` (Itanium ABI §1.3).
+  It proves Itanium conformance, NOT GCC specifically. The earlier
+  G2 claim that `abi::` = libstdc++-specific is RETRACTED.
 
-Confidence: **MEDIUM-HIGH** (HYPOTHESIS). No direct compiler fingerprint
-strings were found (expected in release builds), but the C++ runtime
-structure is distinctive to libstdc++. The build stamp (`Jul 10 2007`)
-and NitroSDK presence (Task G1) are consistent with a 2007-era DS game
-built with GCC toolchain. The `abi::` namespace evidence is strong but
-not absolute proof without cross-referencing a known MWCC sample.
+Confidence: **HIGH** on Itanium ABI conformance; **LOW-MEDIUM** on vendor.
+No vendor fingerprint strings (release build). The runtime is
+Itanium-conformant, consistent with GCC/libstdc++ BUT ALSO with
+MWCC/MSL and other Itanium vendors. Build stamp (`Jul 10 2007`) and
+NitroSDK presence (Task G1) do not discriminate.
 
-Note: Per .rules, no web access is available to cross-reference external
-sources. This conclusion is based solely on static analysis of the
-extracted binaries.
+Note: Per .rules, no web access. This is based on the vendored
+Itanium ABI / LSB / libstdc++ docs in docs/reference/raw/.
 
-Next steps to confirm (if needed):
-- Examine exception-handling tables (.ARM.extab / .ARM.exidx sections) — not present
-  in the extracted binaries (no section headers).
-- Check for compiler-specific init arrays (.init_array / .ctors) — not extractable
-  from flat binaries without linker map.
-- Compare against a known sample built with each compiler (not available in repo).
+What would discriminate the vendor (none currently in repo):
+- NitroSDK toolchain docs listing which compilers the SDK supports
+- MWCC/MSL docs showing its typeinfo naming (does MSL use `abi::`?)
+- A known comparison binary built with a different compiler
+- Exception-handling tables (.ARM.extab/.ARM.exidx) — not in flat binaries
 
-**Status**: Compiler identified as **GCC/libstdc++** (HYPOTHESIS, MEDIUM-HIGH
-confidence). Task G2 complete pending user confirmation or additional evidence.
+**Status**: C++ runtime confirmed **Itanium-ABI-conformant** (high confidence).
+Vendor (GCC/libstdc++ vs MWCC/MSL) **NOT determined** — OPEN HYPOTHESIS.
+Task G2 partially complete: ABI conformance proven, vendor unresolved.
 

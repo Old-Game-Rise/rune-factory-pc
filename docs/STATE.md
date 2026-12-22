@@ -519,18 +519,29 @@ Re-run: `python3 tools/identify_compiler.py && python3 tools/analyze_lib_region.
   GCC. (The libstdc++ doc in `raw/libstdcxx-typeinfo/` shows the real
   libstdc++ classes live in `__cxxabiv1::`, e.g.
   `__cxxabiv1::__class_type_info`.)
-- **Vendor (GCC/libstdc++ vs MWCC/MSL vs other): NOT determined — OPEN
-  HYPOTHESIS.** No vendor fingerprint strings in arm9/arm7/overlay_0
-  (release build). Capstone code patterns (entry/startup/assert/formatter)
-  are generic ARM, not compiler-specific. Exception-handling tables
+- **Vendor: mwccarm is the well-supported hypothesis** (not absolutely
+  proven). No vendor fingerprint strings in arm9/arm7/overlay_0 (release
+  build). Capstone code patterns (entry/startup/assert/formatter) are
+  generic ARM, not compiler-specific. Exception-handling tables
   (.ARM.extab/.ARM.exidx) not present in flat binaries.
-- Build stamp `Jul 10 2007` (G1) and NitroSDK presence (G1) do NOT
-  discriminate the compiler vendor.
-- **To discriminate vendor, need** (none currently in repo): NitroSDK
-  toolchain docs listing supported compilers; MWCC/MSL docs showing its
-  typeinfo naming; or a known comparison binary built with a different
-  compiler. Task G2 partially complete (ABI conformance proven, vendor
-  unresolved).
+- **Reference decomp projects** (`docs/reference/raw/projects/`, read-only):
+  `fossil-fighters-decomp` (Fossil Fighters USA, 2009) + `mlbis-decomp`
+  (Mario & Luigi BIS, 2009). INDEX.md: both "built with the same toolchain
+  family as Rune Factory 1 (Metrowerks mwccarm + NitroSDK)"; FF README
+  confirms mwccarm 2.0 + NitroSDK 4.0. FF `tools/rtti_names.py` defines
+  `TYPEINFO_VTABLES` for `__cxxabiv1::__class_type_info`/`__si_class_type_info`
+  /`__vmi_class_type_info` => **mwccarm 2.0 emits the same Itanium
+  `__cxxabiv1` typeinfo hierarchy RF1's ROM contains**. RF1 has
+  `abi::__class_type_info`/`abi::__si_class_type_info` (no `__vmi`; uses
+  `abi` alias not `__cxxabiv1` full name). Note:
+  `docs/reference/notes/mwccarm-typeinfo-evidence.md`.
+- **Caveat**: mwccarm and GCC/libstdc++ both produce the Itanium typeinfo
+  structure, so this is consistent-with-mwccarm, not unique proof. To
+  uniquely prove: a mwcc-vs-GCC discriminator (exception table format,
+  vendor runtime symbols, or byte-compare against a known mwccarm-built
+  NitroSDK lib). The NitroSDK *function* manual (URL provided) has no
+  toolchain info. Task G2: ABI conformance proven; vendor strongly
+  indicated (mwccarm) but unconfirmed.
 
 ## Extraction Status
 

@@ -201,6 +201,38 @@ the compiler cannot be definitively identified from code patterns alone.
 **Note**: The absence of fingerprint strings is consistent with a release build
 of either compiler. Release builds typically strip vendor strings.
 
+## 2d. Reference decomp project evidence (mwccarm)
+
+Vendored reference projects (`docs/reference/raw/projects/`, read-only):
+`fossil-fighters-decomp` (Fossil Fighters USA, 2009) and `mlbis-decomp`
+(Mario & Luigi: Bowser's Inside Story, 2009). Per `docs/reference/INDEX.md`,
+both are "2009-era DS titles built with the **same toolchain family as
+Rune Factory 1 (Metrowerks mwccarm + NitroSDK)**". Fossil Fighters README
+confirms: Compiler = `mwccarm` 2.0, NitroSDK 4.0.
+
+Relevant findings:
+- Fossil Fighters README: "**mwcc 2.0 uses Itanium name mangling**
+  (`_ZN12SoundManager4InitEv`)." => mwccarm emits Itanium-ABI mangled names.
+- `fossil-fighters-decomp/tools/rtti_names.py`:
+  `TYPEINFO_VTABLES = {0x020c608c, 0x020c607c, 0x020c606c}` commented
+  "vtables (+8) of `__cxxabiv1::__class_type_info`, `__si_class_type_info`
+  and `__vmi_class_type_info`". => **mwccarm 2.0 emits the Itanium
+  `__cxxabiv1` base-typeinfo hierarchy** — the same structures RF1's ROM has.
+- MSL user-facing `std::type_info` (`libs/msl_cpp/include/typeinfo`) is a
+  simpler `{m_Name, m_HashCode}` + virtual dtor; the *base* typeinfo
+  hierarchy is the Itanium `__cxxabiv1` one emitted by the compiler.
+
+RF1 ROM typeinfo strings (section 2c): `abi::__class_type_info`
+(`N3abi17__class_type_infoE` @ `0x2108568`), `abi::__si_class_type_info`
+(`N3abi20__si_class_type_infoE` @ `0x2108584`); `__vmi_class_type_info`
+NOT present (RF1 likely has no multiple-inheritance RTTI classes);
+`__cxxabiv1` full-name mangling NOT used (RF1 uses the `abi` alias).
+
+**Implication**: RF1's typeinfo structure is **what mwccarm 2.0 produces**
+(FF evidence) AND what GCC/libstdc++ produces (Itanium ABI). Consistent with
+mwccarm but does NOT uniquely prove it. See note
+`docs/reference/notes/mwccarm-typeinfo-evidence.md`.
+
 ## 3. Summary
 
 - **Vendor fingerprint strings**: NOT FOUND in any binary
@@ -208,7 +240,12 @@ of either compiler. Release builds typically strip vendor strings.
 
 **Conclusion (revised)**: The C++ runtime implements the **Itanium C++ ABI**
 (typeinfo/vtable layout matches LSB Ch.7 Fig 7-3/7-4 and Itanium ABI
-Ch.2/5). The specific **vendor is NOT determined** by this evidence.
+Ch.2/5). Reference decomp projects (section 2d) show **mwccarm 2.0 emits
+the same Itanium `__cxxabiv1` typeinfo hierarchy**, and both vendored
+projects share RF1's toolchain family (mwccarm + NitroSDK). This raises
+**mwccarm** from open hypothesis to **well-supported hypothesis**; GCC/
+libstdc++ remains possible (same Itanium structure). Vendor still not
+absolutely proven.
 
 Evidence:
 - Itanium ABI typeinfo layout: `{basevtable, name}` at +0x00/+0x04;
@@ -228,13 +265,17 @@ NitroSDK presence (Task G1) do not discriminate.
 Note: Per .rules, no web access. This is based on the vendored
 Itanium ABI / LSB / libstdc++ docs in docs/reference/raw/.
 
-What would discriminate the vendor (none currently in repo):
-- NitroSDK toolchain docs listing which compilers the SDK supports
-- MWCC/MSL docs showing its typeinfo naming (does MSL use `abi::`?)
-- A known comparison binary built with a different compiler
-- Exception-handling tables (.ARM.extab/.ARM.exidx) — not in flat binaries
+What would *uniquely* prove the vendor (beyond current evidence):
+- A mwcc-vs-GCC discriminator: exception-handling table format, vendor-
+  specific runtime symbols, or a byte-comparison against a known mwccarm-
+  built NitroSDK library (e.g. from the vendored reference projects).
+- NitroSDK install/release docs listing supported compilers (the function
+  manual at the provided URL has none).
 
 **Status**: C++ runtime confirmed **Itanium-ABI-conformant** (high confidence).
-Vendor (GCC/libstdc++ vs MWCC/MSL) **NOT determined** — OPEN HYPOTHESIS.
-Task G2 partially complete: ABI conformance proven, vendor unresolved.
+Vendor: **mwccarm is the well-supported hypothesis** (reference decomp
+projects share RF1's toolchain family and mwccarm 2.0 emits the same Itanium
+typeinfo hierarchy); GCC/libstdc++ remains possible. Not absolutely proven.
+Task G2: ABI conformance proven; vendor strongly indicated (mwccarm) but
+unconfirmed. See `docs/reference/notes/mwccarm-typeinfo-evidence.md`.
 

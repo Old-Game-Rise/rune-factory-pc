@@ -122,8 +122,18 @@
 
 ## Phase G: SDK and Library Identification
 
-- [ ] **Task G1**: Identify SDK libraries (NitroSDK, libc)
+- [x] **Task G1**: Identify SDK libraries (NitroSDK, libc)
   - **Done when**: library boundaries identified and documented
+  - Note (2026-12-22): Done via `tools/identify_sdk.py` →
+    `analysis/reports/sdk_identification.md`. NitroSDK PRESENT (high conf.:
+    6 `[SDK+...]` module strings @ 0x2000b88..0x2000c3b, assert format
+    string, `BUILD[%s,%s]`/`Jul 10 2007`/`15:29:24` build stamp);
+    C++ runtime PRESENT (med conf.: Itanium typeinfo/exception strings
+    @ 0x2108270..0x2108584); libc UNCONFIRMED (time-format strings only).
+    Library rodata boundary = function-free span 0x20fe7a8..0x211b270.
+    Correction to F3: BACKUP string is referenced (3 ptrs; F3 off-by-one).
+    Per-function code boundaries + exact stdlib vendor deferred to G2/G3.
+    Details in STATE.md "Task G1".
 - [ ] **Task G2**: Identify compiler (likely Metrowerks mwccarm)
   - **Done when**: compiler confirmed by code patterns or strings
 - [ ] **Task G3**: Create library symbol table

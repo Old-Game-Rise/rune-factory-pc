@@ -453,6 +453,49 @@ Note: first validator run had 1 FAIL — its own range guard demanded 64
 bytes of tail slack and flagged `2.78.00` @ 0x23a8998 (40 B from end of
 arm7.bin); guard fixed to exact string length, re-run 29/29 PASS.
 
+### Task G1 (2026-12-22): SDK/library identification
+
+Report: `analysis/reports/sdk_identification.md`. Script:
+`tools/identify_sdk.py` (re-run: `python3 tools/identify_sdk.py`).
+Byte-searches `extracted/arm9.bin`/`arm7.bin` for SDK/runtime markers,
+scans for LE pointer refs, derives the function-gap boundary from
+`analysis/reports/arm9_functions.csv` (D6). All addresses runtime
+(arm9 base 0x02000000).
+
+- **NitroSDK: PRESENT (high confidence).** 6 `[SDK+VENDOR:MODULE]`
+  strings at `0x2000b88`..`0x2000c3b` (startup data region, adjacent to
+  the autoload pointers `0x0211ae80`/`0x02122da0`/`0x02122db8` — C1).
+  Modules: `NINTENDO:BACKUP`, `Actimagine:VX`, `NINTENDO:DWC`
+  v1.2.30000.060622.1851, `UBIQUITOUS:CPS`, `NINTENDO:WiFi`
+  v1.0.30000.0603161109, `UBIQUITOUS:SSL`. Plus assert format string
+  `Assertion (%s) failed in "%s", function "%s", line %d` @ 0x2107ee4
+  (helper at 0x2001644 forwards it to a formatter) and `BUILD[%s,%s]` +
+  `Jul 10 2007` + `15:29:24` build stamp @ 0x210fd48..0x210fd64
+  (runtime/SDK region build date **2007-07-10 15:29:24**).
+- **C++ runtime: PRESENT (medium confidence).** Itanium-ABI typeinfo +
+  exception-hierarchy strings (`St9exception`, `St12length_error`,
+  `St11logic_error`, `St13bad_exception`, `St9type_info`,
+  `N3abi17__class_type_infoE`, `N3abi20__si_class_type_infoE`,
+  `!std::exception!!...`) @ 0x2108270..0x2108584; `vector.h` assert
+  strings @ 0x210eefc..0x210ef78. Which standard library (MSL vs
+  libstdc++ vs SDK's own) is a G2/compiler question.
+- **libc: UNCONFIRMED.** Time-format strings (`%m/%d/%y`, `%I:%M:%S %p`,
+  `%a %b %e %T %Y`, `AM|PM`) @ 0x2107f34..0x2107f68 are consistent with a
+  C library but not separable from SDK code without symbols.
+- **Library rodata boundary:** function-free span `0x20fe7a8`..`0x211b270`
+  (~114 KiB; no function starts in that range per D6) holds the runtime
+  tables. Per-function library-vs-game code boundaries are NOT determinable
+  from a stripped static binary — deferred to symbol recovery (G3).
+- **Correction to F3:** `[SDK+NINTENDO:BACKUP]` IS referenced — 3 LE
+  pointers at `0x20b524c`/`0x20b5354`/`0x20b5558`. F3 reported 0 because
+  it scanned for `0x2000b87`; F1's string extraction had included a leading
+  `!` data byte at 0xb87, the real `[SDK+` string starts at `0x2000b88`.
+  4 of 6 module strings (DWC, CPS, WiFi, SSL) have 0 refs in arm9
+  (HYPOTHESIS: used by overlay_0; scan overlay_0 @ 0x022d0000).
+- **arm7:** `2.78.00` @ `0x23a8998` near end of image, after a `{u16,u16,u32}`
+  table whose pointers target DTCM (`0x027eeed4` etc.) and word `0x027e0000`
+  (game DTCM base — C1). HYPOTHESIS: firmware/SDK version stamp.
+
 ## Extraction Status
 
 ### Extracted
@@ -504,7 +547,7 @@ with directory tree preserved. All sha256 hashes verified against manifest.
 Manifest: `extracted/fs/manifest.json`. Parser: `tools/parse_nitrofs.py`;
 extractor: `tools/extract_fs.py`. Notes: `docs/reference/notes/nitrofs-fnt-fat.md`.
 3. **Entry point**: ARM9 entry is 0x02000800 (from header), but not yet disassembled
-4. **Libraries**: Need to identify SDK (NitroSDK, libc, Metrowerks runtime); ModuleParams sdk_version word 0x03027532 is HYPOTHESIS NitroSDK 3.2-era
+4. **Libraries**: PARTIALLY RESOLVED (Task G1, `analysis/reports/sdk_identification.md`): NitroSDK PRESENT (high conf., 6 `[SDK+...]` module strings + assert + build stamp 2007-07-10); C++ runtime PRESENT (med conf., Itanium typeinfo/exception strings); libc UNCONFIRMED. ModuleParams sdk_version word 0x03027532 still HYPOTHESIS NitroSDK 3.2-era. Per-function boundaries + exact stdlib vendor deferred (G2/G3).
 5. **Compiler**: Likely Metrowerks CodeWarrior mwccarm, not confirmed
 6. **Data formats**: Map, sprite, model, script, save, and text formats undocumented
 7. **arm9.bin leading bytes**: first 0x800 bytes — first 12 bytes 0xE7FFDEFF, rest high entropy, probably encrypted; real code at 0x800; decryption is late low-priority (see Secure Area note)

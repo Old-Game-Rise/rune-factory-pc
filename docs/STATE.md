@@ -640,11 +640,41 @@ Report: `analysis/reports/arm9_vblank.md`. Scripts: `tools/disasm_entry.py`
 - Symbols added to `docs/symbols.csv`: irq_jump_table, maybe_vblank_handler,
   maybe_irq_common_dispatch, maybe_irq_enable/disable/set/ack, maybe_irq_epilogue.
 
+### Task H4 (2026-12-23): Scene/state machine identified
+
+Report: `analysis/reports/arm9_scene_machine.md`. Script:
+`tools/scan_scene_machine.py` (literal pools, caller map, state-byte writes).
+
+- **Two-level scene machine** on one game-context struct (pointer in BSS
+  global `0x0211b3d4`, written by startup `0x02000c68`, reloaded each frame by
+  the main loop):
+  1. **Frame tick `0x02025080`** — top-level state machine on context bytes
+     `+0` (cur) / `+1` (next), states 1/2/3. Only caller = main loop
+     `0x0200136c` (exhaustive BL scan). State 1 = intro/load sub-machine
+     (`+2/+3`), state 2 = ready-check + setup (`0x02072488`/`0x02024b90`),
+     state 3 = tail-calls the scene machine (`bl 0x02024024` @ `0x0202538c`).
+  2. **Scene machine `FUN_02024024`** — 11-state machine on context bytes
+     `+4` (cur) / `+5` (next), jump table `0x0202406c` (states 0/1/8 share a
+     default). Two-phase (enter/transition then per-state update), same
+     template as H2's frame functions. Only caller = frame tick state 3.
+- **Twin `FUN_02024824`**: structurally identical 11-state machine with
+  different per-state bodies; **0 static callers** in arm9.bin + both overlays
+  (Ghidra ReferenceManager + independent raw scans). Dead code or indirect —
+  HYPOTHESIS.
+- Context offsets verified: `+0..+5` state bytes, `+0x18` transition flag,
+  `+0x1c/+0x20/+0x24` scene-init fields; subsystem blocks `+0xa000..`,
+  `+0x12000..`; camera/viewport u16s `+0xaf00`/`+0xbf00`.
+- Scene-related BSS globals written by startup and consumed by the machine:
+  `0x0211b3dc/d8/e0/e4/f0/f4/f8/fc`, `0x0211b400/04/08/0c/10/14`,
+  `0x0223e2dc/e0`, `0x022c3940`, `0x02108810/1c/20`, `0x0223c198`.
+- State semantics (town/dungeon/etc.) HYPOTHESIS — no strings in the machine;
+  needs per-state body analysis or runtime trace. Follow-up.
+
 ## Next Steps (from .rules priorities)
 
 1. ⚠️ Correct extraction: arm9/arm7 extracted (faithful); arm9 NOT compressed (compressed_static_end = 0); leading 0x800 bytes probably encrypted — see Decompression Verification
 2. ⏳ Extract overlays (OVT + FAT ranges known) + file system (FAT layout known for ids 0/1); autoload list RESOLVED (Task C1: ITCM/DTCM destinations — `analysis/reports/autoload_table.md`)
 3. ⏳ Ghidra project setup with correct memory map
 4. ⏳ Identify SDK/libraries and compiler
-5. ⏳ Locate entry point, main loop, VBlank handler — entry (H1), main loop (H2), VBlank (H3: `0x020c04d0`, no-op) done; scene/state machine (H4) open
+5. ⏳ Locate entry point, main loop, VBlank handler — entry (H1), main loop (H2), VBlank (H3: `0x020c04d0`, no-op), scene/state machine (H4: frame tick `0x02025080` + scene machine `0x02024024` on context `0x0211b3d4`) done
 6. ⏳ Document file formats

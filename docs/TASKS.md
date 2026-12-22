@@ -180,8 +180,19 @@
     IRQs (common dispatcher 0x020c0434). Report: `analysis/reports/arm9_vblank.md`;
     scripts `tools/disasm_entry.py`, `tools/scan_irq_enable2.py`; symbols in
     `docs/symbols.csv`. Follow-up: IRQ epilogue 0x01ff81b4 (deferred work?).
-- [ ] **Task H4**: Identify scene/state machine
+- [x] **Task H4**: Identify scene/state machine
   - **Done when**: scene management structure documented
+  - Note (2026-12-23): Done — two-level scene machine on game-context struct
+    (pointer BSS global `0x0211b3d4`, written by startup `0x02000c68`):
+    **frame tick `0x02025080`** (top-level machine, context bytes `+0/+1`,
+    states 1/2/3; only caller = main loop `0x0200136c`) and **scene machine
+    `FUN_02024024`** (11 states, bytes `+4/+5`, jump table `0x0202406c`; only
+    caller = frame-tick state 3 `bl` @ `0x0202538c`). Twin `FUN_02024824`
+    (identical template, different bodies) has 0 static callers — dead/indirect
+    HYPOTHESIS. Context offsets `+0..+5`, `+0x18` verified. Report:
+    `analysis/reports/arm9_scene_machine.md`; script `tools/scan_scene_machine.py`;
+    symbols in `docs/symbols.csv`. Follow-ups: per-state semantics (no strings;
+    needs body analysis/runtime trace); `FUN_02024824` reachability.
 
 ## Notes
 

@@ -162,8 +162,9 @@
 
 ## Phase H: Entry Point and Main Loop
 
-- [ ] **Task H1**: Disassemble ARM9 entry point (0x02000800)
+- [x] **Task H1**: Disassemble ARM9 entry point (0x02000800)
   - **Done when**: entry point disassembly in `analysis/reports/arm9_entry.md`
+  - Note (2026-12-22): Done via `tools/disasm_entry.py` (capstone, raw bytes as ground truth) — 78 insns 0x02000800..0x02000914; report `analysis/reports/arm9_entry.md`. Boot stub: cart-wait, CPU/cache init (bl 0x2000a78), IRQ/SVC/ABT stack setup in DTCM, memset DTCM/VRAM/PA, BSS zero + cache flush, IRQ handler 0x01ff815c installed @ DTCM+0x3FFC, autoload (bl 0x20009fc), 3 init calls, then **tail-jump `bx r1` to real startup 0x02000c3c** (LR=0xffff0000). Entry verified vs ROM header field 0x24 = 0x02000800. All 9 literal-pool values re-read from raw bytes. Follow-ups: 0x02000c3c startup chain (H2), IO register identities (HYPOTHESIS).
 - [ ] **Task H2**: Locate main loop
   - **Done when**: main loop function identified with address
 - [ ] **Task H3**: Locate VBlank handler

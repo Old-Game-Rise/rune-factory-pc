@@ -607,7 +607,7 @@ FNT parsed as NitroROM filesystem (GBATEK layout, but main table entries are
 with directory tree preserved. All sha256 hashes verified against manifest.
 Manifest: `extracted/fs/manifest.json`. Parser: `tools/parse_nitrofs.py`;
 extractor: `tools/extract_fs.py`. Notes: `docs/reference/notes/nitrofs-fnt-fat.md`.
-3. **Entry point**: ARM9 entry is 0x02000800 (from header), but not yet disassembled
+3. ~~**Entry point**: ARM9 entry is 0x02000800 (from header), but not yet disassembled~~ **RESOLVED 2026-12-22 (Task H1)**: full boot-stub disassembly 0x02000800..0x02000914 in `analysis/reports/arm9_entry.md` — cart-wait, cache/CPU init, IRQ/SVC/ABT stack setup in DTCM, BSS zero, IRQ handler install @ DTCM+0x3FFC, autoload, then tail-jump to real startup @ 0x02000c3c
 4. **Libraries**: PARTIALLY RESOLVED (Task G1, `analysis/reports/sdk_identification.md`): NitroSDK PRESENT (high conf., 6 `[SDK+...]` module strings + assert + build stamp 2007-07-10); C++ runtime PRESENT (med conf., Itanium typeinfo/exception strings); libc UNCONFIRMED. ModuleParams sdk_version word 0x03027532 still HYPOTHESIS NitroSDK 3.2-era. Per-function boundaries + exact stdlib vendor deferred (G2/G3).
 5. **Compiler**: Likely Metrowerks CodeWarrior mwccarm, not confirmed
 6. **Data formats**: Map, sprite, model, script, save, and text formats undocumented

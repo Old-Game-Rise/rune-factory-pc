@@ -228,9 +228,12 @@ RF1 ROM typeinfo strings (section 2c): `abi::__class_type_info`
 NOT present (RF1 likely has no multiple-inheritance RTTI classes);
 `__cxxabiv1` full-name mangling NOT used (RF1 uses the `abi` alias).
 
-**Implication**: RF1's typeinfo structure is **what mwccarm 2.0 produces**
-(FF evidence) AND what GCC/libstdc++ produces (Itanium ABI). Consistent with
-mwccarm but does NOT uniquely prove it. See note
+**Implication**: RF1's typeinfo structure is consistent with mwccarm AND
+with GCC/libstdc++ (both produce the Itanium `__cxxabiv1`/`abi` hierarchy).
+It does NOT uniquely prove either. **The `abi::`-vs-`__cxxabiv1::` mangling
+difference is NOT a discriminator**: the FF/mlbis `symbols.txt` names are
+author-assigned, not byte-extracted ROM NTBS, and no prebuilt objects are
+vendored to confirm what mwccarm emits. See note
 `docs/reference/notes/mwccarm-typeinfo-evidence.md`.
 
 ## 3. Summary
@@ -240,27 +243,28 @@ mwccarm but does NOT uniquely prove it. See note
 
 **Conclusion (revised)**: The C++ runtime implements the **Itanium C++ ABI**
 (typeinfo/vtable layout matches LSB Ch.7 Fig 7-3/7-4 and Itanium ABI
-Ch.2/5). Reference decomp projects (section 2d) show **mwccarm 2.0 emits
-the same Itanium `__cxxabiv1` typeinfo hierarchy**, and both vendored
-projects share RF1's toolchain family (mwccarm + NitroSDK). This raises
-**mwccarm** from open hypothesis to **well-supported hypothesis**; GCC/
-libstdc++ remains possible (same Itanium structure). Vendor still not
-absolutely proven.
+Ch.2/5). The specific **vendor is NOT determined** by this evidence.
 
 Evidence:
 - Itanium ABI typeinfo layout: `{basevtable, name}` at +0x00/+0x04;
   vtable `{offset_to_top, typeinfo, virtfuncs}` — matches LSB Ch.7
 - `abi::` namespace strings (`N3abi17__class_type_infoE`,
-  `N3abi20__si_class_type_infoE`): CORRECTION — `abi` is the
-  Itanium-ABI-defined *alias* for `__cxxabiv1` (Itanium ABI §1.3).
-  It proves Itanium conformance, NOT GCC specifically. The earlier
-  G2 claim that `abi::` = libstdc++-specific is RETRACTED.
+  `N3abi20__si_class_type_infoE`): `abi` is the Itanium-ABI-defined
+  *alias* for `__cxxabiv1` (Itanium ABI §1.3). It proves Itanium
+  conformance, NOT a specific vendor.
+- The `abi::`-vs-`__cxxabiv1::` mangling difference vs the FF/mlbis
+  reference projects is NOT a discriminator: their `symbols.txt` names
+  are author-assigned, not byte-extracted ROM NTBS; no prebuilt objects
+  are vendored to confirm what mwccarm emits.
 
-Confidence: **HIGH** on Itanium ABI conformance; **LOW-MEDIUM** on vendor.
+**HYPOTHESIS**: GCC mangles typeinfo with the real namespace
+`__cxxabiv1`; RF1's `abi::` form suggests a vendor runtime that declares
+`namespace abi`. Unverified.
+
+Confidence: **HIGH** on Itanium ABI conformance; vendor **UNRESOLVED**.
 No vendor fingerprint strings (release build). The runtime is
-Itanium-conformant, consistent with GCC/libstdc++ BUT ALSO with
-MWCC/MSL and other Itanium vendors. Build stamp (`Jul 10 2007`) and
-NitroSDK presence (Task G1) do not discriminate.
+Itanium-conformant, consistent with multiple vendors. Build stamp
+(`Jul 10 2007`) and NitroSDK presence (Task G1) do not discriminate.
 
 Note: Per .rules, no web access. This is based on the vendored
 Itanium ABI / LSB / libstdc++ docs in docs/reference/raw/.
@@ -273,9 +277,11 @@ What would *uniquely* prove the vendor (beyond current evidence):
   manual at the provided URL has none).
 
 **Status**: C++ runtime confirmed **Itanium-ABI-conformant** (high confidence).
-Vendor: **mwccarm is the well-supported hypothesis** (reference decomp
-projects share RF1's toolchain family and mwccarm 2.0 emits the same Itanium
-typeinfo hierarchy); GCC/libstdc++ remains possible. Not absolutely proven.
-Task G2: ABI conformance proven; vendor strongly indicated (mwccarm) but
-unconfirmed. See `docs/reference/notes/mwccarm-typeinfo-evidence.md`.
+Vendor: **UNRESOLVED, LOW PRIORITY**. The `abi::`-vs-`__cxxabiv1::`
+comparison is NOT a discriminator (FF/mlbis names are author-assigned, not
+emitted). HYPOTHESIS: GCC mangles typeinfo with the real namespace
+`__cxxabiv1`; RF1's `abi::` form suggests a vendor runtime that declares
+`namespace abi`. Unverified. No further compiler investigation unless it
+blocks a task. See `docs/reference/compiler_notes.md` and
+`docs/reference/notes/mwccarm-typeinfo-evidence.md`.
 

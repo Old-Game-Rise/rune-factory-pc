@@ -523,8 +523,7 @@ Re-run: `python3 tools/identify_compiler.py && python3 tools/analyze_lib_region.
   strings in arm9/arm7/overlay_0 (release build). Capstone code patterns
   (entry/startup/assert/formatter) are generic ARM, not compiler-specific.
   Exception-handling tables (.ARM.extab/.ARM.exidx) not present in flat
-  binaries. Earlier "mwccarm well-supported" lean is **downgraded** by the
-  local-check finding below.
+  binaries.
 - **Reference decomp projects** (`docs/reference/raw/projects/`, read-only):
   `fossil-fighters-decomp` (Fossil Fighters USA, 2009, mwccarm 2.0) +
   `mlbis-decomp` (Mario & Luigi BIS, 2009, mwccarm). INDEX.md: both "built
@@ -532,23 +531,20 @@ Re-run: `python3 tools/identify_compiler.py && python3 tools/analyze_lib_region.
   objects/asm/map/binaries are vendored** (`find` for `*.o *.a *.map *.asm
   *.dcd *.bin *.nds` = empty; `extract/` has only README) — so no real
   mwccarm-emitted typeinfo NTBS strings can be byte-inspected directly.
-- **Local check (HYPOTHESIS)** — `abi::` vs `__cxxabiv1::` mangling:
+- **Local check** — `abi::` vs `__cxxabiv1::` mangling is **NOT a discriminator**:
   - FF `config/usa/arm9/symbols.txt` L6365-6371, L12998-13000 and mlbis
-    `config/arm9/symbols.txt` L2193-2195 use **`__cxxabiv1::` full-name
-    mangling** (`N10__cxxabiv1...`) for base typeinfos
-    (`_ZTIN10__cxxabiv117__class_type_infoE` etc.). FF `rtti_names.py` L106
-    docstring lists `N10__cxxabiv117__class_type_infoE` as an expected
-    mangled name; L22-23 `TYPEINFO_VTABLES` matches base typeinfos by vtable
-    *address* (not name string).
-  - RF1 ROM uses the **`abi::` alias** (`N3abi17__class_type_infoE` @
+    `config/arm9/symbols.txt` L2193-2195 list base typeinfos with
+    **`__cxxabiv1::` full-name mangling** (`_ZTIN10__cxxabiv117__class_type_infoE`
+    etc.). RF1 ROM uses the **`abi::` alias** (`N3abi17__class_type_infoE` @
     `0x2108568`, `N3abi20__si_class_type_infoE` @ `0x2108584`); `__cxxabiv1`
-    full name absent. RF1 also lacks `__vmi_class_type_info` (FF/mlbis have it).
+    full name absent.
   - **Caveat**: FF/mlbis `symbols.txt` names are *author-assigned* (via
-    `rtti_names.py --apply` / hand-naming), not necessarily byte-extracted
-    ROM NTBS. No prebuilt ROM objects vendored to confirm. So the
-    `abi::`-vs-`__cxxabiv1::` difference is a *potential* discriminator
-    pointing away from mwccarm and toward GCC/libstdc++ (which per Itanium
-    ABI §1.3 uses the `abi` alias) — but UNCONFIRMED.
+    `rtti_names.py --apply` / hand-naming), **not** byte-extracted ROM NTBS.
+    No prebuilt ROM objects vendored to confirm what mwccarm emits. So this
+    comparison does NOT discriminate the compiler.
+  - **HYPOTHESIS**: GCC mangles typeinfo with the real namespace `__cxxabiv1`;
+    RF1's `abi::` form suggests a vendor runtime that declares `namespace abi`.
+    Unverified.
   - Notes: `docs/reference/compiler_notes.md`,
     `docs/reference/notes/mwccarm-typeinfo-evidence.md`,
     `docs/reference/notes/cxx-typeinfo-abi.md`.
@@ -558,10 +554,8 @@ Re-run: `python3 tools/identify_compiler.py && python3 tools/analyze_lib_region.
   manual limits vendor-independent C++ ABI to Mac OS Mach-O; Nintendo picked
   CodeWarrior as DS toolchain 2004; NitroSDK 4.1 (2007-07-10) vs RF1 build
   stamp (likely coincidence — ModuleParams SDK word suggests 3.2).
-- **To resolve**: byte-inspect a known mwccarm-built DS binary's typeinfo NTBS
-  region (`N10__cxxabiv1...` vs `N3abi...`), and check GCC/libstdc++'s emitted
-  form. The NitroSDK *function* manual (URL provided) has no toolchain info.
-  **compiler: unresolved, low priority.**
+- **Status**: compiler **unresolved, low priority**. No further compiler
+  investigation unless it blocks a task.
 
 ## Extraction Status
 

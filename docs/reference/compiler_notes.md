@@ -77,29 +77,23 @@ USA, 2009, **mwccarm 2.0**, NitroSDK 4.0) and `mlbis-decomp/` (Mario & Luigi BIS
 
 **Question**: do mwccarm-emitted typeinfo names use `abi::` or `__cxxabiv1::`?
 
-**Finding**: Both reference mwccarm projects (FF, mlbis) use the **`__cxxabiv1::`
-full-name mangling** (`N10__cxxabiv1...`) for base typeinfos, per their
+**Finding**: Both reference mwccarm projects (FF, mlbis) list base typeinfos with
+the **`__cxxabiv1::` full-name mangling** (`N10__cxxabiv1...`) in their
 `symbols.txt`. RF1's ROM uses the **`abi::` alias** (`N3abi17__class_type_infoE`
 @ `0x2108568`, `N3abi20__si_class_type_infoE` @ `0x2108584`); `__cxxabiv1` full
 name is absent.
 
-**Caveat**: the FF/mlbis `symbols.txt` names are *assigned by the decomp authors*
-(via `rtti_names.py --apply` / hand-naming), not necessarily byte-extracted NTBS
-from the ROM. The `rtti_names.py` docstring (L106) lists `N10__cxxabiv1...` as an
-expected mangled name, which supports (but does not prove) that mwccarm ROMs
-contain `__cxxabiv1::` NTBS strings. No prebuilt ROM objects are vendored to
-confirm by direct byte inspection.
+**Caveat (important)**: the FF/mlbis `symbols.txt` names are *assigned by the
+decomp authors* (via `rtti_names.py --apply` / hand-naming), **not** necessarily
+byte-extracted NTBS from the ROM. No prebuilt ROM objects are vendored to confirm
+what mwccarm actually emits. **Therefore the `abi::`-vs-`__cxxabiv1::` comparison
+is NOT a discriminator** — the FF/mlbis names do not prove mwccarm emits
+`__cxxabiv1::`, and RF1's `abi::` form does not prove a different compiler.
 
-**Implication (HYPOTHESIS)**: The `abi::`-vs-`__cxxabiv1::` difference is a
-*potential* discriminator. If mwccarm reliably emits `__cxxabiv1::` (full) and
-GCC/libstdc++ reliably emits `abi::` (alias), then RF1's `abi::` strings point
-**away from mwccarm and toward GCC/libstdc++** — partially reversing the earlier
-"mwccarm well-supported" lean. This is NOT confirmed: it rests on author-assigned
-symbol names, not verified ROM NTBS bytes, and on an unverified assumption about
-each compiler's alias preference.
+**HYPOTHESIS**: GCC mangles typeinfo with the real namespace `__cxxabiv1`; RF1's
+`abi::` form suggests a vendor runtime that declares `namespace abi`. Unverified.
 
-**Status**: compiler **unresolved, low priority**. Keep as HYPOTHESIS. To confirm:
-byte-inspect a known mwccarm-built DS binary's typeinfo NTBS region (does it
-contain `N10__cxxabiv1...` or `N3abi...`?), and check GCC/libstdc++'s emitted
-form. See `docs/reference/notes/mwccarm-typeinfo-evidence.md` and
+**Status**: compiler **unresolved, low priority**. No further compiler
+investigation unless it blocks a task. See
+`docs/reference/notes/mwccarm-typeinfo-evidence.md` and
 `docs/reference/notes/cxx-typeinfo-abi.md`.

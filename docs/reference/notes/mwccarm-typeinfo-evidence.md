@@ -28,12 +28,14 @@ Source: `docs/reference/raw/projects/fossil-fighters-decomp/` (Fossil Fighters U
   @ 0x2108584); `__vmi_class_type_info` NOT present (RF1 likely has no
   multiple-inheritance RTTI classes). `__cxxabiv1` full-name mangling NOT used
   (RF1 uses the `abi` alias).
-- This typeinfo structure is **what mwccarm 2.0 produces** (FF evidence) AND
-  what GCC/libstdc++ produces (Itanium ABI). So it is consistent with mwccarm
-  but does NOT uniquely prove it.
-- Net: evidence now **supports mwccarm** (same-toolchain-family reference
-  projects + mwccarm emits identical Itanium typeinfo hierarchy), raising it
-  from "open hypothesis" to **well-supported hypothesis**. GCC/libstdc++ remains
-  possible (same Itanium structure). Still not absolute proof without a
-  mwcc-vs-GCC discriminator (e.g. exception tables, vendor-specific runtime
-  symbols, or a byte-comparison against a known mwccarm-built NitroSDK lib).
+- This typeinfo structure is consistent with mwccarm AND with GCC/libstdc++
+  (both produce the Itanium `__cxxabiv1`/`abi` hierarchy). It does NOT uniquely
+  prove either.
+- **The `abi::`-vs-`__cxxabiv1::` mangling difference is NOT a discriminator**:
+  the FF/mlbis `symbols.txt` names are author-assigned, not byte-extracted ROM
+  NTBS, and no prebuilt objects are vendored to confirm what mwccarm emits.
+- **HYPOTHESIS**: GCC mangles typeinfo with the real namespace `__cxxabiv1`;
+  RF1's `abi::` form suggests a vendor runtime that declares `namespace abi`.
+  Unverified.
+- Net: compiler **unresolved, low priority**. No further compiler investigation
+  unless it blocks a task.

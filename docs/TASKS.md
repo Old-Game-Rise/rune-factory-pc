@@ -194,6 +194,53 @@
     symbols in `docs/symbols.csv`. Follow-ups: per-state semantics (no strings;
     needs body analysis/runtime trace); `FUN_02024824` reachability.
 
+## Phase I: Data Decoding (pivot 2026-12-23)
+
+- [ ] **Task I1**: FS survey
+  - Script `tools/survey_fs.py`: histogram of file extensions and first 4 magic
+    bytes across `extracted/fs/`, plus detection of compressed files (leading
+    bytes 0x10/0x11/0x30 with a plausible size field).
+  - **Done when**: `analysis/reports/fs_survey.md` exists with extension
+    histogram, magic histogram, and compressed-candidate table; 3 files'
+    magic bytes independently re-read and match the report.
+- [ ] **Task I2**: Nintendo-format identification
+  - Identify files using standard formats (NCGR, NCLR, NSCR, NANR, NCER,
+    NSBMD, NSBCA, NSBTX, SDAT) by magic. Report counts. Do NOT reverse these
+    yet; list which existing parser could handle each (name only; no installs).
+  - **Done when**: `analysis/reports/nitro_formats.md` lists each format with
+    count, example paths, detection magic/offset, and parser name (or "none");
+    counts cross-checked by an independent scan.
+- [ ] **Task I3**: Compression
+  - Identify the decompression function in the ROM (by 0x10/0x11 header
+    handling or swi BIOS decompression calls) and write `tools/decompress.py`.
+  - **Done when**: decompression function identified with address+evidence;
+    ≥10 files spanning each detected compression type decompress to exactly
+    the header-declared size, output structure sanity-checked; recorded in
+    `analysis/reports/decompression.md`.
+- [ ] **Task I4**: Text format (txt/)
+  - Decode it.
+  - **Done when**: `analysis/reports/text_samples.md` contains ≥20 readable
+    decoded lines from real txt/ files, with encoding identified and evidence
+    (e.g. F3/F4-known strings decode correctly).
+- [ ] **Task I5**: Porting options doc
+  - Write `docs/PORTING.md` as options and trade-offs only, no decision.
+  - **Done when**: `docs/PORTING.md` exists with ≥3 strategies, trade-offs
+    each, explicit "no decision" statement; user reviewed.
+- [ ] **Task I6** (BLOCKED until user approves emulator use; DeSmuME
+  installed 2026-12-23):
+  - File-ID trace for the title screen (which FS ids are opened, in what
+    order), via DeSmuME GDB stub batch mode (scripts in tools/, output to
+    analysis/reports/).
+  - **Done when**: `analysis/reports/title_trace.md` records the traced
+    file-id sequence with evidence.
+- [ ] **Task I7**: BIOS/SWI call scan
+  - Scan arm9.bin and overlay_0.bin for swi instructions; list the BIOS calls
+    used. Needed to explain the no-op VBlank finding (H3) — e.g. VBlank
+    polling via REG_VCOUNT vs IRQ.
+  - **Done when**: `analysis/reports/bios_calls.md` lists every distinct swi
+    number with GBATEK name and usage count, plus a written reconciliation of
+    H3 with evidence. May be pulled forward to inform I3.
+
 ## Notes
 
 - Each task should be completed in isolation

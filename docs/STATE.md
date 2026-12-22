@@ -496,6 +496,37 @@ scans for LE pointer refs, derives the function-gap boundary from
   table whose pointers target DTCM (`0x027eeed4` etc.) and word `0x027e0000`
   (game DTCM base — C1). HYPOTHESIS: firmware/SDK version stamp.
 
+### Task G2 (2026-12-22): Compiler identification
+
+Report: `analysis/reports/compiler_identification.md`. Scripts:
+`tools/identify_compiler.py` (string scan + capstone code patterns),
+`tools/analyze_lib_region.py` (library-region typeinfo/RTTI structure).
+Re-run: `python3 tools/identify_compiler.py && python3 tools/analyze_lib_region.py`.
+
+- **Compiler: GCC (arm-none-eabi) with libstdc++ (HYPOTHESIS, MEDIUM-HIGH
+  confidence).** No vendor fingerprint strings found in arm9/arm7/overlay_0
+  (expected in release builds). Code patterns (capstone disassembly of
+  entry/startup/assert/formatter functions) are generic ARM, not
+  compiler-specific.
+- **Decisive evidence: C++ typeinfo/RTTI structure** in the library region
+  (`0x20fe7a8..0x211b270`, Task G1 function gap). Typeinfo structures at
+  `0x20fe...`/`0x21082d8`/`0x2108508` follow the **Itanium ABI layout**:
+  `{vptr → type_info vtable, name_ptr → mangled name}` at +0x00/+0x04.
+  The vtable at `0x02108560` references `N3abi17__class_type_infoE` and
+  `N3abi20__si_class_type_infoE` — the **`abi::` namespace** is libstdc++
+  (GCC)'s internal typeinfo hierarchy. Metrowerks MSL uses different
+  internal naming (HYPOTHESIS; unverified without web access, but
+  `abi::__class_type_info` is the documented libstdc++ internal class).
+- Typeinfo name strings each referenced by exactly 1 pointer in region
+  (`St9type_info` @ `0x2108528`, `St9exception` @ `0x21082c8`, etc.),
+  consistent with a single libstdc++ typeinfo table.
+- Build stamp `Jul 10 2007` (G1) consistent with 2007-era DS game + GCC
+  toolchain. NitroSDK presence (G1) independent of compiler choice.
+- **Caveat**: Not absolute proof. `abi::` namespace evidence is strong but
+  cross-referencing a known MWCC sample (not in repo) would confirm.
+  Exception-handling tables (.ARM.extab/.ARM.exidx) not extractable from
+  flat binaries. Marked HYPOTHESIS pending user confirmation.
+
 ## Extraction Status
 
 ### Extracted

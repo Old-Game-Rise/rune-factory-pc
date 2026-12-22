@@ -168,8 +168,18 @@
 - [x] **Task H2**: Locate main loop
   - **Done when**: main loop function identified with address
   - Note (2026-12-22): Done — main loop at **0x02001368** (tail of startup fn @ 0x02000c3c, the H1 tail-jump target). Infinite loop: `ldr r0,[r4]` (game-context global 0x0211b3d4, BSS) → `bl 0x02025080` (frame/scene update, ≥565 insns) → `bl 0x020208bc` (system/tick, ≥2000 insns, increments frame counter @ 0x0223e2d4) → `b 0x02001368`. Located by scanning startup body 0x02000c3c..0x0200137c for backward branches (only one found). Report: `analysis/reports/arm9_main_loop.md`. Follow-ups: H3 VBlank (likely IRQ-driven, not this loop), H4 scene machine (global 0x0211b3d4).
-- [ ] **Task H3**: Locate VBlank handler
+- [x] **Task H3**: Locate VBlank handler
   - **Done when**: VBlank handler function identified with address
+  - Note (2026-12-23): Done — VBlank handler is **0x020c04d0**, a **no-op
+    (`bx lr`)**. IRQ dispatcher 0x01ff815c (installed at DTCM+3FFC) reads
+    IME/IE/IF (0x04000208/210/214, GBATEK-verified), picks lowest pending+enabled
+    bit, acks it, tail-calls jump table at DTCM 0x027e0000 (= autoload block1
+    head, file 0x121d60) indexed by bit. table[0] (V-Blank) = 0x020c04d0 = no-op;
+    VBlank IRQs enabled (IE|=0x3 @0x0201246c) but acked-and-discarded — no
+    VBlank-driven IRQ work; frame pacing is the H2 free-running loop + timer/DMA
+    IRQs (common dispatcher 0x020c0434). Report: `analysis/reports/arm9_vblank.md`;
+    scripts `tools/disasm_entry.py`, `tools/scan_irq_enable2.py`; symbols in
+    `docs/symbols.csv`. Follow-up: IRQ epilogue 0x01ff81b4 (deferred work?).
 - [ ] **Task H4**: Identify scene/state machine
   - **Done when**: scene management structure documented
 

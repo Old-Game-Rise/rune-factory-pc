@@ -615,11 +615,36 @@ extractor: `tools/extract_fs.py`. Notes: `docs/reference/notes/nitrofs-fnt-fat.m
 7. **arm9.bin leading bytes**: first 0x800 bytes — first 12 bytes 0xE7FFDEFF, rest high entropy, probably encrypted; real code at 0x800; decryption is late low-priority (see Secure Area note)
 8. ~~Autoload list address fields~~ **RESOLVED 2026-12-20 (Task C1)**: they are runtime copy destinations — block0 (code) → ITCM mirror window 0x01ff8000, block1 (data/stack/IRQ slot) → DTCM 0x027e0000; processor at 0x020009fc; see `analysis/reports/autoload_table.md`
 
+### Task H3 (2026-12-23): VBlank handler located
+
+Report: `analysis/reports/arm9_vblank.md`. Scripts: `tools/disasm_entry.py`
+(region dumps), `tools/scan_irq_enable2.py` (IE/IF helper call scan).
+
+- **IRQ entry**: startup writes `0x01ff815c` to `0x027e3ffc` = DTCM+3FFCh
+  (GBATEK "NDS9 IRQ Handler" slot). Dispatcher (block0, file `0x11afdc`) reads
+  **IME `0x04000208` / IE `0x04000210` / IF `0x04000214`** (GBATEK
+  `dsinterrupts.md` — identities VERIFIED), picks the **lowest** pending+enabled
+  bit, acks only that bit, and tail-calls **jump table at DTCM `0x027e0000`**
+  (= head of autoload block1, file `0x121d60`), indexed by bit number.
+- **VBlank handler = `0x020c04d0`, a NO-OP (`bx lr`, word `0xe12fff1e`).**
+  table[0] (bit 0 = LCD V-Blank) = `0x020c04d0`; same stub is the default for
+  bits 1, 2, 7, 12-21. VBlank IRQs are acknowledged and discarded — no
+  VBlank-driven IRQ work. Consistent with H2's free-running main loop.
+- Timers (bits 3-6) and DMA (bits 8-11) have real thunk handlers -> common
+  dispatcher `0x020c0434` (callback arrays `0x022c7798/a0/9c`, re-arm via
+  DTCM+3FF8). Keypad/IPC/game-card/geometry-FIFO IRQs also enabled.
+- Game **does** enable IE bits 0+1 (`IE |= 0x3` @ `0x0201246c`, init fn
+  `0x020123dc`), but the handler is a no-op, so effect is nil.
+- Post-handler epilogue `0x01ff81b4` (shared, walks DTCM list `0x027e1040`,
+  SVC context save/restore) — follow-up, not the VBlank handler.
+- Symbols added to `docs/symbols.csv`: irq_jump_table, maybe_vblank_handler,
+  maybe_irq_common_dispatch, maybe_irq_enable/disable/set/ack, maybe_irq_epilogue.
+
 ## Next Steps (from .rules priorities)
 
 1. ⚠️ Correct extraction: arm9/arm7 extracted (faithful); arm9 NOT compressed (compressed_static_end = 0); leading 0x800 bytes probably encrypted — see Decompression Verification
 2. ⏳ Extract overlays (OVT + FAT ranges known) + file system (FAT layout known for ids 0/1); autoload list RESOLVED (Task C1: ITCM/DTCM destinations — `analysis/reports/autoload_table.md`)
 3. ⏳ Ghidra project setup with correct memory map
 4. ⏳ Identify SDK/libraries and compiler
-5. ⏳ Locate entry point, main loop, VBlank handler
+5. ⏳ Locate entry point, main loop, VBlank handler — entry (H1), main loop (H2), VBlank (H3: `0x020c04d0`, no-op) done; scene/state machine (H4) open
 6. ⏳ Document file formats

@@ -226,10 +226,12 @@
   - Write `docs/PORTING.md` as options and trade-offs only, no decision.
   - **Done when**: `docs/PORTING.md` exists with ≥3 strategies, trade-offs
     each, explicit "no decision" statement; user reviewed.
-- [ ] **Task I6** (BLOCKED until user approves emulator use; DeSmuME
-  installed 2026-12-23):
+- [ ] **Task I6** (emulator use approved 2026-12-23; DeSmuME installed but
+  has NO GDB stub — switched to melonDS 1.1.r86 which does. GDB stub
+  verified working 2026-12-23: ARM9 port 3335, ARM7 port 3334, JIT off,
+  `gdb` with `set architecture arm`. See STATE.md "melonDS GDB Stub Setup"):
   - File-ID trace for the title screen (which FS ids are opened, in what
-    order), via DeSmuME GDB stub batch mode (scripts in tools/, output to
+    order), via melonDS GDB stub batch mode (scripts in tools/, output to
     analysis/reports/).
   - **Done when**: `analysis/reports/title_trace.md` records the traced
     file-id sequence with evidence.

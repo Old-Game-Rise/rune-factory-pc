@@ -121,6 +121,24 @@ re-run same day — output identical).
 - **ndstool**: `/opt/devkitpro/tools/bin/ndstool` (v2.3.1; not in PATH — use full path; verified against ROM with `-i`)
 - **ds-rom**: Not found in PATH (may need installation)
 - **read_rom_header.py**: `tools/read_rom_header.py` — reads header table offsets + arm9.bin decompression evidence (read-only; run from project root)
+- **melonDS**: `/usr/bin/melonDS` (v1.1.r86.g068ef39, Qt GUI). GDB stub built in; enable via Config → Emu Settings → Devtools → "Enable GDB stub". Config: `~/.config/melonDS/melonDS.toml` (`[Instance0.Gdb]`). JIT must be OFF for the stub to work (`[JIT] Enable = false`). Verified working 2026-12-23.
+- **gdb**: `/usr/bin/gdb` (v18.1-2.1, Arch `gdb` package — full multiarch build, supports `arm`/`armv5t`; no separate `gdb-multiarch` or `arm-none-eabi-gdb` installed). Use `set architecture arm` before `target remote`.
+- **rsp_client.py**: `tools/rsp_client.py` — raw RSP client (query/read/reg/cont). NOTE: melonDS resets raw-socket connections; use `gdb` as the client instead.
+
+### melonDS GDB Stub Setup (verified 2026-12-23)
+
+- **Ports** (from `~/.config/melonDS/melonDS.toml`): ARM9 = **3335** (changed from default 3333 — see caveat), ARM7 = **3334**.
+- **Working connection** (verified — read 8 words at 0x02000000, matched `extracted/arm9.bin` first bytes `e7ffdeff...`, clean detach, game kept running):
+  ```
+  gdb --batch -ex 'set architecture arm' -ex 'set pagination off' \
+      -ex 'target remote localhost:3335' -ex 'x/8xw 0x02000000' -ex 'detach'
+  ```
+- **Caveats (hard-won)**:
+  1. The default ARM9 port 3333 got into a bad state after raw-socket protocol probes (connection reset on every new connection). Fix per NSMB Central wiki: change the port, restart melonDS. ARM9 now on 3335.
+  2. melonDS's stub resets non-gdb clients (raw Python RSP, x86-only gdb without `set architecture arm`). Always use `gdb` with `set architecture arm`.
+  3. While gdb is attached, melonDS **pauses** the game — this is expected, not a freeze. `detach` resumes it.
+  4. Do NOT send raw 0x03 / half-formed packets — this halts the CPU and can freeze the emulator (happened twice on 2026-12-23).
+- **Reference**: https://bookstack.nsmbcentral.net/books/new-super-mario-bros/page/using-gdb-with-ghidra-and-melonds (user-granted web access exception)
 
 ### Ghidra 12.2 Headless Scripting Engines (Task D1, verified 2026-12-21)
 

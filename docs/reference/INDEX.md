@@ -6,6 +6,34 @@
 - `dsmemorymaps.md` — DS memory maps
 - `dsmemorycontrolcacheandtcm.md` — DS Memory Control - Cache and TCM
 
+## Online: NitroSDK Function Reference Manual (US Version) — fetch on demand
+
+Source: https://twlsdk.randommeaninglesscharacters.com/docs/nitro/NitroSDK/
+("NITRO-SDK Function Reference Manual (US Version)", supports NITRO-SDK
+Release 4.0, ©2003-2006 Nintendo). Official per-function API reference:
+C specification, arguments, return values, description, see-also. NOT
+mirrored locally — fetch individual pages on demand (project rule
+exception: this URL and its contents only; nothing else from the web).
+Condensed notes: `notes/nitrosdk-manual.md`.
+
+Entry points:
+
+- `contents.html` — TOC linking every module's Full List page
+- `<mod>/<mod>.html` — module Full List (function names by category;
+  resolve detail-page hrefs against this page's URL)
+- `information/headerfiles.html`, `information/compiletarget.html` —
+  SDK headers + NITRO_FINALROM/NITRO_DEBUG/NITRO_RELEASE build options
+
+Modules (function detail pages, 1,639 unique): gx 428, os 258,
+fx 128, wm 106, fs 94, snd 77, mb 65, card 63, spi 60, mi 56, ctrdg 46,
+wbt 44, math 42, rtc 35, prc 31, env 18, tools 18, std 17, svc 15,
+cp 13, vib 9, wvr 4, ext 4, cht 3, romfiles 3, pad 2. (MTX/VEC/NVRAM/
+MIC/PM/TP live under fx/spi.)
+
+Access: `curl`/fetch tool work; python urllib is 403'd (Cloudflare TLS
+fingerprint). Windows-1252 pages; occasional resets under sustained
+rapid requests — retry, don't hammer.
+
 ## raw/gbatek/ — kept GBATEK sections (146 grouped + 00_preamble.md)
 
 - `00_preamble.md` — GBATEK preamble (title + table-of-contents boxes)
@@ -182,3 +210,92 @@
 - `lzdecompressionfunctions.md` — LZ Decompression Functions
 - `lzdecompressionfunctionsash0.md` — LZ Decompression Functions ASH0
 - `zipdecompression.md` — ZIP Decompression
+
+## raw/itanium-cxx-abi/ — Itanium C++ ABI (split by chapter)
+
+The C++ ABI specification (itanium-cxx-abi.github.io). Relevant to Task G2:
+the ARM9 C++ runtime's typeinfo/RTTI strings follow this ABI. Use for
+typeinfo/vtable layout, name mangling, RTTI, and linkage questions. Split
+from `raw/itanium-cxx-abi.html` with `tools/split_gbatek.py --mode headings`
+(split level 2; nested subsections stay inside their chapter file; in-page
+links rewritten to section files).
+
+- `itanium-c-abi.md` — document title page
+- `contents.md` — table of contents (links into every chapter)
+- `acknowledgements.md` — Acknowledgements
+- `chapter-1-introduction.md` — Chapter 1: Introduction (definitions, limits, runtime libraries)
+- `chapter-2-data-layout.md` — Chapter 2: Data Layout (object layout, POD types, member pointers, non-POD class types, virtual table layout, VTT)
+- `chapter-3-code-emission-and-apis.md` — Chapter 3: Code Emission and APIs
+- `chapter-4-exception-handling.md` — Chapter 4: Exception Handling (pointer to the separate ABI-EH document)
+- `chapter-5-linkage-and-object-files.md` — Chapter 5: Linkage and Object Files (mangling, vtables/RTTI in object files, guard variables, thunks)
+- `appendix-r-revision-history.md` — Appendix R: Revision History
+
+## raw/libstdcxx-typeinfo/ — libstdc++ std::type_info class reference
+
+GCC libstdc++ documentation for `std::type_info` (RTTI), including the
+`__cxxabiv1` internal hierarchy hints. Directly relevant to the typeinfo
+strings found in the ARM9 library rodata (Tasks G1/G2). Split from
+`raw/libstdcxx-typeinfo.html` with `tools/split_gbatek.py --mode headings`
+(split level 2).
+
+- `00_preamble.md` — page header + quick links to the member sections
+- `std-type-info-class-reference.md` — class overview, inheritance list
+- `public-member-functions.md` — public members (name, before, hash_code, operator==/!=)
+- `protected-member-functions.md` — protected members (__do_catch, __do_upcast, type_info ctor)
+- `protected-attributes.md` — the `__name` attribute
+- `detailed-description.md` — detailed description
+- `constructor-destructor-documentation.md` — destructor notes (controls where typeinfo structures are emitted)
+- `member-function-documentation.md` — name() documentation
+
+## raw/lsb-cxx-classes/ — Linux Standard Base C++ spec, Chapter 7
+
+LSB 3.0 "C++ Class Representations": how object files represent C++ classes
+(class components, virtual tables, RTTI). Normatively references the Itanium
+C++ ABI above. Split from `raw/lsb-cxx-classes.html` with
+`tools/split_gbatek.py --mode headings` (split level 2).
+
+- `chapter-7-c-class-representations.md` — chapter title page
+- `7-1-c-data-representation.md` — 7.1 C++ Data Representation
+- `7-1-1-class-representation.md` — 7.1.1 Class Representation (Table 7-1 class components; nested: 7.1.1.1 Virtual Table, 7.1.1.2 Run-Time Type Information)
+
+Note: links to `normativerefs.html` / `cxxclasses.html` pages point into the
+original LSB book, which is not vendored here — dead ends, text is readable.
+
+## raw/projects/ — reference decompilation projects (read-only)
+
+Two complete decompilation projects of other Nintendo DS games, vendored as
+read-only reference (git-ignored; do not modify, do not commit their contents).
+Both are 2009-era DS titles built with the same toolchain family as Rune
+Factory 1 (Metrowerks mwccarm + NitroSDK), so they inform Task G3 (library
+symbol tables) and DS code-structure comparisons. Their addresses/symbols
+belong to those games, NOT this ROM — use for structure, naming conventions,
+and library code only, never as direct addresses for RF1.
+
+### fossil-fighters-decomp/ (~28 MB; totomam/fossil-fighters-decomp)
+
+Hand-written decompilation of Fossil Fighters (USA, `YKHE`); mwccarm 2.0,
+NitroSDK 4.0; 11,777 functions named; byte-identical rebuild workflow.
+
+- `README.md` — overview, build instructions, mwcc/Itanium mangling conventions (useful for G2/G3)
+- `config/usa/arm9/` — `symbols.txt`, `relocs.txt`, `delinks.txt` for ARM9 main, ITCM, DTCM and 8 overlays (`overlays/ov000..ov007/`): example of per-module symbol maps like the ones this project will build
+- `docs/classes.md` — class names + vtable addresses recovered from RTTI (same technique as the typeinfo strings in arm9 rodata; G1/G2)
+- `libs/nitrosdk/` (98 files), `libs/nitrosystem/` (16), `libs/msl/` (70), `libs/msl_cpp/` (37), `libs/runtime/` (7), `libs/dlmalloc/` (1) — reference library sources/headers: PRIMARY reference for Task G3 symbol tables
+- `src/` (245 files) — recovered game code (`game/`, `m/` engine, `ov000..ov007/`)
+- `tools/` — helper scripts (`sdk_names`, `rtti_names`, `progress.py`, ...)
+
+### mlbis-decomp/ (~15 MB; weaversworkshop/mlbis-decomp)
+
+Matching decompilation of Mario & Luigi: Bowser's Inside Story (NDS, 2009);
+mwccarm; 1,856/1,869 main-function match per its README.
+
+- `README.md`, `docs/RUNBOOK.md` — workflow and SDK-mapping documentation
+- `arm9/include/`, `arm9/src/` — game TUs, one per file (`unk_<addr>` naming until named)
+- `config/arm9/` + `config/sdk_mappings.json` — ROM address -> SDK symbol map
+- `progress/report.json` — per-function match status
+- `lib/NitroSDK/`, `lib/NitroSystem/`, `lib/mw-libraries/` — git submodules, NOT initialized (empty); use `fossil-fighters-decomp/libs/` for library sources instead
+- `tools/` — pinned `dsd`, helper scripts
+
+License note: fossil-fighters-decomp project code is CC0, but `libs/msl` is
+Metrowerks code (not CC0) and kept `asm`/`dcd` bodies are Nintendo's;
+mlbis-decomp is educational/preservation. Reference only — do not copy game
+code into `src/`.

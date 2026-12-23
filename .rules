@@ -85,8 +85,10 @@
 - No web access in this profile. If a reference is missing, tell me which
   one and why, and I will add it.
 
-## Tool call hygiene
-- One tool call per step. Wait for the result before the next call.
-- Use plain ASCII only in commands: straight quotes " ', and "--" for flags. Never smart quotes or en/em dashes.
-- Never inline multi-line Python via heredoc. Write the script to tools/ or analysis/scripts/ with the file tool, then run it.
-- Keep reasoning short. Decide, then act.
+## Emulator
+- The emulator (melonDS) is installed by the user. Do not install or update it.
+- Drive it only through its GDB stub or command line, with scripts saved in tools/.
+- Never run GDB or the emulator interactively. Use batch mode with a command file
+  and a timeout, and write output to analysis/reports/.
+- Emulator observations are ground truth. Where they contradict static analysis,
+  record both and flag the conflict.

@@ -730,6 +730,25 @@ Report: `analysis/reports/nitro_formats.md`. Script:
 - Parser hints listed per format (DeSmuME, NitroTools, format-specific
   parsers); no installations performed. Verify before use.
 
+### Task I7 (2026-12-23): BIOS/SWI call scan
+
+Report: `analysis/reports/bios_calls.md`. Script:
+`tools/scan_bios_calls.py` (scans arm9.bin + overlay_0.bin for ARM/Thumb SWI).
+
+- **534 SWI instructions** across 147 distinct numbers: arm9.bin 153 calls
+  (94 distinct), overlay_0.bin 381 calls (102 distinct).
+- **Standard BIOS calls** (0x00-0x3F): BgAffineSet 13, Sqrt 7, DipSwitchSwi 6,
+  DispCntSet 5, ObjAttrSet 4, ObjAffineSet 4, ObjSizeSet 4, Stop 4, SoftReset 4,
+  plus many others (see report for full list).
+- **Custom/user SWIs** (0x40-0xFF): 113 distinct numbers, 381 total calls.
+  Frequent: 0x46 (24), 0x45 (21), 0x44 (20), 0x41 (17).
+- **Decompression SWI**: `InflateDec` (0x30) found 6 times — relevant for
+  Task I3 (identify decompression function).
+- **H3 reconciliation**: No IntrWait/IntrWaitBYpc SWIs found; only `Stop` (4
+  calls, CPU stop mode). Consistent with H3's no-op VBlank handler — game does
+  not block on interrupts via BIOS; frame timing likely via REG_VCOUNT polling
+  or free-running main loop (H2).
+
 ## Next Steps (from .rules priorities)
 
 1. ⚠️ Correct extraction: arm9/arm7 extracted (faithful); arm9 NOT compressed (compressed_static_end = 0); leading 0x800 bytes probably encrypted — see Decompression Verification

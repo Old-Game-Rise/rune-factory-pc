@@ -235,7 +235,7 @@
     analysis/reports/).
   - **Done when**: `analysis/reports/title_trace.md` records the traced
     file-id sequence with evidence.
-- [ ] **Task I7**: BIOS/SWI call scan
+- [x] **Task I7**: BIOS/SWI call scan
   - Scan arm9.bin and overlay_0.bin for swi instructions; list the BIOS calls
     used. Needed to explain the no-op VBlank finding (H3) — e.g. VBlank
     polling via REG_VCOUNT vs IRQ.

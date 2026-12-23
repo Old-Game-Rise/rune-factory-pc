@@ -203,7 +203,7 @@
   - **Done when**: `analysis/reports/fs_survey.md` exists with extension
     histogram, magic histogram, and compressed-candidate table; 3 files'
     magic bytes independently re-read and match the report.
-- [ ] **Task I2**: Nintendo-format identification
+- [x] **Task I2**: Nintendo-format identification
   - Identify files using standard formats (NCGR, NCLR, NSCR, NANR, NCER,
     NSBMD, NSBCA, NSBTX, SDAT) by magic. Report counts. Do NOT reverse these
     yet; list which existing parser could handle each (name only; no installs).

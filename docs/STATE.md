@@ -713,6 +713,23 @@ Report: `analysis/reports/fs_survey.md`. Script: `tools/survey_fs.py`
   `dwc/utility.bin`, `rfItemHelp.bin`, `txt/event.bin`) independently
   re-read with `od` and match the report.
 
+### Task I2 (2026-12-23): Nintendo-format identification
+
+Report: `analysis/reports/nitro_formats.md`. Script:
+`tools/identify_nitro_formats.py` (magic-byte scan + extension cross-check).
+
+- **5009 files classified** by 4-byte magic at offset 0x00 into 13 standard
+  Nintendo formats: NCGR 1058, NANR 991, NCER 991, NSBMD 804, NSBCA 579,
+  NCLR 367, NSCR 122, NSBMA 35, NSBTX 0, NSBTA 10, NSBTP 27, NSBVA 22,
+  NFTR 2, SDAT 1.
+- **219 unclassified**: 172 `.map` (custom, all start `01 01 00 00`),
+  45 `.bin` (custom data, see I1), 1 `.json` (manifest), 1 `.vx` (custom,
+  `VXD5` magic).
+- **Cross-check**: extension-based counts match magic-based classification
+  exactly (e.g. .ncgr 1058 = NCGR 1058, .nsbmd 804 = NSBMD 804, etc.).
+- Parser hints listed per format (DeSmuME, NitroTools, format-specific
+  parsers); no installations performed. Verify before use.
+
 ## Next Steps (from .rules priorities)
 
 1. ⚠️ Correct extraction: arm9/arm7 extracted (faithful); arm9 NOT compressed (compressed_static_end = 0); leading 0x800 bytes probably encrypted — see Decompression Verification

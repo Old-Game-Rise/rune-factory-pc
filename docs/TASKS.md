@@ -217,16 +217,21 @@
     ≥10 files spanning each detected compression type decompress to exactly
     the header-declared size, output structure sanity-checked; recorded in
     `analysis/reports/decompression.md`.
-- [ ] **Task I4**: Text format (txt/)
-  - Decode it.
-  - **Done when**: `analysis/reports/text_samples.md` contains ≥20 readable
-    decoded lines from real txt/ files, with encoding identified and evidence
-    (e.g. F3/F4-known strings decode correctly).
+- [x] **Task I4**: Text format — **encoding = UTF-8**; two formats decoded.
+  See `analysis/reports/text_samples.md`. Tool: `tools/decode_text.py`.
+  - rfTxt string tables (res/rfTxt*.bin, 18 files, 1099 strings): N×(u32
+    byte_len,u32 offset) header + UTF-8 blob; len = UTF-8 byte length.
+  - txt/event.bin: compiled event script; embedded UTF-8 text runs (control-
+    byte separated) + ID tables; 26 readable lines shown (5855 available);
+    full record layout = HYPOTHESIS (follow-up).
+  - **Done when**: met — ≥20 readable lines from txt/event.bin, encoding
+    identified (UTF-8) with evidence (1099/1099 rfTxt strings valid UTF-8;
+    multibyte … ' ・ and fullwidth digits decoded).
 - [ ] **Task I5**: Porting options doc
   - Write `docs/PORTING.md` as options and trade-offs only, no decision.
   - **Done when**: `docs/PORTING.md` exists with ≥3 strategies, trade-offs
     each, explicit "no decision" statement; user reviewed.
-- [ ] **Task I6** (emulator use approved 2026-12-23; DeSmuME installed but
+- [x] **Task I6** (emulator use approved 2026-12-23; DeSmuME installed but
   has NO GDB stub — switched to melonDS 1.1.r86 which does. GDB stub
   verified working 2026-12-23: ARM9 port 3335, ARM7 port 3334, JIT off,
   `gdb` with `set architecture arm`. See STATE.md "melonDS GDB Stub Setup"):

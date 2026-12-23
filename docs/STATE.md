@@ -819,6 +819,26 @@ Tools: `tools/trace_title.py` (GDB Python tracer), `tools/run_title_trace.sh`
   shutdown (cosmetic, trace unaffected). Bulk-read freeze caveat avoided
   (≤96-byte reads only).
 
+### Task I4 (2026-12-24): Text format
+
+Report: `analysis/reports/text_samples.md`. Tool: `tools/decode_text.py`.
+
+- **Encoding = UTF-8** (verified): all 1099 rfTxt strings decode as valid
+  UTF-8; multibyte chars decoded (… U+2026, ' U+2019, ・ U+30BB, fullwidth
+  digits U+FF10..). rfTxt `length` field = UTF-8 **byte** length.
+- **rfTxt string tables** (`res/rfTxt*.bin`, 18 files, 1099 strings):
+  header = N×(u32 byte_len, u32 offset), `N = first_offset/8`, then UTF-8
+  blob; `len==0` = empty terminator (rfTxtNameEntryDef has 2).
+- **txt/event.bin** (588 KB): compiled event script — embedded UTF-8 text runs
+  separated by control bytes (0x03 terminator) + interleaved u16/u32 ID
+  tables; not wholly valid UTF-8 (binary tables). 17,906 text runs extracted,
+  5,855 complete lines; printf-style placeholders (`%0`, `%2`, `%b`) present.
+  Full record/opcode layout = **HYPOTHESIS** (follow-up: find event-script
+  interpreter in arm9/overlays).
+- F3/F4 arm9/arm7 code strings are identifiers/garbage, not display text;
+  arm9 `0x2110950..` character tables possibly relate to name-entry palette
+  (HYPOTHESIS, not pursued).
+
 ## Next Steps (from .rules priorities)
 
 1. ⚠️ Correct extraction: arm9/arm7 extracted (faithful); arm9 NOT compressed (compressed_static_end = 0); leading 0x800 bytes probably encrypted — see Decompression Verification

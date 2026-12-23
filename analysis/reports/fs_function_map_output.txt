@@ -1,0 +1,97 @@
+======================================================================
+Task I6a: FS Function Mapping Verification
+======================================================================
+Binary: extracted/arm9.bin (1,191,352 bytes)
+Base address: 0x02000000
+
+[PASS] CARDi_InitCommon @ 0x020b4b60 (56 instructions)
+  [PASS] immediate 0x160 (copy size)
+  [PASS] immediate 0xb (PXI fifo tag)
+  [PASS] immediate 2 (boot type check)
+  [PASS] references DTCM header copy (0x027ffe00)
+
+[PASS] FS_FindArchive @ 0x020b8b7c (19 instructions)
+  [PASS] calls FSi_GetPackedName (0x020b911c)
+  [PASS] calls OS_DisableInterrupts (0x020c3dcc)
+  [PASS] calls OS_RestoreInterrupts (0x020c3de0)
+
+[PASS] FSi_SendCommand @ 0x020b8c04 (26 instructions)
+  [PASS] calls OS_DisableInterrupts
+  [PASS] immediate 2 (command type)
+
+[PASS] FS_OpenFileFast @ 0x020b9414 (31 instructions)
+  [PASS] immediate 6 (command=OPEN_FAST)
+  [PASS] +0x30 offset (file_id low)
+  [PASS] +0x34 offset (file_id high)
+  [PASS] immediate 0x10 (stat flag)
+  [PASS] immediate 0x20 (stat flag)
+  [PASS] calls FSi_SendCommand
+
+[PASS] FS_OpenFileDirect @ 0x020b9490 (22 instructions)
+  [PASS] immediate 7 (command=OPEN_DIRECT)
+  [PASS] +0x30 offset
+  [PASS] +0x34 offset
+  [PASS] +0x38 offset
+  [PASS] calls FSi_SendCommand
+
+[PASS] FS_ConvertPathToFileID @ 0x020b94e8 (17 instructions)
+  [PASS] calls FS_InitFile
+  [PASS] calls FSi_FindPath
+
+[PASS] FSi_FindPath @ 0x020b95b4 (87 instructions)
+  [PASS] immediate 0x2f (/ separator)
+  [PASS] immediate 0x5c (\ separator)
+  [PASS] immediate 0x3a (: archive prefix)
+  [PASS] calls FS_FindArchive
+  [PASS] references BSS current_dir_pos (0x022c7694)
+
+[PASS] FS_InitFile @ 0x020b9714 (12 instructions)
+  [PASS] +0x8 offset used (arc field)
+  [PASS] +0x10 offset used (status field)
+  [PASS] +0xC offset used (stat field)
+  [PASS] immediate 0xE (INVALID status)
+
+[PASS] FSi_InitRom @ 0x020b97b0 (50 instructions)
+  [PASS] references DTCM boot_type (0x027ffc40)
+  [PASS] immediate 2 (boot type comparison)
+
+[PASS] overlay_info_loader_A @ 0x020b9e80 (47 instructions)
+  [PASS] calls FS_InitFile
+  [PASS] calls FS_OpenFileFast or FS_OpenFileDirect
+
+[PASS] overlay_info_loader_B @ 0x020b9f94 (41 instructions)
+  [PASS] calls FS_InitFile
+  [PASS] calls FS_OpenFileFast or FS_OpenFileDirect
+
+======================================================================
+Caller chain verification: FUN_02063108
+======================================================================
+[PASS] FS_ConvertPathToFileID @ 0x020b94e8 called from ['0x0206312c']
+[PASS] FS_InitFile @ 0x020b9714 called from ['0x02063140']
+[PASS] FS_OpenFileFast @ 0x020b9414 called from ['0x02063150']
+
+======================================================================
+BL caller scan: FS_ConvertPathToFileID (0x020b94e8)
+======================================================================
+Found 2 callers:
+  0x0206312c
+  0x020b93d4
+
+======================================================================
+Summary
+======================================================================
+Address        Function                       Status  
+----------------------------------------------------
+0x020b4b60  CARDi_InitCommon               PASS
+0x020b8b7c  FS_FindArchive                 PASS
+0x020b8c04  FSi_SendCommand                PASS
+0x020b9414  FS_OpenFileFast                PASS
+0x020b9490  FS_OpenFileDirect              PASS
+0x020b94e8  FS_ConvertPathToFileID         PASS
+0x020b95b4  FSi_FindPath                   PASS
+0x020b9714  FS_InitFile                    PASS
+0x020b97b0  FSi_InitRom                    PASS
+0x020b9e80  overlay_info_loader_A          PASS
+0x020b9f94  overlay_info_loader_B          PASS
+
+Result: 11/11 functions verified

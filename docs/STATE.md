@@ -138,6 +138,7 @@ re-run same day — output identical).
   2. melonDS's stub resets non-gdb clients (raw Python RSP, x86-only gdb without `set architecture arm`). Always use `gdb` with `set architecture arm`.
   3. While gdb is attached, melonDS **pauses** the game — this is expected, not a freeze. `detach` resumes it.
   4. Do NOT send raw 0x03 / half-formed packets — this halts the CPU and can freeze the emulator (happened twice on 2026-12-23).
+  5. **Bulk memory reads FREEZE the stub** (verified 2026-12-23): small reads (`x/4xw`, a few words) work fine, but `dump binary memory` — even 64 KB — hangs the GDB stub (`Remote replied unexpectedly to 'vMustReplyEmpty': timeout`, then `Cannot access memory`). The frozen stub spam-logs `[GDB] receiving from stream 0`, which filled `/tmp` to 100% (7.7 GB log) and cascaded into a `No space left on device` Ghidra failure. **Implication for I6**: a full-RAM diff (dump 4 MB) is NOT feasible with this melonDS build; only small targeted reads are safe. Cleanup: `rm /tmp/melonds_launch*.log`.
 - **Reference**: https://bookstack.nsmbcentral.net/books/new-super-mario-bros/page/using-gdb-with-ghidra-and-melonds (user-granted web access exception)
 
 ### Ghidra 12.2 Headless Scripting Engines (Task D1, verified 2026-12-21)
@@ -766,6 +767,35 @@ Report: `analysis/reports/decompression.md`. Script:
 - **Conclusion**: No file-level compression exists in the Rune Factory filesystem.
   Task I3 cannot decompress ≥10 files because no compressed files exist.
   Recommend skipping I3 and proceeding to I4 (text format decoding).
+
+### Task I6a (2026-12-24): FS function map (static)
+
+Report: `analysis/reports/fs_function_map.md` (+ raw output
+`fs_function_map_output.txt`). Script: `tools/map_fs_functions.py`
+(capstone disasm + evidence checks; **11/11 PASS**). symbols.csv rows added
+with `maybe_` prefix (medium confidence; Ghidra renames need user approval).
+
+- **Key insight**: RF1 never references cart `0x08xxxxxx` addresses — the
+  bootloader copies the card header to DTCM **`0x027ffe00`** (FNT @ +0x40,
+  FAT @ +0x48, OVT @ +0x50/58), matching `card_common.h` in the SDK reference.
+  Earlier Ghidra scans (`fs_open_candidates.md`, `fs_literal_scan.md`) searched
+  the wrong address space; their conclusions are void (annotated in-place).
+- **Mapped functions** (runtime addr = 0x02000000 + arm9.bin offset):
+  - `0x020b9714` FS_InitFile, `0x020b8b7c` FS_FindArchive,
+    `0x020b8c04` FSi_SendCommand, `0x020b937c` FS_CloseFile,
+    `0x020b93c4` FS_OpenFile (path-based), `0x020b9414` FS_OpenFileFast,
+    `0x020b9490` FS_OpenFileDirect, `0x020b94e8` FS_ConvertPathToFileID,
+    `0x020b95b4` FSi_FindPath, `0x020b97b0` FSi_InitRom,
+    `0x020b9e80`/`0x020b9f94` overlay-info loaders,
+    `0x020b4b60` CARDi_InitCommon.
+- **Game-side chain**: sound loader `FUN_0202fb34` ("/res/sound_data.sdat" via
+  ptr table `0x202fc60`) → `FUN_02063108` → BL `0x020b94e8` @ `0x206312c`,
+  `0x020b9714` @ `0x2063140`, `0x020b9414` @ `0x2063150`. BL caller scan for
+  `FS_ConvertPathToFileID` (mask `(w & 0x0F000000) == 0x0B000000`): 2 callers
+  (`0x0206312c`, `0x020b93d4` inside FS_OpenFile).
+- **I6b breakpoint targets**: `0x020b94e8` (r1 = path), `0x020b93c4`
+  (FS_OpenFile), `0x020b9414` (r2 = file_id low), `0x020b95b4` (r1 = path).
+  Map ids → paths via `extracted/fs/manifest.json`.
 
 ## Next Steps (from .rules priorities)
 

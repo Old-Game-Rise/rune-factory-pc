@@ -5,6 +5,10 @@ extracted/
 # Build output
 build/
 
+# Python bytecode
+__pycache__/
+*.pyc
+
 # Ghidra project files
 *.rep
 *.lock

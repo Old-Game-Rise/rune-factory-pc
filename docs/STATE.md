@@ -749,6 +749,24 @@ Report: `analysis/reports/bios_calls.md`. Script:
   not block on interrupts via BIOS; frame timing likely via REG_VCOUNT polling
   or free-running main loop (H2).
 
+### Task I3 (2026-12-23): Compression analysis
+
+Report: `analysis/reports/decompression.md`. Script:
+`tools/find_inflate_calls.py` (raw SWI scan, found false positives).
+
+- **arm9.bin is NOT compressed** (confirmed: ModuleParams word 5 = 0).
+- Function `FUN_02000950` at `0x02000950` is a ROM-level decompressor/copy
+  helper, but it no-ops for arm9.bin (input size = 0).
+- **Filesystem files are NOT compressed**: The 6 "compression candidates" from
+  I1 (leading 0x10/0x11) are custom binary formats, not compressed data.
+  Evidence: structured 4-byte fields (offsets/counts), low entropy, no standard
+  compression signatures (zlib/gzip/YAZ).
+- **InflateDec (SWI 0x30) references**: 6 raw byte matches in overlay_0.bin,
+  but these are data values, not actual SWI instructions (false positives).
+- **Conclusion**: No file-level compression exists in the Rune Factory filesystem.
+  Task I3 cannot decompress ≥10 files because no compressed files exist.
+  Recommend skipping I3 and proceeding to I4 (text format decoding).
+
 ## Next Steps (from .rules priorities)
 
 1. ⚠️ Correct extraction: arm9/arm7 extracted (faithful); arm9 NOT compressed (compressed_static_end = 0); leading 0x800 bytes probably encrypted — see Decompression Verification

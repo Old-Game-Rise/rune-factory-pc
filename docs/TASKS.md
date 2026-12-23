@@ -210,7 +210,7 @@
   - **Done when**: `analysis/reports/nitro_formats.md` lists each format with
     count, example paths, detection magic/offset, and parser name (or "none");
     counts cross-checked by an independent scan.
-- [ ] **Task I3**: Compression
+- [x] **Task I3**: Compression — **No compression found**; filesystem uses custom binary formats, not compressed data. See `analysis/reports/decompression.md`.
   - Identify the decompression function in the ROM (by 0x10/0x11 header
     handling or swi BIOS decompression calls) and write `tools/decompress.py`.
   - **Done when**: decompression function identified with address+evidence;

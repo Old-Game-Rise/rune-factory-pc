@@ -797,6 +797,28 @@ with `maybe_` prefix (medium confidence; Ghidra renames need user approval).
   (FS_OpenFile), `0x020b9414` (r2 = file_id low), `0x020b95b4` (r1 = path).
   Map ids → paths via `extracted/fs/manifest.json`.
 
+### Task I6b/I6c (2026-12-24): Title-screen FS open trace (dynamic)
+
+Report: `analysis/reports/title_trace.md` (+ raw `title_trace_raw.log`).
+Tools: `tools/trace_title.py` (GDB Python tracer), `tools/run_title_trace.sh`
+(melonDS launch + gdb batch), `tools/map_trace_ids.py` (id→path via manifest).
+
+- **31 events traced** to title-screen idle: 30 × `FS_OpenFileFast`
+  (`0x020b9414`, r2 = file_id) + 1 × `FS_ConvertPathToFileID` (`0x020b94e8`,
+  r1 = path). All from archive ptr `0x022c76bc` (BSS "rom" archive).
+- **Sequence** (intro skipped): boot logos (ActimagineOriginal, n_logo) →
+  intro movie `scr1_audio_stereo.vx` (id 4977, opened by path) + title_bgC →
+  *(intro gate)* → after skip: `rfTxtCardError.bin`, title_bgA/B layers,
+  `obj_title_menu01`/`obj_title_bgA`, and `sound_data.sdat` (id 4982, last).
+  All 30 ids resolve uniquely to manifest paths.
+- **Key caveat**: a long intro animation (`scr1_audio_stereo.vx`) gates the
+  title load — an un-skipped run captured only the first 10 opens. The user
+  must skip the intro during the trace. Two skipped runs reproduced the
+  identical 30-open sequence.
+- melonDS GDB stub software breakpoints work; melonDS segfaults on SIGTERM
+  shutdown (cosmetic, trace unaffected). Bulk-read freeze caveat avoided
+  (≤96-byte reads only).
+
 ## Next Steps (from .rules priorities)
 
 1. ⚠️ Correct extraction: arm9/arm7 extracted (faithful); arm9 NOT compressed (compressed_static_end = 0); leading 0x800 bytes probably encrypted — see Decompression Verification

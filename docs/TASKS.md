@@ -242,11 +242,15 @@
       `tools/map_fs_functions.py`). Report: `analysis/reports/fs_function_map.md`.
       Note: earlier Ghidra 0x08xxxxxx-literal scans were in the wrong address
       space (bootloader copies card header to DTCM `0x027ffe00`); see report.
-    - [ ] **I6b** (dynamic): melonDS boot-from-reset under gdb, break on
+    - [x] **I6b** (dynamic): melonDS boot-from-reset under gdb, break on
       the open function, capture file-id sequence through title screen;
-      map ids to paths via `extracted/fs/manifest.json`.
-    - [ ] **I6c**: write `analysis/reports/title_trace.md` with the
-      sequence + evidence; update STATE.md/TASKS.md; commit.
+      map ids to paths via `extracted/fs/manifest.json`. **Done**: 30
+      OPENFAST + 1 PATH2ID captured; all ids resolve to title-screen paths.
+      Caveat: long intro animation gates the title load — user must skip it
+      during the trace. Tools: `tools/trace_title.py`, `run_title_trace.sh`,
+      `map_trace_ids.py`.
+    - [x] **I6c**: `analysis/reports/title_trace.md` written with the full
+      sequence + evidence; STATE.md/TASKS.md updated.
 - [x] **Task I7**: BIOS/SWI call scan
   - Scan arm9.bin and overlay_0.bin for swi instructions; list the BIOS calls
     used. Needed to explain the no-op VBlank finding (H3) — e.g. VBlank

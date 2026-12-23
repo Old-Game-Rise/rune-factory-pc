@@ -688,6 +688,31 @@ Report: `analysis/reports/arm9_scene_machine.md`. Script:
 - State semantics (town/dungeon/etc.) HYPOTHESIS — no strings in the machine;
   needs per-state body analysis or runtime trace. Follow-up.
 
+### Task I1 (2026-12-23): FS survey
+
+Report: `analysis/reports/fs_survey.md`. Script: `tools/survey_fs.py`
+(read-only walk of `extracted/fs/`; run from repo root).
+
+- **5228 files**: res/ 5225, dwc/ 1 (`utility.bin`), txt/ 1 (`event.bin`),
+  root `manifest.json` 1.
+- Extensions are overwhelmingly standard Nintendo formats: NCGR 1058,
+  NANR 991, NCER 991, NSBMD 804, NSBCA 579, NCLR 367, NSCR 122, NSBMA 35,
+  NSBTX 27, NSBVA 22, NSBTA 10, NFTR 2; plus 172 .map, 45 .bin, 1 .sdat,
+  1 .vx, 1 .json.
+- Magic bytes agree 1:1 with extensions for all standard formats (RGCN,
+  RNAN/RNCA-anr, RERC, BMD0, BCA0, RLCN, RSCS/RCNS, BMA0, BTP0, BVA0, BTA0,
+  RTFN); .map files start `01 01 00 00` (custom, all 172 identical).
+- **Compression candidates** (leading 0x10/0x11/0x30, per task spec): 6
+  files — `dwc/utility.bin`, `res/rfItemHelp.bin`,
+  `res/rfRecipeAccessory02/03.bin`, `res/rfRecipeSmith03.bin`,
+  `res/rfTxtSchedule.bin`. Only `rfItemHelp.bin` has a plausible size field
+  (bytes 1-3 LE = 0x2a = 42 < 54140); the other 5 have size field 0, so
+  they are likely NOT YAZ-style despite the lead byte. HYPOTHESIS pending
+  Task I3 (verify against the ROM decompressor).
+- Verification: magic bytes of 5 files (`10th_logo.NCGR`, `BOSS00.nsbmd`,
+  `dwc/utility.bin`, `rfItemHelp.bin`, `txt/event.bin`) independently
+  re-read with `od` and match the report.
+
 ## Next Steps (from .rules priorities)
 
 1. ⚠️ Correct extraction: arm9/arm7 extracted (faithful); arm9 NOT compressed (compressed_static_end = 0); leading 0x800 bytes probably encrypted — see Decompression Verification
@@ -695,4 +720,5 @@ Report: `analysis/reports/arm9_scene_machine.md`. Script:
 3. ⏳ Ghidra project setup with correct memory map
 4. ⏳ Identify SDK/libraries and compiler
 5. ⏳ Locate entry point, main loop, VBlank handler — entry (H1), main loop (H2), VBlank (H3: `0x020c04d0`, no-op), scene/state machine (H4: frame tick `0x02025080` + scene machine `0x02024024` on context `0x0211b3d4`) done
-6. ⏳ Document file formats
+6. ⏳ Document file formats — FS survey done (I1: `analysis/reports/fs_survey.md`);
+   next: Nintendo-format identification (I2), then compression (I3)

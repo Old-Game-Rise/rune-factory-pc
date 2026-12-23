@@ -196,7 +196,7 @@
 
 ## Phase I: Data Decoding (pivot 2026-12-23)
 
-- [ ] **Task I1**: FS survey
+- [x] **Task I1**: FS survey
   - Script `tools/survey_fs.py`: histogram of file extensions and first 4 magic
     bytes across `extracted/fs/`, plus detection of compressed files (leading
     bytes 0x10/0x11/0x30 with a plausible size field).

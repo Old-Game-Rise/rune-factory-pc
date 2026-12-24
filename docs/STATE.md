@@ -839,6 +839,31 @@ Report: `analysis/reports/text_samples.md`. Tool: `tools/decode_text.py`.
   arm9 `0x2110950..` character tables possibly relate to name-entry palette
   (HYPOTHESIS, not pursued).
 
+### Task I5 (2026-12-24): Porting strategy doc
+
+Doc: `docs/PORTING.md`. **Scope revised by user 2026-12-24** (original spec:
+options-only, no decision; user asked for a preliminary recommendation too).
+
+- **Preliminary (non-binding) recommendation**: native cross-platform
+  reimplementation + extracted/converted assets. Explicitly NOT a final
+  architecture decision; revisit after 3 prototype gates (minimal playable
+  Linux build; Persian dialogue-rendering prototype; Android PoC on shared
+  core).
+- **Required capabilities recorded**: Persian localization (UTF-8 pipeline,
+  RTL/bidi, contextual shaping, fonts, control-code preservation; HarfBuzz /
+  FreeType candidates) and Android (platform-independent logic, portable
+  render/audio/input, shared Linux+Android codebase, touch, lifecycle).
+  Recompiling the original NDS executable for Android is explicitly NOT a
+  strategy (ARMv5TE + NDS HAL vs ARM64).
+- **Evaluation**: 4 strategies (native reimplementation, decompile-and-
+  reconstruct, emulation+patches, asset extraction into existing engine) x 6
+  criteria (fidelity, dev complexity, asset compatibility, Persian, Android,
+  maintainability) in a comparison matrix + per-strategy notes, grounded in
+  I1–I4/I6a/I6b/G1/G2/H findings.
+- Correction noted while writing: NDS bitmap-font format is **NFTR** (e.g.
+  `res/ed_font12x12.NFTR`), not NSBTX/NSBTA (those are texture formats);
+  `.vx` files are Actimagine VX media (G1 `Actimagine:VX` module).
+
 ## Next Steps (from .rules priorities)
 
 1. ⚠️ Correct extraction: arm9/arm7 extracted (faithful); arm9 NOT compressed (compressed_static_end = 0); leading 0x800 bytes probably encrypted — see Decompression Verification

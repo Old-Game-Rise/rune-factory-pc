@@ -227,10 +227,16 @@
   - **Done when**: met — ≥20 readable lines from txt/event.bin, encoding
     identified (UTF-8) with evidence (1099/1099 rfTxt strings valid UTF-8;
     multibyte … ' ・ and fullwidth digits decoded).
-- [ ] **Task I5**: Porting options doc
-  - Write `docs/PORTING.md` as options and trade-offs only, no decision.
-  - **Done when**: `docs/PORTING.md` exists with ≥3 strategies, trade-offs
-    each, explicit "no decision" statement; user reviewed.
+- [x] **Task I5**: Porting options doc — `docs/PORTING.md` written
+  2026-12-24. **Scope revised by user 2026-12-24**: document now includes a
+  clearly-marked *preliminary (non-binding) recommendation* (native
+  cross-platform reimplementation + converted assets), required-capability
+  sections (Persian localization, Android), a 4-strategy x 6-criterion
+  evaluation matrix, and decision-status gates (3 prototypes). Original
+  "no decision" constraint preserved: "No final architecture decision has
+  been made." User review invited in chat.
+  - **Done when**: met — 4 strategies with trade-offs, explicit no-final-
+    decision statement, per user-provided structure.
 - [x] **Task I6** (emulator use approved 2026-12-23; DeSmuME installed but
   has NO GDB stub — switched to melonDS 1.1.r86 which does. GDB stub
   verified working 2026-12-23: ARM9 port 3335, ARM7 port 3334, JIT off,

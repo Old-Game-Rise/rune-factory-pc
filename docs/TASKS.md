@@ -270,6 +270,39 @@
     number with GBATEK name and usage count, plus a written reconciliation of
     H3 with evidence. May be pulled forward to inform I3.
 
+## Phase J: Function-level decompilation toward the minimal playable
+## Linux prototype (started 2026-12-24; PORTING.md gate 1 support)
+
+- [x] **Task J1**: Core control-flow decompilation via REA/Ghidra MCP.
+  - Chain: startup `0x02000c3c` → main loop `0x02001368` → frame tick
+    `0x02025080` → scene machine `0x02024024` (+ jump table `0x0202406c`)
+    → the 11 scene states and their handlers.
+  - Per function: address+size, control flow, callers/callees, parameters,
+    globals/memory refs, state transitions/side effects, confidence, open
+    questions. Confirmed vs HYPOTHESIS separated. Cross-reference existing
+    reports (H2/H3/H4, fs_function_map, title_trace).
+  - **Done when**: `analysis/reports/core_decompilation.md` exists with the
+    above per-function sections; `docs/symbols.csv` gains `maybe_` rows
+    (medium confidence max; renames in Ghidra need user approval per rule 8);
+    STATE.md updated; committed.
+  - Note (2026-12-24): Done — report `analysis/reports/core_decompilation.md`
+    (chain startup→main loop→frame tick→scene machine→11 states/handlers;
+    CONFIRMED vs HYPOTHESIS split; open questions listed). No Ghidra
+    procedures at startup/main-loop/frame-tick/system-tick/scene-setup
+    (procedure_not_found verified) → documented via capstone dumps
+    (`analysis/reports/logs/startup_disasm.txt`, `frame_tick_disasm.txt`).
+    Scene machine FUN_02024824(REA)=ROM 0x02024024 fully re-fetched; NEW:
+    ramp counters ctx+0x1258e/+0x12590, both jump tables raw-decoded
+    (`tools/verify_j1_core.py` ALL PASS), steady slot 11 unreachable, state 5
+    distinct from 1. Caller discrepancy resolved (0-caller = artifact of
+    non-function caller region). H2 correction: 0x020143c8 is FUN_02014bc8.
+    +31 maybe_ rows in symbols.csv; user review before J2.
+- [ ] **Task J2**: Input (keypad) + rendering dispatch decompilation.
+- [ ] **Task J3**: Asset-loading integration (FS open path → scene data).
+- [ ] **Task J4**: `src/` Linux reimplementation skeleton (build system,
+  platform abstraction layer) — starts only after J1 review.
+- [ ] **Task J5**: Asset converters (NCGR/NCLR/NFTR/VX etc.).
+
 ## Notes
 
 - Each task should be completed in isolation

@@ -36,15 +36,23 @@
    confidence >= medium and after my approval. Prefix guesses with "maybe_".
 9. Keep responses short. Summarize results; put detail in reports.
 
-## Tool usage guide
-- Ghidra MCP tools are the primary way to inspect single functions:
-  decompilation, then callers/callees, then referenced strings/data.
-- For bulk work (all functions, all strings) use analyzeHeadless scripts,
-  not hundreds of individual MCP calls.
-- Use the terminal for: pipeline.py, ndstool/ds-rom, git.
-- Always confirm which program (arm9, arm7, overlay_N) is active before
-  reading or modifying anything.
-- Address format for tools: (fill in after first test)
+## Tool Usage Guide
+- **Use the REA skill as the primary workflow and tool guide** for reverse-engineering tasks in this project.
+- Follow the REA skill instructions for Ghidra interaction, program selection, analysis, decompilation, cross-references, and evidence collection.
+- For individual function investigations, use the available Ghidra MCP tools through the REA skill:
+  1. Decompile the function.
+  2. Inspect callers and callees.
+  3. Inspect referenced strings and data.
+  4. Record findings and supporting evidence.
+- For bulk operations (all functions, strings, references, or symbols), use `analyzeHeadless` scripts rather than hundreds of individual MCP calls.
+- Use the terminal for `pipeline.py`, `ndstool`/`ds-rom`, Git, and filesystem operations.
+- Always confirm which Ghidra program is active (`arm9`, `arm7`, or `overlay_N`) before reading or modifying anything.
+- Never assume addresses are interchangeable between programs. Record the active program alongside important addresses.
+- Follow the REA skill's safety restrictions and tool-use instructions. Do not bypass its workflow with direct operations when an appropriate REA tool is available.
+- Preserve original ROM and extracted binary evidence. Do not modify original evidence files.
+- Record reproducible commands, tool outputs, addresses, and confidence levels for significant conclusions.
+- **Address format:** Verify the address representation from the REA skill and first successful tool interaction before documenting it.
+
 
 ## Session protocol
 - Start of every thread: read docs/STATE.md and docs/TASKS.md. Do the first

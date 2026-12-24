@@ -864,6 +864,48 @@ options-only, no decision; user asked for a preliminary recommendation too).
   `res/ed_font12x12.NFTR`), not NSBTX/NSBTA (those are texture formats);
   `.vx` files are Actimagine VX media (G1 `Actimagine:VX` module).
 
+### Task J1 (2026-12-24): Core control-flow decompilation
+
+Report: `analysis/reports/core_decompilation.md`. Method: REA/Ghidra MCP
+session (Ghidra 12.2, ephemeral, `extracted/arm9.bin` sha256 b4c3ad2c…) +
+capstone raw-byte disassembly + `tools/verify_j1_core.py` (ALL PASS, 6
+checks). **Address convention**: ROM = REA − 0x800 (re-anchored this session
+via boot-stub word, BL target, DAT_ pool).
+
+- **No Ghidra procedures** (analyze_function → procedure_not_found, verified
+  2026-12-24): startup 0x200143c (REA), main loop 0x2001b68, frame tick
+  0x2025880, system/tick 0x20210bc, scene setup 0x2025390. Documented from
+  raw bytes: startup dump `analysis/reports/logs/startup_disasm.txt` (467
+  lines), frame-tick dump `analysis/reports/logs/frame_tick_disasm.txt`
+  (232 insns).
+- **Main loop** re-verified word-exact: `e5940000 eb008f43 e5940000
+  eb007d50 eafffffa` @ 0x02001368..0x02001378.
+- **Scene machine** `FUN_02024824` (REA) = ROM 0x02024024: full pseudocode +
+  assembly re-fetched (evidence ev_2878c9c9…/ev_015ff75e…); 706 insns, 128
+  blocks, 46 callees, 0 Ghidra incoming refs. NEW findings: ramp blend
+  counters at ctx **+0x1258e (current)/+0x12590 (target)** (s16, ±1 step,
+  mirror store `*ctx+0x1258a` via DAT_0202537c=0x0211b3d4); scene-exit
+  pattern `+5=2, +0x12590=0/0xfff0(−16), +0x20=0`; both jump tables
+  raw-decoded (ramp ROM 0x0202406c, steady ROM 0x02024830, 12 slots each);
+  steady slot 11 unreachable via `cmp #0xa` guard; steady state 5 is a
+  *distinct* block from 1 (different global `*0x0211b3fc`), correcting the
+  prior session's note. Handler inventory (25 functions, sizes/callees) in
+  report §4.3; exit-check handlers decompiled verbatim (§4.4): states 3/4/6/9
+  poll a global subsystem state, sentinel value **5** (HYPOTHESIS).
+- **Caller discrepancy RESOLVED**: Ghidra's 0-caller report for the scene
+  machine is an artifact — its only caller (frame tick `bl` @ ROM 0x0202538c,
+  word 0xebfffb24, raw-verified) lives in a region Ghidra disassembled but
+  never converted to a function, so ReferenceManager cannot attribute it.
+- **Correction to H2**: 0x020143c8 IS a Ghidra procedure (`FUN_02014bc8`,
+  20 insns, indirect callee, 37 callers) — the system-tick callback dispatch
+  is a function-pointer table.
+- symbols.csv: +31 `maybe_` rows (medium max, rule 8); no Ghidra renames
+  applied (ephemeral session; renames need user approval).
+- Open: twin machine reachability under REA naming; large handler bodies
+  (FUN_0206ba58 1949 insns, FUN_02021788 721, FUN_0202880c 628, FUN_020e8488
+  614) not decompiled (token budget); system/tick 0x020208bc raw disasm;
+  teardown-helper dossiers; scene-state semantics (needs runtime trace).
+
 ## Next Steps (from .rules priorities)
 
 1. ⚠️ Correct extraction: arm9/arm7 extracted (faithful); arm9 NOT compressed (compressed_static_end = 0); leading 0x800 bytes probably encrypted — see Decompression Verification

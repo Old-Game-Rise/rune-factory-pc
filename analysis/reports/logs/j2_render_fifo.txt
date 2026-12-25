@@ -1,0 +1,411 @@
+0x0205b400: str      r0, [sb]
+0x0205b404: pop      {r4, r5, r6, r7, r8, sb, sl, pc}
+0x0205b408: cmp      r8, #0x40
+0x0205b40c: cmpne    r8, #0x60
+0x0205b410: bne      #0x205b448
+0x0205b414: tst      r0, #0x100
+0x0205b418: add      r4, r4, #1
+0x0205b41c: bne      #0x205b448
+0x0205b420: ldr      r0, [sb]
+0x0205b424: cmp      r8, #0x40
+0x0205b428: ldrbeq   r0, [r0, #2]
+0x0205b42c: add      r1, sp, #4
+0x0205b430: mov      r2, #1
+0x0205b434: streq    r0, [sp, #4]
+0x0205b438: ldrbne   r0, [r0, #3]
+0x0205b43c: strne    r0, [sp, #4]
+0x0205b440: mov      r0, #0x14
+0x0205b444: bl       #0x205ca90
+0x0205b448: ldr      r0, [sb, #0x28]
+0x0205b44c: cmp      r0, #0
+0x0205b450: ldrbne   r7, [sb, #0x93]
+0x0205b454: moveq    r7, #0
+0x0205b458: cmp      r7, #1
+0x0205b45c: bne      #0x205b494
+0x0205b460: ldr      r1, [sb, #8]
+0x0205b464: mov      r0, sb
+0x0205b468: bic      r1, r1, #0x40
+0x0205b46c: str      r1, [sb, #8]
+0x0205b470: ldr      r1, [sb, #0x28]
+0x0205b474: blx      r1
+0x0205b478: ldr      r0, [sb, #0x28]
+0x0205b47c: cmp      r0, #0
+0x0205b480: ldrbne   r7, [sb, #0x93]
+0x0205b484: ldr      r0, [sb, #8]
+0x0205b488: moveq    r7, #0
+0x0205b48c: and      r1, r0, #0x40
+0x0205b490: b        #0x205b498
+0x0205b494: mov      r1, #0
+0x0205b498: ldr      r0, [sb, #8]
+0x0205b49c: tst      r0, #0x100
+0x0205b4a0: cmpeq    r1, #0
+0x0205b4a4: bne      #0x205b610
+0x0205b4a8: bl       #0x205c95c
+0x0205b4ac: ldr      r2, [pc, #0x1e4]   ; pool[0x0205b698] = 0x00151110
+0x0205b4b0: ldr      r1, [pc, #0x1e4]   ; pool[0x0205b69c] = 0x04000400
+0x0205b4b4: mov      r0, #0
+0x0205b4b8: str      r2, [r1]
+0x0205b4bc: str      r0, [r1]
+0x0205b4c0: str      r0, [r1]
+0x0205b4c4: add      sl, sp, #0x88
+0x0205b4c8: mov      r0, sl
+0x0205b4cc: bl       #0x20bd48c
+0x0205b4d0: cmp      r0, #0
+0x0205b4d4: bne      #0x205b4c8
+0x0205b4d8: ldr      r0, [pc, #0x1c0]   ; pool[0x0205b6a0] = 0x022bc428
+0x0205b4dc: ldr      r0, [r0, #0xfc]
+0x0205b4e0: tst      r0, #1
+0x0205b4e4: beq      #0x205b508
+0x0205b4e8: bl       #0x2059ed0
+0x0205b4ec: add      r1, sp, #0x48
+0x0205b4f0: bl       #0x20ba3f0
+0x0205b4f4: add      r0, sp, #0x88
+0x0205b4f8: add      r1, sp, #0x48
+0x0205b4fc: mov      r2, r0
+0x0205b500: bl       #0x20bab2c
+0x0205b504: b        #0x205b52c
+0x0205b508: tst      r0, #2
+0x0205b50c: beq      #0x205b52c
+0x0205b510: ldr      r0, [pc, #0x18c]   ; pool[0x0205b6a4] = 0x022bc474
+0x0205b514: add      r1, sp, #8
+0x0205b518: bl       #0x20ba3f0
+0x0205b51c: add      r0, sp, #0x88
+0x0205b520: add      r1, sp, #8
+0x0205b524: mov      r2, r0
+0x0205b528: bl       #0x20bab2c
+0x0205b52c: ldr      r3, [sp, #0xb8]
+0x0205b530: ldr      r2, [sp, #0xbc]
+0x0205b534: ldr      r1, [sp, #0xc0]
+0x0205b538: add      r0, sp, #0x88
+0x0205b53c: str      r3, [r5]
+0x0205b540: str      r2, [r5, #4]
+0x0205b544: str      r1, [r5, #8]
+0x0205b548: bl       #0x20bb238
+0x0205b54c: str      r0, [r6]
+0x0205b550: add      r0, sp, #0x98
+0x0205b554: bl       #0x20bb238
+0x0205b558: str      r0, [r6, #4]
+0x0205b55c: add      r0, sp, #0xa8
+0x0205b560: bl       #0x20bb238
+0x0205b564: ldr      r1, [pc, #0x134]   ; pool[0x0205b6a0] = 0x022bc428
+0x0205b568: str      r0, [r6, #8]
+0x0205b56c: ldr      r0, [r1, #0xfc]
+0x0205b570: ldr      r1, [pc, #0x124]   ; pool[0x0205b69c] = 0x04000400
+0x0205b574: tst      r0, #1
+0x0205b578: beq      #0x205b5bc
+0x0205b57c: ldr      r3, [pc, #0x124]   ; pool[0x0205b6a8] = 0x00171012
+0x0205b580: ldr      r0, [pc, #0x124]   ; pool[0x0205b6ac] = 0x0210ec30
+0x0205b584: mov      r2, #8
+0x0205b588: str      r3, [r1]
+0x0205b58c: bl       #0x20bff0c
+0x0205b590: bl       #0x2059f08
+0x0205b594: ldr      r1, [pc, #0x100]   ; pool[0x0205b69c] = 0x04000400
+0x0205b598: mov      r2, #0x30
+0x0205b59c: bl       #0x20bff0c
+0x0205b5a0: ldr      r2, [pc, #0x108]   ; pool[0x0205b6b0] = 0x00001b19
+0x0205b5a4: ldr      r1, [pc, #0xf0]   ; pool[0x0205b69c] = 0x04000400
+0x0205b5a8: ldr      r0, [pc, #0x104]   ; pool[0x0205b6b4] = 0x0210ec38
+0x0205b5ac: str      r2, [r1]
+0x0205b5b0: mov      r2, #0x3c
+0x0205b5b4: bl       #0x20bff0c
+0x0205b5b8: b        #0x205b610
+0x0205b5bc: tst      r0, #2
+0x0205b5c0: beq      #0x205b604
+0x0205b5c4: ldr      r3, [pc, #0xdc]   ; pool[0x0205b6a8] = 0x00171012
+0x0205b5c8: ldr      r0, [pc, #0xdc]   ; pool[0x0205b6ac] = 0x0210ec30
+0x0205b5cc: mov      r2, #8
+0x0205b5d0: str      r3, [r1]
+0x0205b5d4: bl       #0x20bff0c
+0x0205b5d8: bl       #0x2059e34
+0x0205b5dc: ldr      r1, [pc, #0xb8]   ; pool[0x0205b69c] = 0x04000400
+0x0205b5e0: mov      r2, #0x30
+0x0205b5e4: bl       #0x20bff0c
+0x0205b5e8: ldr      r2, [pc, #0xc0]   ; pool[0x0205b6b0] = 0x00001b19
+0x0205b5ec: ldr      r1, [pc, #0xa8]   ; pool[0x0205b69c] = 0x04000400
+0x0205b5f0: ldr      r0, [pc, #0xbc]   ; pool[0x0205b6b4] = 0x0210ec38
+0x0205b5f4: str      r2, [r1]
+0x0205b5f8: mov      r2, #0x3c
+0x0205b5fc: bl       #0x20bff0c
+0x0205b600: b        #0x205b610
+0x0205b604: ldr      r0, [pc, #0xac]   ; pool[0x0205b6b8] = 0x0210ec2c
+0x0205b608: mov      r2, #0x48
+0x0205b60c: bl       #0x20bff0c
+0x0205b610: cmp      r7, #3
+0x0205b614: movne    r0, #0
+0x0205b618: bne      #0x205b63c
+0x0205b61c: ldr      r1, [sb, #8]
+0x0205b620: mov      r0, sb
+0x0205b624: bic      r1, r1, #0x40
+0x0205b628: str      r1, [sb, #8]
+0x0205b62c: ldr      r1, [sb, #0x28]
+0x0205b630: blx      r1
+0x0205b634: ldr      r0, [sb, #8]
+0x0205b638: and      r0, r0, #0x40
+0x0205b63c: cmp      r8, #0x20
+0x0205b640: cmpne    r8, #0x60
+0x0205b644: bne      #0x205b67c
+0x0205b648: cmp      r0, #0
+0x0205b64c: add      r4, r4, #1
+0x0205b650: bne      #0x205b67c
+0x0205b654: ldr      r0, [sb, #8]
+0x0205b658: tst      r0, #0x100
+0x0205b65c: bne      #0x205b67c
+0x0205b660: ldr      r0, [sb]
+0x0205b664: add      r1, sp, #0
+0x0205b668: ldrb     r3, [r0, #2]
+0x0205b66c: mov      r0, #0x13
+0x0205b670: mov      r2, #1
+0x0205b674: str      r3, [sp]
+0x0205b678: bl       #0x205ca90
+0x0205b67c: ldr      r0, [sb]
+0x0205b680: add      r0, r0, r4
+0x0205b684: str      r0, [sb]
+0x0205b688: add      sp, sp, #0xc8
+0x0205b68c: pop      {r4, r5, r6, r7, r8, sb, sl, pc}
+0x0205b690: andseq   lr, r0, #92, #24
+0x0205b694: andseq   lr, r0, #104, #24
+0x0205b698: andseq   r1, r5, r0, lsl r1
+0x0205b69c: streq    r0, [r0], #-0x400
+0x0205b6a0: eoreq    ip, fp, #40, #8
+0x0205b6a4: eoreq    ip, fp, #116, #8
+0x0205b6a8: andseq   r1, r7, r2, lsl r0
+0x0205b6ac: andseq   lr, r0, #48, #24
+0x0205b6b0: andeq    r1, r0, sb, lsl fp
+0x0205b6b4: andseq   lr, r0, #56, #24
+0x0205b6b8: andseq   lr, r0, #44, #24
+0x0205b6bc: push     {r3, r4, r5, r6, r7, r8, sb, sl, fp, lr}
+0x0205b6c0: sub      sp, sp, #0xc8
+0x0205b6c4: mov      sl, r0
+0x0205b6c8: ldr      r0, [sl, #8]
+0x0205b6cc: mov      sb, r1
+0x0205b6d0: tst      r0, #0x200
+0x0205b6d4: mov      r5, #2
+0x0205b6d8: ldr      fp, [pc, #0x314]   ; pool[0x0205b9f4] = 0x0210eca4
+0x0205b6dc: ldr      r6, [pc, #0x314]   ; pool[0x0205b9f8] = 0x0210ecb0
+0x0205b6e0: ldr      r7, [pc, #0x314]   ; pool[0x0205b9fc] = 0x0210ec80
+0x0205b6e4: beq      #0x205b714
+0x0205b6e8: cmp      sb, #0x40
+0x0205b6ec: cmpne    sb, #0x60
+0x0205b6f0: addeq    r5, r5, #1
+0x0205b6f4: cmp      sb, #0x20
+0x0205b6f8: cmpne    sb, #0x60
+0x0205b6fc: ldr      r0, [sl]
+0x0205b700: addeq    r5, r5, #1
+0x0205b704: add      r0, r0, r5
+0x0205b708: add      sp, sp, #0xc8
+0x0205b70c: str      r0, [sl]
+0x0205b710: pop      {r3, r4, r5, r6, r7, r8, sb, sl, fp, pc}
+0x0205b714: cmp      sb, #0x40
+0x0205b718: cmpne    sb, #0x60
+0x0205b71c: bne      #0x205b754
+0x0205b720: tst      r0, #0x100
+0x0205b724: add      r5, r5, #1
+0x0205b728: bne      #0x205b754
+0x0205b72c: ldr      r0, [sl]
+0x0205b730: cmp      sb, #0x40
+0x0205b734: ldrbeq   r0, [r0, #2]
+0x0205b738: add      r1, sp, #4
+0x0205b73c: mov      r2, #1
+0x0205b740: streq    r0, [sp, #4]
+0x0205b744: ldrbne   r0, [r0, #3]
+0x0205b748: strne    r0, [sp, #4]
+0x0205b74c: mov      r0, #0x14
+0x0205b750: bl       #0x205ca90
+0x0205b754: ldr      r0, [sl, #0x2c]
+0x0205b758: cmp      r0, #0
+0x0205b75c: ldrbne   r8, [sl, #0x94]
+0x0205b760: moveq    r8, #0
+0x0205b764: cmp      r8, #1
+0x0205b768: bne      #0x205b7a0
+0x0205b76c: ldr      r1, [sl, #8]
+0x0205b770: mov      r0, sl
+0x0205b774: bic      r1, r1, #0x40
+0x0205b778: str      r1, [sl, #8]
+0x0205b77c: ldr      r1, [sl, #0x2c]
+0x0205b780: blx      r1
+0x0205b784: ldr      r0, [sl, #0x2c]
+0x0205b788: cmp      r0, #0
+0x0205b78c: ldrbne   r8, [sl, #0x94]
+0x0205b790: ldr      r0, [sl, #8]
+0x0205b794: moveq    r8, #0
+0x0205b798: and      r1, r0, #0x40
+0x0205b79c: b        #0x205b7a4
+0x0205b7a0: mov      r1, #0
+0x0205b7a4: ldr      r0, [sl, #8]
+0x0205b7a8: tst      r0, #0x100
+0x0205b7ac: cmpeq    r1, #0
+0x0205b7b0: bne      #0x205b974
+0x0205b7b4: bl       #0x205c95c
+0x0205b7b8: ldr      r2, [pc, #0x240]   ; pool[0x0205ba00] = 0x00151110
+0x0205b7bc: ldr      r1, [pc, #0x240]   ; pool[0x0205ba04] = 0x04000400
+0x0205b7c0: mov      r0, #0
+0x0205b7c4: str      r2, [r1]
+0x0205b7c8: str      r0, [r1]
+0x0205b7cc: str      r0, [r1]
+0x0205b7d0: add      r4, sp, #0x88
+0x0205b7d4: mov      r0, r4
+0x0205b7d8: bl       #0x20bd48c
+0x0205b7dc: cmp      r0, #0
+0x0205b7e0: bne      #0x205b7d4
+0x0205b7e4: ldr      r0, [pc, #0x21c]   ; pool[0x0205ba08] = 0x022bc428
+0x0205b7e8: ldr      r0, [r0, #0xfc]
+0x0205b7ec: tst      r0, #1
+0x0205b7f0: beq      #0x205b814
+0x0205b7f4: bl       #0x2059ed0
+0x0205b7f8: add      r1, sp, #0x48
+0x0205b7fc: bl       #0x20ba3f0
+0x0205b800: add      r0, sp, #0x88
+0x0205b804: add      r1, sp, #0x48
+0x0205b808: mov      r2, r0
+0x0205b80c: bl       #0x20bab2c
+0x0205b810: b        #0x205b838
+0x0205b814: tst      r0, #2
+0x0205b818: beq      #0x205b838
+0x0205b81c: ldr      r0, [pc, #0x1e8]   ; pool[0x0205ba0c] = 0x022bc474
+0x0205b820: add      r1, sp, #8
+0x0205b824: bl       #0x20ba3f0
+0x0205b828: add      r0, sp, #0x88
+0x0205b82c: add      r1, sp, #8
+0x0205b830: mov      r2, r0
+0x0205b834: bl       #0x20bab2c
+0x0205b838: ldr      r3, [sp, #0xb8]
+0x0205b83c: ldr      r2, [sp, #0xbc]
+0x0205b840: ldr      r1, [sp, #0xc0]
+0x0205b844: add      r0, sp, #0x88
+0x0205b848: str      r3, [fp]
+0x0205b84c: str      r2, [fp, #4]
+0x0205b850: str      r1, [fp, #8]
+0x0205b854: bl       #0x20bb238
+0x0205b858: str      r0, [r6]
+0x0205b85c: add      r0, sp, #0x98
+0x0205b860: bl       #0x20bb238
+0x0205b864: str      r0, [r6, #4]
+0x0205b868: add      r0, sp, #0xa8
+0x0205b86c: bl       #0x20bb238
+0x0205b870: ldr      r1, [sp, #0x9c]
+0x0205b874: str      r0, [r6, #8]
+0x0205b878: cmp      r1, #0
+0x0205b87c: ldreq    r0, [sp, #0xa0]
+0x0205b880: cmpeq    r0, #0
+0x0205b884: beq      #0x205b8ac
+0x0205b888: add      r0, sp, #0x98
+0x0205b88c: add      r1, r7, #0xc
+0x0205b890: bl       #0x20bb0f8
+0x0205b894: ldr      r1, [r7, #0x14]
+0x0205b898: ldr      r0, [r7, #0x10]
+0x0205b89c: rsb      r1, r1, #0
+0x0205b8a0: str      r1, [r7, #0x1c]
+0x0205b8a4: str      r0, [r7, #0x20]
+0x0205b8a8: b        #0x205b8cc
+0x0205b8ac: add      r0, sp, #0xa8
+0x0205b8b0: add      r1, r7, #0x18
+0x0205b8b4: bl       #0x20bb0f8
+0x0205b8b8: ldr      r1, [r7, #0x1c]
+0x0205b8bc: ldr      r0, [r7, #0x20]
+0x0205b8c0: rsb      r1, r1, #0
+0x0205b8c4: str      r1, [r7, #0x14]
+0x0205b8c8: str      r0, [r7, #0x10]
+0x0205b8cc: ldr      r0, [pc, #0x134]   ; pool[0x0205ba08] = 0x022bc428
+0x0205b8d0: ldr      r1, [pc, #0x12c]   ; pool[0x0205ba04] = 0x04000400
+0x0205b8d4: ldr      r0, [r0, #0xfc]
+0x0205b8d8: tst      r0, #1
+0x0205b8dc: beq      #0x205b920
+0x0205b8e0: ldr      r3, [pc, #0x128]   ; pool[0x0205ba10] = 0x00171012
+0x0205b8e4: ldr      r0, [pc, #0x128]   ; pool[0x0205ba14] = 0x0210ec78
+0x0205b8e8: mov      r2, #8
+0x0205b8ec: str      r3, [r1]
+0x0205b8f0: bl       #0x20bff0c
+0x0205b8f4: bl       #0x2059f08
+0x0205b8f8: ldr      r1, [pc, #0x104]   ; pool[0x0205ba04] = 0x04000400
+0x0205b8fc: mov      r2, #0x30
+0x0205b900: bl       #0x20bff0c
+0x0205b904: ldr      r2, [pc, #0x10c]   ; pool[0x0205ba18] = 0x00001b19
+0x0205b908: ldr      r1, [pc, #0xf4]   ; pool[0x0205ba04] = 0x04000400
+0x0205b90c: ldr      r0, [pc, #0xe8]   ; pool[0x0205b9fc] = 0x0210ec80
+0x0205b910: str      r2, [r1]
+0x0205b914: mov      r2, #0x3c
+0x0205b918: bl       #0x20bff0c
+0x0205b91c: b        #0x205b974
+0x0205b920: tst      r0, #2
+0x0205b924: beq      #0x205b968
+0x0205b928: ldr      r3, [pc, #0xe0]   ; pool[0x0205ba10] = 0x00171012
+0x0205b92c: ldr      r0, [pc, #0xe0]   ; pool[0x0205ba14] = 0x0210ec78
+0x0205b930: mov      r2, #8
+0x0205b934: str      r3, [r1]
+0x0205b938: bl       #0x20bff0c
+0x0205b93c: bl       #0x2059e34
+0x0205b940: ldr      r1, [pc, #0xbc]   ; pool[0x0205ba04] = 0x04000400
+0x0205b944: mov      r2, #0x30
+0x0205b948: bl       #0x20bff0c
+0x0205b94c: ldr      r2, [pc, #0xc4]   ; pool[0x0205ba18] = 0x00001b19
+0x0205b950: ldr      r1, [pc, #0xac]   ; pool[0x0205ba04] = 0x04000400
+0x0205b954: ldr      r0, [pc, #0xa0]   ; pool[0x0205b9fc] = 0x0210ec80
+0x0205b958: str      r2, [r1]
+0x0205b95c: mov      r2, #0x3c
+0x0205b960: bl       #0x20bff0c
+0x0205b964: b        #0x205b974
+0x0205b968: ldr      r0, [pc, #0xac]   ; pool[0x0205ba1c] = 0x0210ec74
+0x0205b96c: mov      r2, #0x48
+0x0205b970: bl       #0x20bff0c
+0x0205b974: cmp      r8, #3
+0x0205b978: movne    r0, #0
+0x0205b97c: bne      #0x205b9a0
+0x0205b980: ldr      r1, [sl, #8]
+0x0205b984: mov      r0, sl
+0x0205b988: bic      r1, r1, #0x40
+0x0205b98c: str      r1, [sl, #8]
+0x0205b990: ldr      r1, [sl, #0x2c]
+0x0205b994: blx      r1
+0x0205b998: ldr      r0, [sl, #8]
+0x0205b99c: and      r0, r0, #0x40
+0x0205b9a0: cmp      sb, #0x20
+0x0205b9a4: cmpne    sb, #0x60
+0x0205b9a8: bne      #0x205b9e0
+0x0205b9ac: cmp      r0, #0
+0x0205b9b0: add      r5, r5, #1
+0x0205b9b4: bne      #0x205b9e0
+0x0205b9b8: ldr      r0, [sl, #8]
+0x0205b9bc: tst      r0, #0x100
+0x0205b9c0: bne      #0x205b9e0
+0x0205b9c4: ldr      r0, [sl]
+0x0205b9c8: add      r1, sp, #0
+0x0205b9cc: ldrb     r3, [r0, #2]
+0x0205b9d0: mov      r0, #0x13
+0x0205b9d4: mov      r2, #1
+0x0205b9d8: str      r3, [sp]
+0x0205b9dc: bl       #0x205ca90
+0x0205b9e0: ldr      r0, [sl]
+0x0205b9e4: add      r0, r0, r5
+0x0205b9e8: str      r0, [sl]
+0x0205b9ec: add      sp, sp, #0xc8
+0x0205b9f0: pop      {r3, r4, r5, r6, r7, r8, sb, sl, fp, pc}
+0x0205b9f4: andseq   lr, r0, #164, #24
+0x0205b9f8: andseq   lr, r0, #176, #24
+0x0205b9fc: andseq   lr, r0, #128, #24
+0x0205ba00: andseq   r1, r5, r0, lsl r1
+0x0205ba04: streq    r0, [r0], #-0x400
+0x0205ba08: eoreq    ip, fp, #40, #8
+0x0205ba0c: eoreq    ip, fp, #116, #8
+0x0205ba10: andseq   r1, r7, r2, lsl r0
+0x0205ba14: andseq   lr, r0, #120, #24
+0x0205ba18: andeq    r1, r0, sb, lsl fp
+0x0205ba1c: andseq   lr, r0, #116, #24
+0x0205ba20: push     {r4, r5, r6, r7, r8, sb, sl, fp, lr}
+0x0205ba24: sub      sp, sp, #0x104
+0x0205ba28: ldr      r1, [r0, #4]
+0x0205ba2c: ldr      r6, [r0]
+0x0205ba30: ldr      r7, [r1, #4]
+0x0205ba34: ldrb     r2, [r6, #2]
+0x0205ba38: ldr      r3, [r7, #0x10]
+0x0205ba3c: mov      r5, #0
+0x0205ba40: str      r0, [sp]
+0x0205ba44: str      r2, [sp, #0x10]
+0x0205ba48: add      r3, r7, r3
+0x0205ba4c: add      r1, sp, #0xb0
+0x0205ba50: mov      r0, r5
+0x0205ba54: mov      r2, #0x54
+0x0205ba58: mov      r4, r5
+0x0205ba5c: str      r3, [sp, #0x14]
+
+(408 instructions disassembled)
+rc=0

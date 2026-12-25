@@ -1,0 +1,103 @@
+0x020c40f0: eoreq    r7, ip, #100, #22
+0x020c40f4: ldr      r0, [pc, #0x24]   ; pool[0x020c4120] = 0x022c7b60
+0x020c40f8: mov      r3, #0
+0x020c40fc: str      r3, [r0]
+0x020c4100: ldr      r0, [pc, #0x1c]   ; pool[0x020c4124] = 0x022c7b64
+0x020c4104: mov      r2, r3
+0x020c4108: lsl      r1, r3, #1
+0x020c410c: add      r3, r3, #1
+0x020c4110: strh     r2, [r0, r1]
+0x020c4114: cmp      r3, #9
+0x020c4118: blt      #0x20c4108
+0x020c411c: bx       lr
+0x020c4120: eoreq    r7, ip, #96, #22
+0x020c4124: eoreq    r7, ip, #100, #22
+0x020c4128: push     {r4, r5, r6, r7, lr}
+0x020c412c: sub      sp, sp, #4
+0x020c4130: ldr      r1, [pc, #0xc8]   ; pool[0x020c4200] = 0x04000006
+0x020c4134: ldr      r2, [pc, #0xc8]   ; pool[0x020c4204] = 0x027ffc00
+0x020c4138: ldrh     r7, [r1]
+0x020c413c: add      r4, r2, #0x80
+0x020c4140: mov      r6, r0
+0x020c4144: add      r5, r4, #0x74
+0x020c4148: bl       #0x20c31fc
+0x020c414c: orr      r0, r0, r7, lsl #16
+0x020c4150: str      r0, [r6]
+0x020c4154: ldr      r1, [pc, #0xac]   ; pool[0x020c4208] = 0x022c7b30
+0x020c4158: ldr      r0, [pc, #0xa4]   ; pool[0x020c4204] = 0x027ffc00
+0x020c415c: ldr      r3, [r1]
+0x020c4160: ldrh     r5, [r5, #4]
+0x020c4164: ldr      r2, [r1, #4]
+0x020c4168: ldr      r2, [pc, #0x9c]   ; pool[0x020c420c] = 0x04000600
+0x020c416c: eor      r3, r3, r5, lsl #16
+0x020c4170: str      r3, [r6, #4]
+0x020c4174: ldr      r3, [r1]
+0x020c4178: ldr      r3, [r1, #4]
+0x020c417c: ldr      r1, [r4, #0x74]
+0x020c4180: ldr      r4, [r0, #0x3c]
+0x020c4184: eor      r1, r3, r1
+0x020c4188: eor      r1, r4, r1
+0x020c418c: str      r1, [r6, #8]
+0x020c4190: ldr      r3, [r6, #8]
+0x020c4194: ldr      r2, [r2]
+0x020c4198: add      r1, r0, #0x300
+0x020c419c: eor      r2, r3, r2
+0x020c41a0: str      r2, [r6, #8]
+0x020c41a4: ldr      r2, [r0, #0x1e8]
+0x020c41a8: ldr      r3, [pc, #0x60]   ; pool[0x020c4210] = 0x04000130
+0x020c41ac: str      r2, [r6, #0xc]
+0x020c41b0: ldr      r4, [r0, #0x1ec]
+0x020c41b4: ldr      r2, [pc, #0x58]   ; pool[0x020c4214] = 0x027fffa8
+0x020c41b8: str      r4, [r6, #0x10]
+0x020c41bc: ldrh     r4, [r1, #0x94]
+0x020c41c0: ldr      r0, [r0, #0x390]
+0x020c41c4: eor      r0, r0, r4, lsl #16
+0x020c41c8: str      r0, [r6, #0x14]
+0x020c41cc: ldrh     r4, [r1, #0xaa]
+0x020c41d0: ldrh     r0, [r1, #0xac]
+0x020c41d4: orr      r0, r0, r4, lsl #16
+0x020c41d8: str      r0, [r6, #0x18]
+0x020c41dc: ldrh     r3, [r3]
+0x020c41e0: ldrh     r0, [r2]
+0x020c41e4: ldrh     r1, [r1, #0x98]
+0x020c41e8: orr      r0, r3, r0
+0x020c41ec: orr      r0, r0, r1, lsl #16
+0x020c41f0: str      r0, [r6, #0x1c]
+0x020c41f4: add      sp, sp, #4
+0x020c41f8: pop      {r4, r5, r6, r7, lr}
+0x020c41fc: bx       lr
+0x020c4200: streq    r0, [r0], #-6
+0x020c4204: rsbseq   pc, pc, #0, #24
+0x020c4208: eoreq    r7, ip, #48, #22
+0x020c420c: streq    r0, [r0], #-0x600
+0x020c4210: streq    r0, [r0], #-0x130
+0x020c4214: rsbseq   pc, pc, #168, #30
+0x020c4218: mov      r0, #0
+0x020c421c: mcr      p15, #0, r0, c7, c0, #4
+0x020c4220: bx       lr
+0x020c4224: stmdb    sp!, {lr}
+0x020c4228: sub      sp, sp, #4
+0x020c422c: bl       #0x20c3dcc
+0x020c4230: bl       #0x20c4218
+0x020c4234: b        #0x20c422c
+0x020c4238: ldr      ip, [pc]
+0x020c423c: bx       ip
+0x020c4240: andeq    r4, ip, #176, #8
+0x020c4244: push     {r4, r5, r6, r7, r8, sb, sl, lr}
+0x020c4248: sub      sp, sp, #8
+0x020c424c: ldr      sl, [pc, #0x108]   ; pool[0x020c435c] = 0x04000184
+0x020c4250: ldr      r5, [pc, #0x108]   ; pool[0x020c4360] = 0x022c7b7c
+0x020c4254: ldr      r4, [pc, #0x108]   ; pool[0x020c4364] = 0x04000188
+0x020c4258: mov      r7, #0x4100000
+0x020c425c: mov      r6, #0
+0x020c4260: mvn      r8, #3
+0x020c4264: mvn      sb, #2
+0x020c4268: ldrh     r0, [sl]
+0x020c426c: ands     r0, r0, #0x4000
+0x020c4270: ldrhne   r0, [sl]
+0x020c4274: movne    r1, sb
+0x020c4278: orrne    r0, r0, #0xc000
+0x020c427c: strhne   r0, [sl]
+
+(100 instructions disassembled)
+rc=0

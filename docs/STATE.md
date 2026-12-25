@@ -906,6 +906,39 @@ via boot-stub word, BL target, DAT_ pool).
   614) not decompiled (token budget); system/tick 0x020208bc raw disasm;
   teardown-helper dossiers; scene-state semantics (needs runtime trace).
 
+### Task J2 (2026-12-26): Input (keypad) + rendering dispatch
+
+Report: `analysis/reports/input_render_decompilation.md`. Method: capstone
+raw-byte disassembly (ground truth per .rules); **no Ghidra this session**
+(host load ~12; Ghidra re-analysis deferred). New scan tool
+`tools/scan_io_regs.py` (resyncing linear sweep from entry, 293,208 insns,
+4,118 resync skips) flags MOV-immediate / LDR-literal-pool / base-register
+accesses to a watched NDS IO set → **708 hits** (L2=115, LP=319, BD=274;
+`analysis/reports/logs/io_reg_scan.txt`). Addresses are ROM (0x02000000 base).
+
+- **Keypad**: KEY_INPUT (0x04000130) read at exactly 2 sites. Primary scanner
+  `0x02013e90` (reads 0x04000130 + shared 0x027fffa8, mask 0x2fff; key-state
+  struct; edge-detect helper `0x02013fb8`, auto-repeat helper `0x02013f30`) —
+  matches H3 (keypad IRQ is a no-op → input is polled). Second reader
+  `0x020c4128` (state-snapshot fn also reads VCOUNT 0x04000006 + keys into an
+  r6 struct; role HYPOTHESIS).
+- **Rendering dispatch (3D)**: twin funcs ~`0x0205b408` / `0x0205b6bc` push 3D
+  command words to GPU FIFO 0x04000400 (direct `str` + helper `0x020bff0c`
+  data,size); render path branched on global `0x022bc428+0xfc` bits 0/1.
+  Second FIFO cluster `0x020bd25c..0x020bd638` (incl. GPU_FIFO_CTRL 0x04000640)
+  not dumped (follow-up).
+- **Display/2D config**: region ~`0x02011700` writes DISPCNT 0x04000000 (mode
+  RMW), BG1/2/3CNT 0x0400000a/c/e, BLDCNT 0x04000050, + a 0x04001000-region
+  block (identity uncertain). DISPCNT is touched widely (115 L2 + 274 BD hits).
+- symbols.csv: +7 `maybe_` rows (medium max; FIFO-push helper low). No Ghidra
+  renames (rule 8; ephemeral/deferred). Dumps: `logs/j2_keypad1.txt`,
+  `j2_keypad2.txt`, `j2_render_fifo.txt`, `j2_render_disp.txt`.
+- **Caveat**: GBATEK register identities are HYPOTHESIS — local
+  `docs/reference/raw/gbatek/` tree is empty (INDEX.md references it but the
+  dir has no files); names come from memory of the NDS IO map and need a
+  spec cross-check. Ghidra decompilation + caller xrefs for J2 functions are
+  the main follow-up (links input → scene handlers from J1).
+
 ## Next Steps (from .rules priorities)
 
 1. ⚠️ Correct extraction: arm9/arm7 extracted (faithful); arm9 NOT compressed (compressed_static_end = 0); leading 0x800 bytes probably encrypted — see Decompression Verification

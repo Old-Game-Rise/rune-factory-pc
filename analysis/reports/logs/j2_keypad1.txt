@@ -1,0 +1,155 @@
+0x02013e00: cmp      sb, fp
+0x02013e04: blo      #0x2013e50
+0x02013e08: add      r8, sb, r5
+0x02013e0c: ldr      r6, [sb]
+0x02013e10: b        #0x2013e20
+0x02013e14: ldr      r0, [r8]
+0x02013e18: str      r0, [r8, -r5]
+0x02013e1c: add      r8, r8, r5
+0x02013e20: cmp      r8, r7
+0x02013e24: bhs      #0x2013e40
+0x02013e28: ldr      r1, [r8]
+0x02013e2c: mov      r0, r4
+0x02013e30: mov      r2, r6
+0x02013e34: blx      sl
+0x02013e38: cmp      r0, #0
+0x02013e3c: bne      #0x2013e14
+0x02013e40: sub      sb, sb, r5
+0x02013e44: str      r6, [r8, -r5]
+0x02013e48: cmp      sb, fp
+0x02013e4c: bhs      #0x2013e08
+0x02013e50: ldr      r0, [sp]
+0x02013e54: add      r1, r0, #1
+0x02013e58: ldr      r0, [sp, #4]
+0x02013e5c: str      r1, [sp]
+0x02013e60: cmp      r1, r0
+0x02013e64: ldr      r0, [sp, #8]
+0x02013e68: add      r0, r0, #4
+0x02013e6c: str      r0, [sp, #8]
+0x02013e70: blt      #0x2013df4
+0x02013e74: ldr      r0, [sp, #4]
+0x02013e78: asr      r0, r0, #1
+0x02013e7c: str      r0, [sp, #4]
+0x02013e80: cmp      r0, #0
+0x02013e84: bgt      #0x2013dd4
+0x02013e88: add      sp, sp, #0x14
+0x02013e8c: pop      {r4, r5, r6, r7, r8, sb, sl, fp, pc}
+0x02013e90: push     {r4, lr}
+0x02013e94: mov      r4, r0
+0x02013e98: ldr      r1, [r4, #0x2c]
+0x02013e9c: cmp      r1, #0
+0x02013ea0: beq      #0x2013ee8
+0x02013ea4: mov      r1, #0
+0x02013ea8: str      r1, [r4, #0x10]
+0x02013eac: ldr      r0, [r4, #0x10]
+0x02013eb0: str      r0, [r4, #0xc]
+0x02013eb4: ldr      r0, [r4, #0xc]
+0x02013eb8: str      r0, [r4, #8]
+0x02013ebc: ldr      r0, [r4, #8]
+0x02013ec0: str      r0, [r4, #4]
+0x02013ec4: ldr      r0, [r4, #4]
+0x02013ec8: str      r0, [r4]
+0x02013ecc: str      r1, [r4, #0x14]
+0x02013ed0: str      r1, [r4, #0x28]
+0x02013ed4: ldr      r0, [r4, #0x28]
+0x02013ed8: str      r0, [r4, #0x24]
+0x02013edc: ldr      r0, [r4, #0x24]
+0x02013ee0: str      r0, [r4, #0x20]
+0x02013ee4: pop      {r4, pc}
+0x02013ee8: ldr      r2, [pc, #0x34]   ; pool[0x02013f24] = 0x04000130
+0x02013eec: ldr      r1, [pc, #0x34]   ; pool[0x02013f28] = 0x027fffa8
+0x02013ef0: ldrh     r3, [r2]
+0x02013ef4: ldrh     r1, [r1]
+0x02013ef8: ldr      r2, [pc, #0x2c]   ; pool[0x02013f2c] = 0x00002fff
+0x02013efc: orr      r1, r3, r1
+0x02013f00: eor      r1, r1, r2
+0x02013f04: and      r1, r1, r2
+0x02013f08: lsl      r1, r1, #0x10
+0x02013f0c: and      r1, r2, r1, lsr #16
+0x02013f10: str      r1, [r4]
+0x02013f14: bl       #0x2013fb8
+0x02013f18: mov      r0, r4
+0x02013f1c: bl       #0x2013f30
+0x02013f20: pop      {r4, pc}
+0x02013f24: streq    r0, [r0], #-0x130
+0x02013f28: rsbseq   pc, pc, #168, #30
+0x02013f2c: strdeq   r2, r3, [r0], -pc
+0x02013f30: ldr      r1, [r0, #0xc]
+0x02013f34: str      r1, [r0, #0x28]
+0x02013f38: ldr      r1, [r0, #0x14]
+0x02013f3c: add      r1, r1, #1
+0x02013f40: str      r1, [r0, #0x14]
+0x02013f44: ldr      r2, [r0, #0x24]
+0x02013f48: ldr      r1, [r0, #8]
+0x02013f4c: and      r2, r2, #0xff0
+0x02013f50: and      r1, r1, #0xff0
+0x02013f54: cmp      r2, r1
+0x02013f58: movne    r1, #0
+0x02013f5c: strne    r1, [r0, #0x14]
+0x02013f60: ldr      r2, [r0, #0x14]
+0x02013f64: ldr      r3, [r0, #0x18]
+0x02013f68: cmp      r3, r2
+0x02013f6c: beq      #0x2013f7c
+0x02013f70: ldr      r1, [r0, #0x1c]
+0x02013f74: cmp      r2, r1
+0x02013f78: blt      #0x2013f8c
+0x02013f7c: str      r3, [r0, #0x14]
+0x02013f80: ldr      r1, [r0, #8]
+0x02013f84: and      r1, r1, #0xff0
+0x02013f88: str      r1, [r0, #0x28]
+0x02013f8c: ldr      r2, [r0, #8]
+0x02013f90: mov      r1, #0
+0x02013f94: str      r2, [r0, #0x24]
+0x02013f98: ldr      r2, [r0, #0xc]
+0x02013f9c: str      r2, [r0, #0x20]
+0x02013fa0: str      r1, [r0, #0x10]
+0x02013fa4: ldr      r1, [r0, #0x10]
+0x02013fa8: str      r1, [r0, #8]
+0x02013fac: ldr      r1, [r0, #8]
+0x02013fb0: str      r1, [r0, #0xc]
+0x02013fb4: bx       lr
+0x02013fb8: ldr      r3, [r0]
+0x02013fbc: ldr      r1, [r0, #8]
+0x02013fc0: add      r2, r0, #8
+0x02013fc4: orr      r1, r1, r3
+0x02013fc8: str      r1, [r0, #8]
+0x02013fcc: ands     r1, r3, #0x20
+0x02013fd0: ldrne    r1, [r2]
+0x02013fd4: bicne    r1, r1, #0x10
+0x02013fd8: strne    r1, [r2]
+0x02013fdc: ands     r1, r3, #0x10
+0x02013fe0: ldrne    r1, [r0, #8]
+0x02013fe4: bicne    r1, r1, #0x20
+0x02013fe8: strne    r1, [r0, #8]
+0x02013fec: ands     r1, r3, #0x40
+0x02013ff0: ldrne    r1, [r0, #8]
+0x02013ff4: bicne    r1, r1, #0x80
+0x02013ff8: strne    r1, [r0, #8]
+0x02013ffc: ands     r1, r3, #0x80
+0x02014000: ldrne    r1, [r0, #8]
+0x02014004: bicne    r1, r1, #0x40
+0x02014008: strne    r1, [r0, #8]
+0x0201400c: ldr      r3, [r0]
+0x02014010: ldr      r2, [r0, #4]
+0x02014014: ldr      r1, [r0, #0xc]
+0x02014018: eor      r2, r2, r3
+0x0201401c: and      r3, r3, r2
+0x02014020: orr      r1, r1, r3
+0x02014024: str      r1, [r0, #0xc]
+0x02014028: add      r2, r0, #0xc
+0x0201402c: ands     r1, r3, #0x20
+0x02014030: ldrne    r1, [r2]
+0x02014034: bicne    r1, r1, #0x10
+0x02014038: strne    r1, [r2]
+0x0201403c: ands     r1, r3, #0x10
+0x02014040: ldrne    r1, [r0, #0xc]
+0x02014044: bicne    r1, r1, #0x20
+0x02014048: strne    r1, [r0, #0xc]
+0x0201404c: ands     r1, r3, #0x40
+0x02014050: ldrne    r1, [r0, #0xc]
+0x02014054: bicne    r1, r1, #0x80
+0x02014058: strne    r1, [r0, #0xc]
+0x0201405c: ands     r1, r3, #0x80
+
+(152 instructions disassembled)
+rc=0

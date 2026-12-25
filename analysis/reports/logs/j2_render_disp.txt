@@ -1,0 +1,131 @@
+0x02011700: sub      sp, sp, #4
+0x02011704: bl       #0x20bbb40
+0x02011708: bl       #0x20bbb2c
+0x0201170c: bl       #0x20bbb9c
+0x02011710: bl       #0x20bbbb0
+0x02011714: bl       #0x20bbadc
+0x02011718: bl       #0x20bbac8
+0x0201171c: ldr      r0, [pc, #0x1ec]   ; pool[0x02011910] = 0x000001ff
+0x02011720: bl       #0x20bc058
+0x02011724: mov      r0, #0
+0x02011728: mov      r1, #0x6800000
+0x0201172c: mov      r2, #0xa4000
+0x02011730: bl       #0x20bff24
+0x02011734: bl       #0x20bbaf0
+0x02011738: mov      r0, #1
+0x0201173c: bl       #0x20bc058
+0x02011740: mov      r0, #6
+0x02011744: bl       #0x20bc8a0
+0x02011748: mov      r0, #8
+0x0201174c: bl       #0x20bc364
+0x02011750: mov      r0, #0x10
+0x02011754: bl       #0x20bc734
+0x02011758: mov      r0, #0x20
+0x0201175c: bl       #0x20bc270
+0x02011760: mov      r0, #0x40
+0x02011764: bl       #0x20bc620
+0x02011768: mov      r0, #0x80
+0x0201176c: bl       #0x20bbfac
+0x02011770: mov      r0, #0x100
+0x02011774: bl       #0x20bbf30
+0x02011778: mov      r0, #1
+0x0201177c: mov      r1, #5
+0x02011780: mov      r2, r0
+0x02011784: bl       #0x20bb660
+0x02011788: mov      r2, #0x4000000
+0x0201178c: ldr      r0, [r2]
+0x02011790: ldr      r3, [pc, #0x17c]   ; pool[0x02011914] = 0x0400000a
+0x02011794: bic      r0, r0, #0x38000000
+0x02011798: str      r0, [r2]
+0x0201179c: ldr      r1, [r2]
+0x020117a0: ldr      r0, [pc, #0x170]   ; pool[0x02011918] = 0x00004108
+0x020117a4: bic      r1, r1, #0x7000000
+0x020117a8: orr      r1, r1, #0x1000000
+0x020117ac: str      r1, [r2]
+0x020117b0: ldrh     r2, [r3]
+0x020117b4: ldr      r4, [pc, #0x160]   ; pool[0x0201191c] = 0x0400000c
+0x020117b8: ldr      r1, [pc, #0x160]   ; pool[0x02011920] = 0x0000a810
+0x020117bc: and      r2, r2, #0x43
+0x020117c0: orr      r0, r2, r0
+0x020117c4: strh     r0, [r3]
+0x020117c8: ldrh     r3, [r4]
+0x020117cc: ldr      r2, [pc, #0x150]   ; pool[0x02011924] = 0x0400000e
+0x020117d0: ldr      r0, [pc, #0x150]   ; pool[0x02011928] = 0x0000b020
+0x020117d4: and      r3, r3, #0x43
+0x020117d8: orr      r1, r3, r1
+0x020117dc: strh     r1, [r4]
+0x020117e0: ldrh     r1, [r2]
+0x020117e4: and      r1, r1, #0x43
+0x020117e8: orr      r0, r1, r0
+0x020117ec: strh     r0, [r2]
+0x020117f0: bl       #0x201bb30
+0x020117f4: ldr      r0, [pc, #0x130]   ; pool[0x0201192c] = 0x04000050
+0x020117f8: mov      r1, #0
+0x020117fc: bl       #0x20bd0c8
+0x02011800: mov      r0, #0x10
+0x02011804: str      r0, [sp]
+0x02011808: ldr      r0, [pc, #0x11c]   ; pool[0x0201192c] = 0x04000050
+0x0201180c: mov      r1, #0
+0x02011810: mov      r2, #0x1f
+0x02011814: mov      r3, #0xc
+0x02011818: bl       #0x20bd18c
+0x0201181c: mov      r0, #0
+0x02011820: bl       #0x20bb644
+0x02011824: ldr      ip, [pc, #0x104]   ; pool[0x02011930] = 0x04001000
+0x02011828: ldr      r3, [pc, #0x104]   ; pool[0x02011934] = 0x04001008
+0x0201182c: ldr      r1, [ip]
+0x02011830: ldr      r0, [pc, #0x100]   ; pool[0x02011938] = 0x00008004
+0x02011834: bic      r1, r1, #0x1f00
+0x02011838: orr      r1, r1, #0x1f00
+0x0201183c: str      r1, [ip]
+0x02011840: ldrh     r1, [r3]
+0x02011844: ldr      r2, [pc, #0xf0]   ; pool[0x0201193c] = 0x0400100a
+0x02011848: ldr      lr, [pc, #0xf0]   ; pool[0x02011940] = 0x0000810c
+0x0201184c: and      r1, r1, #0x43
+0x02011850: orr      r0, r1, r0
+0x02011854: strh     r0, [r3]
+0x02011858: ldrh     r0, [r2]
+0x0201185c: ldr      r1, [pc, #0xe0]   ; pool[0x02011944] = 0x0400100c
+0x02011860: ldr      r4, [pc, #0xe0]   ; pool[0x02011948] = 0x00008214
+0x02011864: and      r0, r0, #0x43
+0x02011868: orr      r0, r0, lr
+0x0201186c: strh     r0, [r2]
+0x02011870: ldrh     r5, [r1]
+0x02011874: ldr      r0, [pc, #0xd0]   ; pool[0x0201194c] = 0x0400100e
+0x02011878: ldr      lr, [pc, #0xd0]   ; pool[0x02011950] = 0x0000831c
+0x0201187c: and      r5, r5, #0x43
+0x02011880: orr      r4, r5, r4
+0x02011884: strh     r4, [r1]
+0x02011888: ldrh     r4, [r0]
+0x0201188c: and      r4, r4, #0x43
+0x02011890: orr      r4, r4, lr
+0x02011894: strh     r4, [r0]
+0x02011898: ldrh     r4, [r3]
+0x0201189c: bic      r4, r4, #3
+0x020118a0: strh     r4, [r3]
+0x020118a4: ldrh     r3, [r2]
+0x020118a8: bic      r3, r3, #3
+0x020118ac: orr      r3, r3, #1
+0x020118b0: strh     r3, [r2]
+0x020118b4: ldrh     r3, [r1]
+0x020118b8: bic      r3, r3, #3
+0x020118bc: orr      r3, r3, #2
+0x020118c0: strh     r3, [r1]
+0x020118c4: ldrh     r3, [r0]
+0x020118c8: bic      r3, r3, #3
+0x020118cc: orr      r3, r3, #3
+0x020118d0: strh     r3, [r0]
+0x020118d4: ldrh     r3, [r2]
+0x020118d8: bic      r3, r3, #0x40
+0x020118dc: strh     r3, [r2]
+0x020118e0: ldrh     r2, [r1]
+0x020118e4: bic      r2, r2, #0x40
+0x020118e8: strh     r2, [r1]
+0x020118ec: ldrh     r1, [r0]
+0x020118f0: bic      r1, r1, #0x40
+0x020118f4: strh     r1, [r0]
+0x020118f8: ldr      r0, [ip]
+0x020118fc: bic      r0, r0, #0x1f00
+
+(128 instructions disassembled)
+rc=0

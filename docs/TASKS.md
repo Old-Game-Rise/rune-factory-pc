@@ -297,7 +297,19 @@
     distinct from 1. Caller discrepancy resolved (0-caller = artifact of
     non-function caller region). H2 correction: 0x020143c8 is FUN_02014bc8.
     +31 maybe_ rows in symbols.csv; user review before J2.
-- [ ] **Task J2**: Input (keypad) + rendering dispatch decompilation.
+- [x] **Task J2**: Input (keypad) + rendering dispatch decompilation.
+  - Note (2026-12-26): Done — report
+    `analysis/reports/input_render_decompilation.md`. New scan tool
+    `tools/scan_io_regs.py` (resyncing sweep, 708 IO hits). KEY_INPUT read at
+    2 sites: primary keypad scanner `0x02013e90` (edge-detect `0x02013fb8`,
+    auto-repeat `0x02013f30`; polled, matches H3 no-op keypad IRQ) + state
+    snapshot `0x020c4128`. 3D rendering dispatch: twin funcs ~`0x0205b408`/
+    `0x0205b6bc` push to GPU FIFO 0x04000400 (helper `0x020bff0c`), branch on
+    global `0x022bc428+0xfc`. Display/2D config region ~`0x02011700`
+    (DISPCNT/BG/BLDCNT). Capstone only (no Ghidra; host load ~12). +7 maybe_
+    rows. GBATEK register identities HYPOTHESIS (raw/gbatek tree empty).
+    Follow-ups: Ghidra decompile + caller xrefs; second FIFO cluster
+    `0x020bd25c..`; DISPSTAT/VCOUNT sync fns.
 - [ ] **Task J3**: Asset-loading integration (FS open path → scene data).
 - [ ] **Task J4**: `src/` Linux reimplementation skeleton (build system,
   platform abstraction layer) — starts only after J1 review.

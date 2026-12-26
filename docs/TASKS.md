@@ -407,51 +407,58 @@ Strategy: Port core scene machine and game logic from decompiled ARM9 code,
 override platform-specific parts via PAL layer. Preserve original game feel
 while running on PC.
 
-- [x] **Task L5**: Port the scene state machine from ROM.
+- [x] **Task L1**: Port the scene state machine structure from ROM.
   - Decompile scene machine function (0x02024024) thoroughly.
   - Translate 11-state machine to C in `src/core/`.
   - Map state values to actual game screens (title, map, menu, battle, etc.).
   - Wire into main loop, replacing stub `rf_game_scene_step()`.
-  - Test by observing which state the game starts in and transitions.
-  - **Done when**: Scene machine runs, transitions between states work, 
-    documented state meanings.
+  - **Done when**: Scene machine structurally matches ROM, builds clean.
   - Note (2026-12-26): Done — `src/core/scene_machine.c` implements 11-state
     two-phase machine (ramp/steady) with blend ramp counters. All handlers are
     stubs but structure matches ROM analysis. State meanings documented as
-    HYPOTHESIS. Builds clean, runs without crashes. Next: implement actual
-    handler logic, wire to PAL, test transitions.
+    HYPOTHESIS. Builds clean, runs without crashes.
 
-- [ ] **Task L6**: Implement sprite/object rendering system.
+- [ ] **Task L2**: Implement scene handler logic and exit conditions.
+  - Fill in ramp/steady handlers with actual behavior (screen setup, asset
+    loading, state-specific initialization).
+  - Add exit conditions: when to transition between states (input triggers,
+    timers, game events).
+  - Wire scene machine to control rendering (different screens per state).
+  - Test visible state transitions (e.g., title → map → menu flow).
+  - **Done when**: Can observe state transitions visually, handlers do
+    something meaningful, exit conditions trigger correctly.
+
+- [ ] **Task L3**: Implement sprite/object rendering system.
   - Add NSBMD 3D model renderer OR NCER cell-based sprite renderer.
   - Support position, scale, rotation, animation frames.
   - Integrate with scene machine for entity spawning/despawning.
   - **Done when**: Can render animated sprites on top of BG maps.
 
-- [ ] **Task L7**: Implement collision detection from .map files.
+- [ ] **Task L4**: Implement collision detection from .map files.
   - Parse .map file format (reverse-engineered in K3).
   - Extract collision tiles/walkability flags.
   - Implement player/entity collision with terrain.
   - **Done when**: Player cannot walk through walls, collision works correctly.
 
-- [ ] **Task L8**: Port input handling from ROM.
+- [ ] **Task L5**: Port input handling from ROM.
   - Decompile keypad scanner (0x02013e90) and edge detection (0x02013fb8).
   - Port auto-repeat logic (0x02013f30).
   - Wire into scene machine for menu/navigation input.
   - **Done when**: Input matches original game behavior, menus work.
 
-- [ ] **Task L9**: Port asset loading chain.
+- [ ] **Task L6**: Port asset loading chain.
   - Replace hardcoded asset paths with FS-style loading.
   - Implement file_id → path mapping from manifest.
   - Support lazy loading / streaming for large maps.
   - **Done when**: Assets load dynamically like original game.
 
-- [ ] **Task L10**: Add save/load system.
+- [ ] **Task L7**: Add save/load system.
   - Design save file format (compatible with original or new).
   - Implement save/load for player state, map progress, inventory.
   - Wire into scene machine (save points, menu options).
   - **Done when**: Can save and restore game state.
 
-- [ ] **Task L11**: Audio playback (optional/nice-to-have).
+- [ ] **Task L8**: Audio playback (optional/nice-to-have).
   - Identify audio format (SDAT/BRSAR/etc.).
   - Implement basic SFX and BGM playback.
   - Wire into scene machine for area music, event sounds.

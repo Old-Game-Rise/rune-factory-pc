@@ -975,6 +975,35 @@ disassembly (ground truth per .rules); **no Ghidra this session** (host load
   title-screen open half already confirmed by I6b. Follow-ups: transition trace,
   Ghidra xrefs for `0x02018654`/`0x02012f58`/`0x02043868`, `.l` format resolution.
 
+### Task J4 (2026-12-26): `src/` Linux reimplementation skeleton
+
+- **Scope**: build system + platform abstraction layer only (per task text);
+  no game logic, no assets, no converters (J5). J1 review confirmed done by
+  user before starting (J4 gate).
+- **Layout** (CMake, C11, `-Wall -Wextra -Werror`):
+  - `CMakeLists.txt` (root) → `src/{core,pal,game}` subprojects.
+  - `include/rf/pal.h` — PAL interface: lifecycle, timing, input (NDS
+    KEY_INPUT bit layout kept stable as `enum rf_key` so recovered logic
+    ports unchanged), rendering (begin/end framebuffer model), filesystem
+    (open/read/close replacing NitroSDK FS chain from J3), asset root.
+  - `src/pal/linux/pal_linux.c` — Linux stub backend: real timing via
+    `clock_gettime(CLOCK_MONOTONIC)` + `nanosleep`; input/render/fs are
+    documented stubs (return 0/NULL/(size_t)-1).
+  - `src/core/core.{h,c}` — platform-free game context mirroring J1
+    findings: scene_state/scene_next (ctx+4/+5), ramp_current/ramp_target
+    (ctx+0x1258e/+0x12590), frame_count; `rf_game_tick`/`rf_game_scene_step`
+    stubs citing ROM 0x02001368/0x02025080/0x02024024.
+  - `src/game/main.c` — entry point mirroring the J1 main-loop structure
+    (init → loop {render/frame tick/present} → shutdown); runs 3 stub
+    frames at 60 Hz then exits so the build is verifiable headless.
+- **Verification** (2026-12-26): `cmake -S . -B build -DCMAKE_BUILD_TYPE=Debug`
+  + `cmake --build build` clean under `-Werror`; `./build/src/game/rf`
+  exits 0. No installs needed (gcc 16.2.1, cmake 4.5.1 already present).
+- **Not done / next**: windowing + keyboard backend (SDL2 or GLFW both
+  available via pkg-config; backend choice pending gate-1 prototype), real
+  fs backend over `extracted/fs/` converted assets (J5), scene machine
+  implementation (needs runtime trace, J1 open question).
+
 ## Next Steps (from .rules priorities)
 
 1. ⚠️ Correct extraction: arm9/arm7 extracted (faithful); arm9 NOT compressed (compressed_static_end = 0); leading 0x800 bytes probably encrypted — see Decompression Verification

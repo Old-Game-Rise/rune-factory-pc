@@ -321,8 +321,15 @@
     Overlay_0 reuses the arm9 FS chain. +10 maybe_ rows. Capstone only (no
     Ghidra; host load ~12). Follow-ups: transition trace, Ghidra xrefs, `.l`
     format.
-- [ ] **Task J4**: `src/` Linux reimplementation skeleton (build system,
+- [x] **Task J4**: `src/` Linux reimplementation skeleton (build system,
   platform abstraction layer) — starts only after J1 review.
+  - Note (2026-12-26): Done (J1 review confirmed by user first). CMake +
+    C11 skeleton: `include/rf/pal.h` (PAL: timing/input/render/fs/assets),
+    `src/pal/linux/pal_linux.c` (timing real, rest stubs), `src/core`
+    (game context mirroring J1 ctx fields), `src/game/main.c` (main-loop
+    structure stub, 3 frames headless). Builds clean under -Werror; runs
+    exit 0. No installs. Next: window/input backend, fs over converted
+    assets (J5), scene machine (needs trace).
 - [ ] **Task J5**: Asset converters (NCGR/NCLR/NFTR/VX etc.).
 
 ## Notes

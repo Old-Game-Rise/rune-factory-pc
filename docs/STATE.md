@@ -1250,10 +1250,25 @@ Report: `analysis/reports/asset_converters.md`. Tools: `tools/probe_j5_formats.p
   Task-D3 project used `ARM:LE:32:v5t` (ARM9 is ARMv5TE). Findings are
   self-consistent but v7-vs-v5t fidelity was **not** re-verified → medium
   confidence.
+- **Phase 2 melonDS GDB trace (2026-12-27)**: `tools/trace_map_collision.py` +
+  `tools/run_map_collision_trace.sh` (ARM9 stub port 3335, JIT off).
+  Raw log `analysis/reports/map_collision_trace.log` (39,400 lines, 58 s).
+  - **CONFIRMED — static parser is correct**: live game was on `FARM_01`; all 8
+    dumped records match `FARM_01_SPRING.map` exactly (type/x/y/w/h, 8/8).
+    `tools/parse_map_collision.py` is now verified against runtime ground truth.
+  - **Corrects §2 of the report**: the record header (`r0`=0x0214ce6c, constant
+    across 3,280 hits) is a **pointer table** into BSS (u32s 0x022c9d8c/db2/db4/
+    db6), not inline fields. `+0x0c`/`+0x14` are NOT fixed field offsets.
+  - **Revises the wall hypothesis**: `flag` (`+0x15`) was `0x00` for all 8
+    FARM_01 records, so `flag == -1` does NOT mark walls. Wall-vs-interactable
+    must come from `type`, another field, or the `evt` id — unresolved.
+  - **Trace limitations**: breakpoint was at hit-test *entry* so the return
+    value (NULL vs record ptr) was never logged; only first 8 of 11 records
+    dumped; cursor ptr constant. A `0x55555555`-filled block at ~9 s confirms
+    scene transitions reload the record array.
 - **Not done / next**: C-side loader in `src/`, player hitbox vs AABB test, and
-  wall-vs-interactable semantics. The `0xff`-type leading records *look* like
-  walls but that is a **HYPOTHESIS**; if it cannot be resolved statically, use
-  melonDS GDB tracing (Phase 2) on a known wall tile to read the live flag.
+  wall-vs-interactable semantics. A follow-up trace should break at the
+  hit-test **return** (log NULL vs record index) and dump all records.
 
 ## Next Steps (from .rules priorities)
 

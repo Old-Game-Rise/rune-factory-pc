@@ -181,7 +181,83 @@ python3 tools/parse_map_collision.py --json /tmp/maps.json --all
 python3 tools/parse_map_collision.py extracted/fs/res/CITY_01_SPRING.map
 ```
 
-## 8. Next steps for L4 implementation
+## 8. Phase 2 — melonDS GDB dynamic trace (2026-12-27)
+
+Tracer: `tools/trace_map_collision.py` + `tools/run_map_collision_trace.sh`
+(ARM9 GDB stub, port 3335, JIT off). Raw log:
+`analysis/reports/map_collision_trace.log` (39,400 lines, 58 s window).
+
+### 8.1 CONFIRMED — static parser is correct
+
+The live game was on **`FARM_01`** (farm home). Every record the tracer dumped
+matches `extracted/fs/res/FARM_01_SPRING.map` **exactly** — 8/8 on type, x, y,
+w, h:
+
+| idx | runtime | file | match |
+|---|---|---|---|
+| 0 | type=0x01 x=296 y=200 w=32 h=40 | same | OK |
+| 1 | type=0xff x=424 y=0 w=80 h=16 | same | OK |
+| 2 | type=0xff x=0 y=248 w=16 h=32 | same | OK |
+| 3 | type=0xff x=440 y=656 w=48 h=16 | same | OK |
+| 4 | type=0x00 x=552 y=128 w=32 h=32 | same | OK |
+| 5 | type=0x00 x=648 y=128 w=32 h=32 | same | OK |
+| 6 | type=0x00 x=744 y=128 w=32 h=32 | same | OK |
+| 7 | type=0x00 x=840 y=128 w=32 h=32 | same | OK |
+
+This upgrades `tools/parse_map_collision.py` from *plausible* to
+**verified against runtime ground truth**. The record layout, stride, and
+offset `0x36` are all confirmed.
+
+### 8.2 Runtime header is a POINTER TABLE (corrects §2)
+
+The record-header pointer (`r0` at hit-test entry) was constant at
+`0x0214ce6c` across all 3,280 hits. Its first 24 bytes:
+
+```
+00 cd cd 00 | cd cd cd cd | 8c 9d 2c 02 | b2 9d 2c 02 | b4 9d 2c 02 | b6 9d 2c 02
+```
+
+i.e. u32s `0x022c9d8c`, `0x022c9db2`, `0x022c9db4`, `0x022c9db6` — a table of
+**pointers into BSS**, not inline fields. The tracer's guess that the array
+pointer lives at `hdr+0x14` happened to land on a valid array for FARM_01 (the
+records matched), but the header is genuinely a pointer table and the exact
+slot semantics are **not** established. Do not treat `+0x0c`/`+0x14` as fixed
+field offsets.
+
+### 8.3 flag does NOT distinguish walls from objects (HYPOTHESIS revised)
+
+`flag` (`+0x15`) was `0x00` for **all 8** FARM_01 records — including the
+`type=0xff` structural ones and the `type=0x00` sequential ones. So the §6
+hypothesis that `flag == -1` marks walls is **not supported** by this data:
+no record in FARM_01 has a non-zero flag. The wall-vs-interactable distinction
+must come from somewhere else (likely the `type` byte, or a field outside the
+24-byte record, or the `evt` id).
+
+`evt` (`+0x0e`) values observed: `0x02`, `0x0d`, `0x08`, `0x06` (records 0–3),
+`0xff` (records 4–7), plus `0x00`/`0x01`/`0x0f` in a later block. `0xff` may be
+the "no interaction" sentinel from §2.
+
+### 8.4 Trace limitations (why the door/hoe/wall hits were not captured)
+
+- The tracer broke at hit-test **entry**, so it never observed the **return
+  value** (NULL = no hit, record ptr = hit). Without that, individual wall vs
+  object collisions cannot be attributed.
+- It dumped only the **first 8** records; FARM_01 has 11.
+- The cursor pointer (`r1`) stayed constant at `0x02194308`, so the tracer
+  captured the *static record array*, not the dynamic collision outcomes.
+- One block at ~9.0 s showed `0x55555555` fill — that is the **door transition**
+  to another scene, where the array pointer was stale during the swap. This
+  confirms scene transitions reload the record array.
+
+### 8.5 What Phase 2 still needs
+
+To settle wall-vs-interactable, a follow-up trace should:
+1. Break at hit-test **return** (or step over the call in `FUN_02021788`) and
+   log whether the result is NULL or a record pointer, plus which record index.
+2. Dump **all** records (count from the real header slot), not just 8.
+3. Correlate with the player's actual position when a hit is returned.
+
+## 9. Next steps for L4 implementation
 
 1. Port `parse_map_collision` output to a C-side loader (`src/`) — records are
    plain `{x,y,w,h}` pixel AABBs.

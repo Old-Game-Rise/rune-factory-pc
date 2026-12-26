@@ -1,0 +1,34 @@
+[   0.00s] attached; RESULT_CHECK@0x02021690 (cmp r0,#0)  HIT_TEST@0x02042a90
+[   0.00s] tracing up to 90s
+[   0.00s] >>> Drive the game: walk into walls, into objects, and through a door.
+[   1.06s] hit-test entry #1
+[   1.06s] MISS #1 (r0=0, no record hit)
+[   1.07s] hit-test entry #2
+[   1.07s] hit-test entry #3
+[   4.37s] MISS #201 (r0=0, no record hit)
+[   7.70s] MISS #401 (r0=0, no record hit)
+[   9.35s] hit-test entry #500
+[  11.05s] MISS #601 (r0=0, no record hit)
+[  14.37s] MISS #801 (r0=0, no record hit)
+[  17.68s] hit-test entry #1000
+[  17.70s] MISS #1001 (r0=0, no record hit)
+[  21.04s] MISS #1201 (r0=0, no record hit)
+[  24.37s] MISS #1401 (r0=0, no record hit)
+[  26.02s] hit-test entry #1500
+[  27.71s] MISS #1601 (r0=0, no record hit)
+[  29.56s] === HIT #1  record_ptr=0x022c9db6 ===
+[  29.56s]   record[0:24] = 00 01 28 01 c8 00 28 01 c8 00 20 00 28 00 02 00 38 01 00 01 04 01 00 00
+[  29.56s]   type=0x01 x=296 y=200 w=32 h=40  evt=0x02 id=0x00 flag=0x01
+[  29.56s]   ^^ NEW record signature
+[  32.23s] MISS #1801 (r0=0, no record hit)
+[  35.13s] === HIT #2  record_ptr=0x022c9db6 ===
+[  35.13s]   record[0:24] = 00 ff 00 00 00 00 78 02 a8 01 38 00 28 00 00 00 94 02 80 01 00 01 00 00
+[  35.13s]   type=0xff x=632 y=424 w=56 h=40  evt=0x00 id=0x00 flag=0x01
+[  35.13s]   ^^ NEW record signature
+[  37.23s] hit-test entry #2000
+[  37.28s] MISS #2001 (r0=0, no record hit)
+[  40.63s] MISS #2201 (r0=0, no record hit)
+[  43.97s] MISS #2401 (r0=0, no record hit)
+[  45.58s] hit-test entry #2500
+[  47.30s] MISS #2601 (r0=0, no record hit)
+[  50.63s] MISS #2801 (r0=0, no record hit)

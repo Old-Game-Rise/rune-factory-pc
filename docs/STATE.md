@@ -1266,9 +1266,33 @@ Report: `analysis/reports/asset_converters.md`. Tools: `tools/probe_j5_formats.p
     value (NULL vs record ptr) was never logged; only first 8 of 11 records
     dumped; cursor ptr constant. A `0x55555555`-filled block at ~9 s confirms
     scene transitions reload the record array.
+- **Phase 2b result-check trace (2026-12-27, CONCLUSIVE)**:
+  `tools/trace_map_collision2.py` + `tools/run_map_collision_trace2.sh`.
+  Log `analysis/reports/map_collision_trace2.log`. Breakpoint moved to the
+  caller's result check (runtime `0x02021690` = `cmp r0,#0`, Ghidra
+  `0x02021e90`) so `r0` = hit-test return value (0 = miss, ptr = hit).
+  - **2,800+ misses, only 2 hits** in 90 s → hits are rare events, not
+    per-frame wall contact.
+  - HIT #1 → `FARM_01_SPRING.map` idx 0 (type 0x01, evt 0x02);
+    HIT #2 → `FARM_ROOM01A.map` idx 0 (type 0xff, evt 0x00).
+  - **CONFIRMED — `flag` (+0x15) is a runtime "touched" latch**: runtime record
+    bytes are byte-identical to the `.map` file record except `+0x15`, which
+    flips `0x00 → 0x01` on contact. Matches `FUN_02043290` calling
+    `FUN_0201dbd4(...,1)` to register the touch. So `flag` does NOT mark walls.
+  - **RESOLVED**: the record array is an **interactable/trigger table**, not a
+    collision table. `evt` (+0x0e) is the interaction id; caller branches on
+    `1..3` to pick a scene-transition type; `evt==0` = no interaction.
+    Player-vs-terrain blocking is a separate, still-unfound system.
+  - **Caveat (user-reported)**: both traces ran from **melonDS save states**,
+    skipping the main menu. Only `FARM_01`/`FARM_ROOM01A` were seen, and both
+    hits landed on **idx 0** — a special structural record (present in all 172
+    maps; `type=0xff` in 168, `type=0x01` in only the 4 `FARM_01_*`). Hoe and
+    wall-bumping produced **no hits**, consistent with terrain interactions not
+    using the record table. A representative sample needs a normal boot into
+    live gameplay across CITY/DUNG/ROOM.
 - **Not done / next**: C-side loader in `src/`, player hitbox vs AABB test, and
-  wall-vs-interactable semantics. A follow-up trace should break at the
-  hit-test **return** (log NULL vs record index) and dump all records.
+  the real terrain-blocking system (not the record table). Re-trace from a
+  normal boot for a representative sample.
 
 ## Next Steps (from .rules priorities)
 

@@ -249,13 +249,84 @@ the "no interaction" sentinel from §2.
   to another scene, where the array pointer was stale during the swap. This
   confirms scene transitions reload the record array.
 
-### 8.5 What Phase 2 still needs
+### 8.5 Phase 2b — result-check trace (2026-12-27, CONCLUSIVE)
 
-To settle wall-vs-interactable, a follow-up trace should:
-1. Break at hit-test **return** (or step over the call in `FUN_02021788`) and
-   log whether the result is NULL or a record pointer, plus which record index.
-2. Dump **all** records (count from the real header slot), not just 8.
-3. Correlate with the player's actual position when a hit is returned.
+Tracer `tools/trace_map_collision2.py` + `tools/run_map_collision_trace2.sh`.
+Raw log `analysis/reports/map_collision_trace2.log` (90 s window).
+
+Breakpoint moved to the **result check** in the caller: runtime `0x02021690`
+= `cmp r0, #0` (Ghidra `0x02021e90`), immediately after `bl FUN_02043290`.
+At that point `r0` is the return value: `0` = miss, non-zero = record pointer.
+
+**Result: 2,800+ misses, only 2 hits.** The hit-test runs every frame but
+almost always misses — hits are *rare events*, not per-frame wall contact.
+
+| # | ts | record_ptr | type | x | y | w | h | evt | id | flag |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 1 | 29.6 s | `0x022c9db6` | `0x01` | 296 | 200 | 32 | 40 | `0x02` | `0x00` | **`0x01`** |
+| 2 | 35.1 s | `0x022c9db6` | `0xff` | 632 | 424 | 56 | 40 | `0x00` | `0x00` | **`0x01`** |
+
+Both match `.map` file records exactly:
+- HIT #1 → `FARM_01_SPRING.map` idx 0 (type 0x01, 296/200/32/40)
+- HIT #2 → `FARM_ROOM01A.map` idx 0 (type 0xff, 632/424/56/40)
+
+### 8.6 CONFIRMED — `flag` is a runtime-mutable "touched" bit
+
+Byte-for-byte comparison of the runtime record against the `.map` file record
+shows **exactly one differing byte** in both cases — offset `+0x15`:
+
+```
+HIT #1  runtime: 00 01 28 01 c8 00 28 01 c8 00 20 00 28 00 02 00 38 01 00 01 04 01 00 00
+        file   : 00 01 28 01 c8 00 28 01 c8 00 20 00 28 00 02 00 38 01 00 01 04 00 00 00
+                                                        ^ +0x15: 0x00 -> 0x01
+HIT #2  runtime: ... 01 00 00      file: ... 00 00 00
+                     ^ +0x15: 0x00 -> 0x01
+```
+
+This confirms the §2 reading of `FUN_02043290`: when `flag == 0` the function
+calls `FUN_0201dbd4(*piVar2, uVar5, 1)` to **register the touch**, and the flag
+is then set to `1` so the same record is not re-registered. **`flag` is a
+"has been touched" latch, not a wall/block indicator.**
+
+### 8.7 Wall-vs-interactable: RESOLVED (partially)
+
+- `flag` does **not** distinguish walls from objects (it is a touch latch).
+- `type` does **not** cleanly separate them either: HIT #1 (`type=0x01`) and
+  HIT #2 (`type=0xff`) are both interactable-looking records.
+- **The distinguishing data is not in the 24-byte record.** Wall/blocking
+  behaviour must come from the tilemap layer (the still-undecoded `.map` bulk
+  payload, §5) or from a separate structure.
+- `evt` (`+0x0e`) is the **interaction id**: `0x02` on HIT #1 vs `0x00` on
+  HIT #2. The caller reads `+0x0e`/`+0x0f` and branches on `+0x0e` being
+  `1..3` (assembly `0x02021eac`..`0x02021f08`), which selects a scene-transition
+  type. `evt == 0` means "no interaction".
+
+**Conclusion for L4**: the record array is an **interactable/trigger table**,
+not a collision table. Player-vs-terrain blocking is a separate system that
+still needs to be found (likely in the undecoded `.map` tilemap payload or a
+tile-attribute layer).
+
+### 8.8 Caveat — save-state loads limit the sample (user-reported)
+
+Both Phase 2 traces were run from **melonDS save states**, skipping the main
+menu and normal boot. Consequences:
+
+- The trace only ever saw the maps reachable from those states: `FARM_01`
+  (Phase 2a) and `FARM_ROOM01A` (Phase 2b). **2 hits total.**
+- Both hits landed on **record idx 0** — the first record of each map. Across
+  all 172 maps, idx 0 exists in every map and is `type=0xff` in 168 of them and
+  `type=0x01` in only 4 (all `FARM_01_*`). So idx 0 is a **special/structural
+  record**, not a random sample — it is likely a spawn point, door, or warp
+  trigger rather than ordinary geometry.
+- The **hoe** and **wall-bumping** interactions produced **no hits at all**.
+  This is consistent with §8.7: those are terrain/tool interactions that do not
+  go through the record table at all.
+
+**To get a representative sample**, a future trace should be run from a **normal
+boot into live gameplay** (not a save state), walking through several areas
+(CITY, DUNG, ROOM) so records beyond idx 0 are exercised. Until then, treat the
+record-array semantics as confirmed for *interactables* but unverified for
+ordinary geometry.
 
 ## 9. Next steps for L4 implementation
 

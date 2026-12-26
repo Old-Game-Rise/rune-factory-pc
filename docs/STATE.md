@@ -1311,6 +1311,29 @@ Report: `analysis/reports/asset_converters.md`. Tools: `tools/probe_j5_formats.p
 - **Not done / next**: C-side loader in `src/`, player hitbox vs AABB test, and
   the real terrain-blocking system (NOT the record table — that is now resolved
   as interactables only).
+- **Phase 2e static sweep (2026-12-27)**: swept every function in the map
+  handler's call graph for terrain blocking — **it is not there**.
+  - `FUN_02042068` (cursor step, ROM `0x02041868`): projects entity 3-D pos,
+    steps ±23 px by direction nibble `((*(ent+0x10)>>13)+4)&7`, clamps to map
+    width/height only. **No tile-walkability test.**
+  - `FUN_0205d428` (ROM `0x0205cc28`): pure 3×3 matrix projection; returns -1
+    only when off-screen. All 6 callers checked; `FUN_02092c88`/`FUN_02092cd8`
+    are thin wrappers (ruled out).
+  - Farming system `FUN_0201f7bc` (ROM `0x0201efbc`): reads per-tile u32
+    attributes (row ptrs `DAT_0203bf24`, counts `DAT_0203bcb0`), checks bits
+    24–28 == 1 ("plantable"). Those arrays have exactly one xref each —
+    farming-only. Walkability is NOT read from them by movement code.
+  - Ruled out: `FUN_020212e0` (visual redraw + camera), `FUN_0201b1e0`
+    (camera clamp), `FUN_020905d0` (NPC overlap).
+  - **Conclusion**: blocking lives in the entity/character update path outside
+    the map handler. Player world pos HYPOTHESIS = `ent[0..2]` (the point
+    `FUN_020bac24` transforms), direction = `ent+0x10`.
+  - **Phase 2e trace prepared**: `tools/trace_map_collision5.py` +
+    `tools/run_map_collision_trace5.sh` sample `ctx+0x2d0` (cursor x/y),
+    `ctx+0x2dc` (step result), `ent[0..2]` (world pos), `ent+0x10` (direction)
+    per frame; freeze detection on world pos with stable direction. Fixes the
+    Phase 2d mistake (sampling `ent[0:16]` as one block = timers mixed in).
+    Awaiting a user-run wall-only session.
 
 ## Next Steps (from .rules priorities)
 

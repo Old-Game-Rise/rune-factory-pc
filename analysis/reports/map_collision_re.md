@@ -384,3 +384,71 @@ tile-attribute layer. That is the remaining piece of L4.
    records look like they may be the actual walls, but that is a HYPOTHESIS.
 4. If wall-vs-interactable semantics cannot be resolved statically, use melonDS
    GDB tracing (Phase 2) on a known wall tile to read the live record flag.
+
+## 10. Phase 2e (2026-12-27): static sweep of the movement path — terrain
+## blocking is NOT in the map handler
+
+After Phase 2c/2d settled that the record table is interactables-only, a static
+sweep of every function in the map-state update's call graph was done to locate
+the terrain-blocking system. **Result: it is not there.** Evidence below; all
+addresses Ghidra-space (ROM = Ghidra − 0x800).
+
+### 10.1 Cursor step `FUN_02042068` (ROM `0x02041868`) — bounds clamp only
+
+Decompiled: projects the entity 3-D position via `FUN_0205d428`, adds ±0x17
+(23 px) per the 8-way direction nibble `((*(ent+0x10) >> 13) + 4) & 7`, then
+**clamps to map width/height** read from the map struct (`+0x16`/`+0x18`,
+scaled by `DAT_02042250`). Returns 1 on success, 0 if the stepped position is
+outside `[0, map_w/h)`. **No tile-walkability test anywhere.** Caller: only
+`FUN_02021788`.
+
+### 10.2 Projection `FUN_0205d428` (ROM `0x0205cc28`) — pure 3×3 matrix projection
+
+Transforms a 3-D point by the matrix at `DAT_0205d5a8` (camera/view), returns
+screen x/y, and returns `-1` only when the result is off the 0..0x1000 screen
+range. **Not a walkability gate.** All six callers checked:
+`FUN_02041f9c`, `FUN_02042068` (cursor step), `FUN_02042320` (wrapper),
+`FUN_02043290` (hit-test), `FUN_02092c88` + `FUN_02092cd8` (both thin
+projection wrappers, ruled out).
+
+### 10.3 Farming system `FUN_0201f7bc` (ROM `0x0201efbc`) — hoe, not movement
+
+Reads per-tile u32 attributes from a decoded tile array (row pointers at
+`DAT_0203bf24`, per-map counts at `DAT_0203bcb0`) and checks
+`FUN_0203bfbc`: bits 24–28 == 1 ⇒ "plantable", then clears bit 24. This is the
+crop/planting check, **not** terrain collision. The tile-attribute arrays have
+**exactly one xref each** (`FUN_0203bf14`, `FUN_0203bca0`) — both farming-only.
+So walkability is **not** read from these arrays by any movement code.
+
+### 10.4 Other map-handler callees ruled out
+
+- `FUN_020212e0` (ROM `0x02020ae0`): redraws touched interactable records
+  (flip `flag`, blit via `FUN_02016e34`) + camera setup. Visual only.
+- `FUN_0201b1e0` (ROM `0x0201b1e0`... ROM `0x0201b1e0`): camera/viewport clamp —
+  clamps a target position to map bounds (`+0x54`/`+0x5c`/`+0x60`/`+0x68`),
+  smooth-follow branch via `FUN_020bbb80`/`FUN_020bba38`. Camera, not player.
+- `FUN_020905d0` (ROM `0x020905d0`): NPC overlap — point-in-AABB over a
+  16-byte-stride array at `param+0x200`. NPC interaction, not terrain.
+- `FUN_02090718`, `FUN_02043de8`, `FUN_0209bd20`, `FUN_020dab6c`,
+  `FUN_020dbf3c`, `FUN_02091464`, `FUN_020913d8`: previously ruled out
+  (animation/sequencer/record-accessor; see §7).
+
+### 10.5 Conclusion + Phase 2e trace
+
+The terrain-blocking system is **not reachable from the map handler**. It lives
+in the entity/character update path (outside this call graph), most likely
+reading a tile-attribute layer we have not identified, or doing its own point
+test against decoded tile data. The player's world position is HYPOTHESIS
+`ent[0..2]` (the three ints `FUN_020bac24` transforms as a point when
+`FUN_0205d428` projects `*(ctx+0x28)`); direction/facing is `ent+0x10`.
+
+Phase 2d failed because it sampled `ent[0:16]` as one block — those bytes
+include per-frame timers, so the "frozen position" heuristic fired spuriously.
+**Phase 2e** (`tools/trace_map_collision5.py` +
+`tools/run_map_collision_trace5.sh`) samples the correct fields per frame:
+
+cursor `ctx+0x2d0` (u16 x/y), step result `ctx+0x2dc` (u32), entity world pos
+`ent[0..2]` (3×i32), direction nibble from `ent+0x10`. Freeze detection runs on
+`ent[0..2]` with a stable direction nibble. Protocol: short wall-only session —
+walk into a wall, hold the direction into it, walk away, repeat; note real-time
+start/stop of each press.

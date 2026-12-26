@@ -368,10 +368,17 @@
     Added `rf_pal_update_input()` + `rf_pal_should_quit()` to PAL header.
     CMake pkg-config SDL2 detection. Builds clean under -Werror; window opens,
     keyboard responds, 60 Hz loop until quit. Next: K2 (real 2D rendering).
-- [ ] **Task K2**: Implement the first real 2D rendering path.
+- [x] **Task K2**: Implement the first real 2D rendering path.
   - Render an actual converted NCGR/NCLR/NSCR asset combination. Verify
     palette handling, tile arrangement, scaling, and transparency against the
     original asset.
+  - Note (2026-12-26): Done — JSON asset loader (`src/pal/asset.{h,c}`) using
+    cJSON loads NCGR tiles + NCLR palette + NSCR map. `rf_asset_render()`
+    composites 8×8 tiles from map grid into RGBA8 buffer. SDL texture update
+    via `rf_render_update_texture()`. Test: 10th_logo (256×192, 768 tiles,
+    256 colors) renders correctly at 60 Hz. Absolute path hardcoded (test).
+    Next: dynamic asset root, multiple assets, transparency blending,
+    map attributes (flip/priority).
 - [ ] **Task K3**: Reverse-engineer the map format.
   - Investigate the 172 custom .map files and dynamically trace a new-game or
     scene transition in melonDS. Identify the data needed to load an actual

@@ -209,6 +209,28 @@ bool rf_pal_should_quit(void)
     return false;
 }
 
+/* Update the SDL texture with RGBA8 buffer data (Task K2). */
+void rf_render_update_texture(uint8_t const *rgba_buffer, size_t width, size_t height)
+{
+    if (!g_texture || !rgba_buffer) return;
+    
+    /* Lock the texture and update it */
+    void *pixels;
+    int pitch;
+    if (SDL_LockTexture(g_texture, NULL, &pixels, &pitch) == 0) {
+        /* Copy row by row (pitch may differ from width*4) */
+        for (size_t y = 0; y < height; y++) {
+            memcpy((uint8_t *)pixels + y * pitch, 
+                   rgba_buffer + y * width * 4, 
+                   width * 4);
+        }
+        SDL_UnlockTexture(g_texture);
+    }
+    
+    /* Render the texture to the screen */
+    SDL_RenderCopy(g_renderer, g_texture, NULL, NULL);
+}
+
 void rf_render_begin(uint8_t r, uint8_t g, uint8_t b)
 {
     /* Clear the renderer to the specified color */

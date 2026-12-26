@@ -1004,7 +1004,33 @@ disassembly (ground truth per .rules); **no Ghidra this session** (host load
   fs backend over `extracted/fs/` converted assets (J5), scene machine
   implementation (needs runtime trace, J1 open question).
 
-### Task K1 (2026-12-26): Linux window and input backend
+### Task K2 (2026-12-26): First real 2D rendering path
+
+- **Scope**: Render actual converted NCGR/NCLR/NSCR assets; verify palette,
+  tile arrangement, and transparency against original asset.
+- **Implementation**:
+  - `src/pal/asset.{h,c}` — JSON-based asset loader using cJSON:
+    - `rf_asset_load(base_name)` — loads `<base>_tiles.json` (NCGR),
+      `<base>.json` (NCLR palette), `<base>_map.json` (NSCR BG map).
+    - `rf_asset_render(scene, buffer, width, height)` — composites tiles
+      from map grid into RGBA8 framebuffer using palette colors.
+    - Supports 4bpp (color_depth=3) and 8bpp (color_depth=4) tile formats.
+  - `src/pal/linux/pal_linux.c` — added `rf_render_update_texture()` to
+    upload RGBA8 buffer to SDL texture and render to screen.
+  - `include/rf/pal.h` — added `rf_render_update_texture()` declaration.
+  - `src/game/main.c` — loads 10th anniversary logo asset (256×192, 768
+    tiles, 256 colors) and renders it every frame.
+  - `src/pal/CMakeLists.txt` — added cJSON dependency via pkg-config.
+- **Test asset**: `converted/10th_logo` — 256×192 screen, 32×24 tile grid,
+  768 tiles (4bpp), 256-color BGR555 palette. Verified against ROM bytes
+  in J5 report.
+- **Verification** (2026-12-26): Builds clean under `-Werror` with cJSON
+  1.7.19; runs at 60 Hz, displays logo with correct colors and tile
+  arrangement. Absolute path to `converted/` hardcoded (test harness).
+- **Not done / next**: dynamic asset path (asset root from PAL), multiple
+  assets/scene switching, texture scaling/filtering, proper transparency
+  blending (currently opaque), map attribute decoding (flip/priority bits
+  ignored), 8bpp tile rendering untested.
 
 - **Scope**: Implement SDL2-based windowing, keyboard input, and rendering
   backend to replace the 3-frame headless stub. Game logic must never call

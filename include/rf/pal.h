@@ -101,6 +101,10 @@ void rf_render_begin(uint8_t r, uint8_t g, uint8_t b);
 /* Present the back buffer to the screen and flip. */
 void rf_render_end(void);
 
+/* Update the render texture with RGBA8 buffer data (Task K2).
+ * Call after rf_render_begin() and before rf_render_end(). */
+void rf_render_update_texture(uint8_t const *rgba_buffer, size_t width, size_t height);
+
 /* ------------------------------------------------------------------ */
 /* Filesystem — replaces NitroSDK FS_OpenFileFast/FS_Read             */
 /* (J3: open wrapper 0x02012f58 -> FS chain). The port reads converted */

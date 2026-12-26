@@ -330,7 +330,14 @@
     structure stub, 3 frames headless). Builds clean under -Werror; runs
     exit 0. No installs. Next: window/input backend, fs over converted
     assets (J5), scene machine (needs trace).
-- [ ] **Task J5**: Asset converters (NCGR/NCLR/NFTR/VX etc.).
+- [x] **Task J5**: Asset converters (NCGR/NCLR/NFTR/VX etc.).
+  - Note (2026-12-26): Done (2D subset) — report `analysis/reports/asset_converters.md`;
+    converter `tools/convert_nitro_assets.py` (3529 files, 0 errors); verifier
+    `tools/verify_j5_converters.py` (28/28 PASS). NCLR/NCGR/NSCR/NANR/NCER → JSON,
+    layouts verified against ROM bytes. NSBMD structure probed + findings recorded
+    (Dict extra u16 fields; material offsets from model+8) but 3D converter deferred.
+    NFTR/VX not converted (custom/no decoder). Follow-ups: NSBMD 3D converter, NFTR
+    font decoder, VX decoder, PNG output mode.
 
 ## Notes
 

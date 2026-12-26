@@ -1004,6 +1004,27 @@ disassembly (ground truth per .rules); **no Ghidra this session** (host load
   fs backend over `extracted/fs/` converted assets (J5), scene machine
   implementation (needs runtime trace, J1 open question).
 
+### Task J5 (2026-12-26): Asset converters (2D Nintendo formats)
+
+Report: `analysis/reports/asset_converters.md`. Tools: `tools/probe_j5_formats.py`
+(header probe, 11/14 formats found), `tools/convert_nitro_assets.py` (converter,
+**3529 files, 0 errors**), `tools/verify_j5_converters.py` (**28/28 PASS**).
+
+- **Converted**: NCLR palettes (367), NCGR tiles 4bpp+8bpp (1058), NSCR BG maps (122),
+  NANR animations (991), NCER cells (991) → JSON under `converted/` (derived, not committed).
+- **Layouts verified against ROM bytes** (not just GBATEK): NCLR BGR555 palette at
+  TTLP+8+0x10; NCGR 4bpp planar tiles (plane0 bytes 0–15, plane1 16–31, bit7=left);
+  NCGR 8bpp direct; NSCR 16-bit map entries; NANR KNBA block/frame counts; NCER KBEC
+  metatile table (8/16-B entries).
+- **NSBMD structure findings** (converter deferred): Dict has two extra u16 fields
+  (data-entry size, data-info size) after the Patricia tree before the data section —
+  GBATEK diagram hides this. `model+8` = {u16 tex_pairing, u16 pal_pairing} + Materials
+  Dict; material offsets relative to `model+8`. `board.nsbmd` parses cleanly (1 model,
+  120 verts, 38 polys, bbox plausible). Vertex meshes/bone matrices/TEX0 not yet parsed.
+- **Not converted**: NSBMD/NSBCA/NSBMA/NSBTA/NSBTP/NSBVA (3D, follow-up), NFTR fonts
+  (custom, no GBATEK section; chunk walk done: FNIF/PLGC/HDWC/PAMC), VX video (Actimagine,
+  1 file, needs decoder).
+
 ## Next Steps (from .rules priorities)
 
 1. ⚠️ Correct extraction: arm9/arm7 extracted (faithful); arm9 NOT compressed (compressed_static_end = 0); leading 0x800 bytes probably encrypted — see Decompression Verification

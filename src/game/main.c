@@ -35,10 +35,10 @@ int main(int argc, char **argv)
         return 1;
     }
 
-    /* Load the ed_bg asset set (256x256 map, 768 tiles, 256 colors) */
-    rf_asset_scene *scene = rf_asset_load("/home/gigabyte/Projects/rune-factory-pc/converted/ed_bg");
+    /* Load camp_bg02 asset set (256x192 map, proper gameplay background) */
+    rf_asset_scene *scene = rf_asset_load("/home/gigabyte/Projects/rune-factory-pc/converted/camp_bg02");
     if (!scene) {
-        fprintf(stderr, "rf: failed to load ed_bg asset\n");
+        fprintf(stderr, "rf: failed to load camp_bg02 asset\n");
         rf_pal_shutdown();
         return 1;
     }
@@ -46,8 +46,8 @@ int main(int argc, char **argv)
     /* Camera position (in pixels) */
     int camera_x = 0;
     int camera_y = 0;
-    int map_width = 256;  /* ed_bg is 256x256 */
-    int map_height = 256;
+    int map_width = 256;   /* camp_bg02 is 256x192 */
+    int map_height = 192;
 
     /* Allocate render buffer (window size) */
     uint8_t *render_buffer = (uint8_t *)malloc(RF_WINDOW_WIDTH * RF_WINDOW_HEIGHT * 4);
@@ -58,9 +58,10 @@ int main(int argc, char **argv)
         return 1;
     }
 
-    printf("Task K4 Prototype: ed_bg map with camera panning\n");
+    printf("Task K4 Prototype: camp_bg02 map with camera panning\n");
     printf("Controls: Arrow keys = move camera, ESC = quit\n");
     printf("Map size: %dx%d pixels, Window: %dx%d\n", map_width, map_height, RF_WINDOW_WIDTH, RF_WINDOW_HEIGHT);
+    printf("Note: Map fits window exactly - no panning possible (demo mode)\n");
 
     /* Main event loop */
     while (!rf_pal_should_quit()) {

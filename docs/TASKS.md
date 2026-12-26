@@ -407,7 +407,7 @@ Strategy: Port core scene machine and game logic from decompiled ARM9 code,
 override platform-specific parts via PAL layer. Preserve original game feel
 while running on PC.
 
-- [x] **Task K5**: Port the scene state machine from ROM.
+- [x] **Task L5**: Port the scene state machine from ROM.
   - Decompile scene machine function (0x02024024) thoroughly.
   - Translate 11-state machine to C in `src/core/`.
   - Map state values to actual game screens (title, map, menu, battle, etc.).
@@ -421,37 +421,37 @@ while running on PC.
     HYPOTHESIS. Builds clean, runs without crashes. Next: implement actual
     handler logic, wire to PAL, test transitions.
 
-- [ ] **Task K6**: Implement sprite/object rendering system.
+- [ ] **Task L6**: Implement sprite/object rendering system.
   - Add NSBMD 3D model renderer OR NCER cell-based sprite renderer.
   - Support position, scale, rotation, animation frames.
   - Integrate with scene machine for entity spawning/despawning.
   - **Done when**: Can render animated sprites on top of BG maps.
 
-- [ ] **Task K7**: Implement collision detection from .map files.
+- [ ] **Task L7**: Implement collision detection from .map files.
   - Parse .map file format (reverse-engineered in K3).
   - Extract collision tiles/walkability flags.
   - Implement player/entity collision with terrain.
   - **Done when**: Player cannot walk through walls, collision works correctly.
 
-- [ ] **Task K8**: Port input handling from ROM.
+- [ ] **Task L8**: Port input handling from ROM.
   - Decompile keypad scanner (0x02013e90) and edge detection (0x02013fb8).
   - Port auto-repeat logic (0x02013f30).
   - Wire into scene machine for menu/navigation input.
   - **Done when**: Input matches original game behavior, menus work.
 
-- [ ] **Task K9**: Port asset loading chain.
+- [ ] **Task L9**: Port asset loading chain.
   - Replace hardcoded asset paths with FS-style loading.
   - Implement file_id → path mapping from manifest.
   - Support lazy loading / streaming for large maps.
   - **Done when**: Assets load dynamically like original game.
 
-- [ ] **Task K10**: Add save/load system.
+- [ ] **Task L10**: Add save/load system.
   - Design save file format (compatible with original or new).
   - Implement save/load for player state, map progress, inventory.
   - Wire into scene machine (save points, menu options).
   - **Done when**: Can save and restore game state.
 
-- [ ] **Task K11**: Audio playback (optional/nice-to-have).
+- [ ] **Task L11**: Audio playback (optional/nice-to-have).
   - Identify audio format (SDAT/BRSAR/etc.).
   - Implement basic SFX and BGM playback.
   - Wire into scene machine for area music, event sounds.

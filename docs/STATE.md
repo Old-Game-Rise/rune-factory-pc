@@ -1004,7 +1004,7 @@ disassembly (ground truth per .rules); **no Ghidra this session** (host load
   fs backend over `extracted/fs/` converted assets (J5), scene machine
   implementation (needs runtime trace, J1 open question).
 
-### Task K5 (2026-12-26): Port scene state machine from ROM
+### Task L5 (2026-12-26): Port scene state machine from ROM
 
 - **Scope**: Port the 11-state scene machine from ROM 0x02024024 to C.
   Two-phase machine (ramp/steady) with blend ramp counters.

@@ -1004,6 +1004,36 @@ disassembly (ground truth per .rules); **no Ghidra this session** (host load
   fs backend over `extracted/fs/` converted assets (J5), scene machine
   implementation (needs runtime trace, J1 open question).
 
+### Task K1 (2026-12-26): Linux window and input backend
+
+- **Scope**: Implement SDL2-based windowing, keyboard input, and rendering
+  backend to replace the 3-frame headless stub. Game logic must never call
+  platform APIs directly (PORTING.md §2.2).
+- **Implementation**:
+  - `src/pal/linux/pal_linux.c` — SDL2 backend: creates 256×192 window
+    (NDS native resolution), processes keyboard events, maps host keys to
+    logical `rf_key` bitmask (X→A, Z→B, arrows→D-pad, Enter→Start, Backspace→
+    Select, A/L, S/R), tracks held/pressed/released states per frame.
+  - `include/rf/pal.h` — added `rf_pal_update_input()` (call once per frame
+    before sampling keys) and `rf_pal_should_quit()` (window close or ESC key).
+  - `src/game/main.c` — replaced fixed 3-frame loop with proper event loop:
+    `while (!rf_pal_should_quit()) { update_input; render_begin; game_tick;
+    render_end; wait_frame }`. Clears to dark gray (0x20,0x20,0x20).
+  - `src/pal/CMakeLists.txt` — added pkg-config SDL2 detection, linked
+    against SDL2 libraries.
+- **Key mapping** (host → logical):
+  - X → RF_KEY_A, Z → RF_KEY_B (SNES-style)
+  - Arrow keys → RF_KEY_{UP,DOWN,LEFT,RIGHT}
+  - Enter → RF_KEY_START, Backspace → RF_KEY_SELECT
+  - A/S → RF_KEY_{L,R} (shoulder buttons)
+  - ESC → quit
+- **Verification** (2026-12-26): `cmake -S . -B build -DCMAKE_BUILD_TYPE=Debug`
+  + `cmake --build build` clean under `-Werror` with SDL2 2.32.74;
+  `./build/src/game/rf` opens window, responds to keyboard, runs at 60 Hz
+  until user quits. No installs needed (SDL2 already present via pkg-config).
+- **Not done / next**: real texture rendering (K2: NCGR/NCLR/NSCR assets),
+  filesystem backend over converted assets (J5), scene machine (K4).
+
 ### Task J5 (2026-12-26): Asset converters (2D Nintendo formats)
 
 Report: `analysis/reports/asset_converters.md`. Tools: `tools/probe_j5_formats.py`

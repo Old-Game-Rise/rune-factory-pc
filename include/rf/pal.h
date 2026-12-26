@@ -77,6 +77,13 @@ uint32_t rf_pal_keys_pressed(void);
 /* Keys that transitioned to released since the previous frame. */
 uint32_t rf_pal_keys_released(void);
 
+/* Update input state from platform events. Must be called once per frame
+ * before sampling keys. (Task K1) */
+void rf_pal_update_input(void);
+
+/* Returns true if the user has requested to quit (window close or ESC key). */
+bool rf_pal_should_quit(void);
+
 /* ------------------------------------------------------------------ */
 /* Rendering — replaces the NDS 2D/3D dispatch found in J2            */
 /* (GPU FIFO 0x04000400, DISPCNT/BG config ~0x02011700). The skeleton */

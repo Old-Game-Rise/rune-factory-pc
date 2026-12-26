@@ -135,6 +135,15 @@
     Per-function code boundaries + exact stdlib vendor deferred to G2/G3.
     Details in STATE.md "Task G1".
 - [ ] **Task G2**: Identify compiler (likely Metrowerks mwccarm)
+  - **DEFERRED (non-blocking), 2026-12-26**: unresolved and low priority per
+    STATE.md ("no further compiler investigation unless it blocks a task").
+    Blocked on inputs not available in this profile: NitroSDK toolchain docs /
+    MWCC-MSL docs / a known mwccarm-emitted comparison binary (none vendored;
+    no web access). Not required by the current work stream — J decompilation
+    and the Linux prototype (K tasks) use their own naming and do not depend
+    on compiler identity.
+    Unblock when: the user provides toolchain docs or a comparison binary, or
+    a task is actually blocked by compiler identity.
   - **Done when**: compiler confirmed by code patterns or strings
   - Note (2026-12-22, PARTIAL): `tools/identify_compiler.py` +
     `tools/analyze_lib_region.py` -> `analysis/reports/compiler_identification.md`.
@@ -151,6 +160,14 @@
     names, no prebuilt objects vendored). `docs/reference/compiler_notes.md`.
     **compiler: unresolved, low priority.**
 - [ ] **Task G3**: Create library symbol table
+  - **DEFERRED (non-blocking), 2026-12-26**: depends on G2 (vendor identity)
+    and on byte-comparison against a known build or symbol recovery — neither
+    available (FF ships only sources; no prebuilt objects vendored). The 8
+    candidates in `analysis/reports/sdk_function_candidates.md` remain
+    HYPOTHESIS and are not committed to `docs/symbols.csv`. Not required by
+    the current work stream.
+    Unblock when: G2 resolves the vendor and/or a known-build object set
+    becomes available, or symbol recovery becomes necessary for a task.
   - **Done when**: known library functions mapped in `docs/symbols.csv`
   - Note (2026-12-22, STARTED): FF ships **only sources** (no prebuilt
     `.o`/`.a`/`.obj` in `libs/`; `extract/` has only README). Wrote
@@ -338,10 +355,36 @@
     (Dict extra u16 fields; material offsets from model+8) but 3D converter deferred.
     NFTR/VX not converted (custom/no decoder). Follow-ups: NSBMD 3D converter, NFTR
     font decoder, VX decoder, PNG output mode.
+- [x] **Task K1**: Implement the Linux window and input backend.
+  - Use an already-installed SDL backend if available. Create a real window,
+    process keyboard events, implement held/pressed/released key states, and
+    present frames. Replace the three-frame headless loop with a proper event
+    loop.
+  - Note (2026-12-26): Done — SDL2 2.32.74 backend. `src/pal/linux/pal_linux.c`
+    creates 256×192 window, maps host keys to `rf_key` bitmask (X→A, Z→B, arrows→
+    D-pad, Enter→Start, Backspace→Select, A/S→L/R, ESC→quit), tracks
+    held/pressed/released per frame. `src/game/main.c` replaced 3-frame stub with
+    event loop: `while (!rf_pal_should_quit()) { update_input; render; wait }`.
+    Added `rf_pal_update_input()` + `rf_pal_should_quit()` to PAL header.
+    CMake pkg-config SDL2 detection. Builds clean under -Werror; window opens,
+    keyboard responds, 60 Hz loop until quit. Next: K2 (real 2D rendering).
+- [ ] **Task K2**: Implement the first real 2D rendering path.
+  - Render an actual converted NCGR/NCLR/NSCR asset combination. Verify
+    palette handling, tile arrangement, scaling, and transparency against the
+    original asset.
+- [ ] **Task K3**: Reverse-engineer the map format.
+  - Investigate the 172 custom .map files and dynamically trace a new-game or
+    scene transition in melonDS. Identify the data needed to load an actual
+    location.
+- [ ] **Task K4**: Build the first playable scene.
+  - Combine map loading, graphics, keyboard movement, collision, and camera
+    behavior. Validate against melonDS.
 
 ## Notes
 
 - Each task should be completed in isolation
+- Deferred tasks (marked **DEFERRED**) are skipped by the "do the first
+  unchecked task" rule; current deferrals: G2, G3 (2026-12-26)
 - Update STATE.md after completing each task
 - Commit changes after each task completion
 - Keep analysis outputs in `analysis/reports/`

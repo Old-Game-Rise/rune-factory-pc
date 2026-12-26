@@ -1,6 +1,7 @@
 add_library(rf_pal STATIC 
     linux/pal_linux.c
     asset.c
+    sprite.c
 )
 target_include_directories(rf_pal PUBLIC ${PROJECT_SOURCE_DIR}/include)
 target_include_directories(rf_pal PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})

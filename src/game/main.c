@@ -11,6 +11,7 @@
 #include "core.h"
 #include "rf/pal.h"
 #include "asset.h"
+#include "sprite.h"
 
 #define RF_FRAME_PERIOD_NS (1000000000ull / 60) /* 60 Hz target */
 #define RF_WINDOW_WIDTH 256
@@ -58,13 +59,22 @@ int main(int argc, char **argv)
         return 1;
     }
 
-    printf("Task L2 Prototype: Scene state machine with visual feedback\n");
+    /* Create player sprite (red 16x16 rectangle at center) */
+    rf_sprite *player = rf_sprite_create(120, 88, 16, 16, 255, 50, 50);
+    if (!player) {
+        fprintf(stderr, "rf: failed to create player sprite\n");
+        free(render_buffer);
+        rf_asset_free(scene);
+        rf_pal_shutdown();
+        return 1;
+    }
+
+    printf("Task L3 Prototype: Scene machine + sprite overlay\n");
     printf("Controls:\n");
     printf("  Title state (blue): Press ENTER to go to Map\n");
-    printf("  Map state (camp_bg03): Press BACKSPACE to go to Title\n");
-    printf("  Other states: gray screen\n");
+    printf("  Map state (camp_bg03): Arrow keys = move red sprite, BACKSPACE = go to Title\n");
     printf("  ESC = quit\n");
-    printf("Current scene state will be shown in console debug output\n");
+    printf("Red square is the player sprite (16x16)\n");
 
     /* Main event loop */
     while (!rf_pal_should_quit()) {
@@ -73,12 +83,25 @@ int main(int argc, char **argv)
         /* Update input state */
         rf_pal_update_input();
 
-        /* Handle camera movement */
+        /* Handle camera movement and sprite movement */
         uint32_t keys = rf_pal_keys_held();
-        if (keys & RF_KEY_UP)    camera_y -= RF_CAMERA_SPEED;
-        if (keys & RF_KEY_DOWN)  camera_y += RF_CAMERA_SPEED;
-        if (keys & RF_KEY_LEFT)  camera_x -= RF_CAMERA_SPEED;
-        if (keys & RF_KEY_RIGHT) camera_x += RF_CAMERA_SPEED;
+        
+        /* Move player sprite with arrow keys */
+        int sprite_x, sprite_y;
+        rf_sprite_get_pos(player, &sprite_x, &sprite_y);
+        
+        if (keys & RF_KEY_UP)    sprite_y -= RF_CAMERA_SPEED;
+        if (keys & RF_KEY_DOWN)  sprite_y += RF_CAMERA_SPEED;
+        if (keys & RF_KEY_LEFT)  sprite_x -= RF_CAMERA_SPEED;
+        if (keys & RF_KEY_RIGHT) sprite_x += RF_CAMERA_SPEED;
+        
+        /* Clamp sprite to window bounds */
+        if (sprite_x < 0) sprite_x = 0;
+        if (sprite_y < 0) sprite_y = 0;
+        if (sprite_x > RF_WINDOW_WIDTH - 16) sprite_x = RF_WINDOW_WIDTH - 16;
+        if (sprite_y > RF_WINDOW_HEIGHT - 16) sprite_y = RF_WINDOW_HEIGHT - 16;
+        
+        rf_sprite_move(player, sprite_x, sprite_y);
 
         /* Clamp camera to map bounds */
         if (camera_x < 0) camera_x = 0;
@@ -121,6 +144,12 @@ int main(int argc, char **argv)
             rf_render_update_texture(gray_buffer, RF_WINDOW_WIDTH, RF_WINDOW_HEIGHT);
             free(gray_buffer);
         }
+        
+        /* Render sprites on top (only in map state) */
+        if (ctx.scene_state == 2) {
+            rf_sprite_render_all(render_buffer, RF_WINDOW_WIDTH, RF_WINDOW_HEIGHT);
+            rf_render_update_texture(render_buffer, RF_WINDOW_WIDTH, RF_WINDOW_HEIGHT);
+        }
 
         /* Present frame */
         rf_render_end();
@@ -130,6 +159,7 @@ int main(int argc, char **argv)
     }
 
     free(render_buffer);
+    rf_sprite_destroy(player);
     rf_asset_free(scene);
     rf_pal_shutdown();
     return 0;

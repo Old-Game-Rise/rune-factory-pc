@@ -291,8 +291,14 @@ static void scene_steady_handler_title(rf_game_context *ctx, int ramp_flag)
     }
     
     /* Exit condition: press START to go to map */
-    uint32_t keys = rf_pal_keys_pressed();
-    if (keys & RF_KEY_START) {
+    /* Use held state and track previous to detect edge */
+    static uint32_t prev_keys = 0;
+    uint32_t curr_keys = rf_pal_keys_held();
+    uint32_t newly_pressed = curr_keys & ~prev_keys;
+    prev_keys = curr_keys;
+    
+    if (newly_pressed & RF_KEY_START) {
+        printf("DEBUG: START pressed in title, transitioning to map\n");
         ctx->scene_next = SCENE_STATE_MAP;
         ctx->ramp_target = 0;
     }
@@ -307,8 +313,14 @@ static void scene_steady_handler_map(rf_game_context *ctx, int ramp_flag)
     }
     
     /* Exit condition: press SELECT to go to title */
-    uint32_t keys = rf_pal_keys_pressed();
-    if (keys & RF_KEY_SELECT) {
+    /* Use held state and track previous to detect edge */
+    static uint32_t prev_keys = 0;
+    uint32_t curr_keys = rf_pal_keys_held();
+    uint32_t newly_pressed = curr_keys & ~prev_keys;
+    prev_keys = curr_keys;
+    
+    if (newly_pressed & RF_KEY_SELECT) {
+        printf("DEBUG: SELECT pressed in map, transitioning to title\n");
         ctx->scene_next = SCENE_STATE_TITLE;
         ctx->ramp_target = 0;
     }

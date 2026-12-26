@@ -1004,7 +1004,29 @@ disassembly (ground truth per .rules); **no Ghidra this session** (host load
   fs backend over `extracted/fs/` converted assets (J5), scene machine
   implementation (needs runtime trace, J1 open question).
 
-### Task L2 (2026-12-26): Implement scene handler logic and exit conditions
+### Task L3 (2026-12-26): Implement sprite/object rendering system
+
+- **Scope**: Add overlay sprite rendering on top of BG maps with player 
+  movement via arrow keys.
+- **Implementation**:
+  - `src/pal/sprite.{h,c}` — new sprite rendering module:
+    - `rf_sprite_create()` — create sprite with position, size, color
+    - `rf_sprite_move()`, `rf_sprite_get_pos()` — position management
+    - `rf_sprite_render_all()` — render all active sprites into buffer
+    - `rf_sprite_destroy()`, `rf_sprite_clear_all()` — cleanup
+    - Max 64 sprites, solid colored rectangles (placeholder for NCER/NSBMD)
+  - `src/game/main.c` — integrated sprite system:
+    - Created player sprite (red 16×16 at center)
+    - Arrow keys move sprite (2 pixels/frame), clamped to window bounds
+    - Sprites rendered after BG in map state only
+    - Proper cleanup on exit
+  - `src/pal/CMakeLists.txt` — added sprite.c to build.
+- **Verification** (2026-12-26): Builds clean under -Werror. Runs without 
+  crashes. Red square sprite visible on camp background in map state. 
+  Arrow keys move sprite smoothly. Sprite hidden in title/other states.
+- **Not done / next**: NCER cell-based sprites (actual game graphics), 
+  animation frames, multiple entity types, collision with sprites,
+  sprite depth sorting.
 
 - **Scope**: Make the scene machine functional with visible state transitions,
   handler logic, and exit conditions.

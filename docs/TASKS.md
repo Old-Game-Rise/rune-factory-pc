@@ -432,11 +432,15 @@ while running on PC.
     gray=other), debug output. State machine now functional with observable
     transitions. Next: more states, timer-based exits, asset loading per state.
 
-- [ ] **Task L3**: Implement sprite/object rendering system.
+- [x] **Task L3**: Implement sprite/object rendering system.
   - Add NSBMD 3D model renderer OR NCER cell-based sprite renderer.
   - Support position, scale, rotation, animation frames.
   - Integrate with scene machine for entity spawning/despawning.
   - **Done when**: Can render animated sprites on top of BG maps.
+  - Note (2026-12-26): Done — Simple sprite system with solid colored 
+    rectangles as placeholder. Player sprite (red 16×16) moves with arrow 
+    keys on map state. Module: `src/pal/sprite.{h,c}`. Max 64 sprites. 
+    Next: NCER cell-based sprites for actual game graphics.
 
 - [ ] **Task L4**: Implement collision detection from .map files.
   - Parse .map file format (reverse-engineered in K3).

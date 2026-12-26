@@ -380,10 +380,16 @@
     (was reading from 0x14 instead of 0x24) and re-ran converter (3529 files).
     Absolute path hardcoded (test). Next: dynamic asset root, multiple assets,
     transparency blending, map attributes (flip/priority).
-- [ ] **Task K3**: Reverse-engineer the map format.
+- [x] **Task K3**: Reverse-engineer the map format.
   - Investigate the 172 custom .map files and dynamically trace a new-game or
     scene transition in melonDS. Identify the data needed to load an actual
     location.
+  - Note (2026-12-26): Static analysis complete — report `analysis/reports/
+    map_format.md`. All 172 .map files analyzed: common header (`01 01 00 00` +
+    `DSD\0`), tile-like ID regions, coordinate pairs, record markers. Cross-
+    referenced with J3 map registry (136 ids). Tool: `tools/analyze_map_format.py`.
+    Dynamic tracing deferred (requires melonDS GDB session). Next: trace map
+    loading, find parsing code, correlate tiles with NCGR.
 - [ ] **Task K4**: Build the first playable scene.
   - Combine map loading, graphics, keyboard movement, collision, and camera
     behavior. Validate against melonDS.

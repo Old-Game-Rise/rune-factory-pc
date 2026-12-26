@@ -1004,7 +1004,24 @@ disassembly (ground truth per .rules); **no Ghidra this session** (host load
   fs backend over `extracted/fs/` converted assets (J5), scene machine
   implementation (needs runtime trace, J1 open question).
 
-### Task K2 (2026-12-26): First real 2D rendering path
+### Task K3 (2026-12-26): Map format reverse-engineering
+
+- **Scope**: Investigate the 172 custom .map files; identify data needed to 
+  load an actual location. Static analysis only (dynamic tracing deferred).
+- **Analysis**:
+  - All 172 .map files share header: `01 01 00 00` magic + `DSD\0` marker at 0x08.
+  - Size range: 101KB - 1MB (avg 456KB).
+  - Found tile-like ID regions (values 0-1000) likely referencing NCGR tiles.
+  - Found coordinate pairs (x, y) in reasonable ranges (object/warp positions).
+  - Observed record markers at offset 0x34: `04 06 00 ff` / `04 04 00 01` patterns.
+  - Cross-referenced with J3 map registry (0x020425f8, 136 file_ids).
+- **Report**: `analysis/reports/map_format.md` — comprehensive static analysis
+  with confirmed findings, hypotheses, and open questions.
+- **Tool**: `tools/analyze_map_format.py` — reusable analysis script.
+- **Verification**: Script runs cleanly, report generated with evidence.
+- **Not done / next**: Dynamic tracing in melonDS (required for complete format
+  understanding), code cross-reference to find parsing functions, comparative
+  analysis of seasonal variants, tile ID correlation with NCGR files.
 
 - **Scope**: Render actual converted NCGR/NCLR/NSCR assets; verify palette,
   tile arrangement, and transparency against original asset.

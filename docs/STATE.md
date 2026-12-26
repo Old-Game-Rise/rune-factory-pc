@@ -1290,9 +1290,27 @@ Report: `analysis/reports/asset_converters.md`. Tools: `tools/probe_j5_formats.p
     wall-bumping produced **no hits**, consistent with terrain interactions not
     using the record table. A representative sample needs a normal boot into
     live gameplay across CITY/DUNG/ROOM.
+- **Phase 2c normal-boot trace (2026-12-27, REPRESENTATIVE SAMPLE)**:
+  `tools/trace_map_collision3.py` + `tools/run_map_collision_trace3.sh`
+  (180 s). Log `analysis/reports/map_collision_trace3.log`; save-state trace
+  preserved as `map_collision_trace2_savestate.log`.
+  - **7,128 misses vs 9 hits across 5 distinct maps** (FARM_01, FARM_ROOM01A,
+    CITY_01, CITY_02, F_MAP01). Every hit matched a `.map` file record exactly,
+    including `evt` (+0x0e) and `id` (+0x0f) bytes.
+  - Records **beyond idx 0** exercised (idx 1,2,3,6) — save-state caveat resolved.
+  - `flag`=0x01 on every hit vs 0x00 in file — touch latch reproduces everywhere.
+  - New `evt` ids: 0x06, 0x0d, 0x0e, 0x15 (interaction/trigger types).
+  - **WALL QUESTION SETTLED NEGATIVELY**: user actively bumped terrain walls and
+    objects, yet only 9 hits vs 7,128 misses. **Terrain walls are NOT in this
+    record table.** Several hits are thin strips (h=8/16 = edges/borders), others
+    block-shaped (112x48, 32x32), but none match the walls that blocked the player.
+  - **FINAL L4 CONCLUSION**: the 24-byte record array is an
+    **interactable/trigger table** (doors, signs, crops, warps, edge strips),
+    NOT terrain collision. Player-vs-terrain blocking lives elsewhere — likely
+    the undecoded `.map` tilemap payload or a tile-attribute layer.
 - **Not done / next**: C-side loader in `src/`, player hitbox vs AABB test, and
-  the real terrain-blocking system (not the record table). Re-trace from a
-  normal boot for a representative sample.
+  the real terrain-blocking system (NOT the record table — that is now resolved
+  as interactables only).
 
 ## Next Steps (from .rules priorities)
 

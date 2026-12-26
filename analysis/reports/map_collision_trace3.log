@@ -1,0 +1,38 @@
+[   0.00s] attached; RESULT_CHECK@0x02021690 (cmp r0,#0)  HIT_TEST@0x02042a90
+[   0.00s] tracing up to 180s
+[   0.00s] >>> NORMAL BOOT: start a new game / load from the in-game menu, then
+[   0.00s] >>> walk through several areas (farm, town, dungeon) and bump into walls,
+[   0.00s] >>> objects, doors, and crops. Every distinct record hit is logged.
+[  14.61s] hit-test entry #1
+[  14.61s] --- summary: 0 distinct records, 0 hits, 1 misses ---
+[  14.62s] hit-test entry #2
+[  14.63s] hit-test entry #3
+[  25.10s] HIT #1  ptr=0x022c9db6  type=0xff x=632 y=424 w=56 h=40 evt=0x00 id=0x00 flag=0x01  (contact #1)
+[  25.10s]    NEW record: raw=00 ff 00 00 00 00 78 02 a8 01 38 00 28 00 00 00 94 02 80 01 00 01 00 00
+[  34.96s] hit-test entry #1000
+[  44.63s] --- summary: 1 distinct records, 1 hits, 1578 misses ---
+[  51.63s] hit-test entry #2000
+[  51.65s] HIT #2  ptr=0x022c9dce  type=0xff x=424 y=0 w=80 h=16 evt=0x0d id=0x00 flag=0x01  (contact #1)
+[  51.65s]    NEW record: raw=01 ff 00 00 00 00 a8 01 00 00 50 00 10 00 0d 00 d0 01 38 00 04 01 00 00
+[  56.05s] HIT #3  ptr=0x022c9db6  type=0xff x=664 y=184 w=232 h=8 evt=0x00 id=0x01 flag=0x01  (contact #1)
+[  56.05s]    NEW record: raw=00 ff 00 00 00 00 98 02 b8 00 e8 00 08 00 00 01 08 03 a8 00 00 01 00 00
+[  62.71s] HIT #4  ptr=0x022c9dfe  type=0xff x=440 y=656 w=48 h=16 evt=0x06 id=0x00 flag=0x01  (contact #1)
+[  62.71s]    NEW record: raw=03 ff 00 00 00 00 b8 01 90 02 30 00 10 00 06 00 d0 01 60 02 00 01 00 00
+[  74.63s] --- summary: 4 distinct records, 4 hits, 2975 misses ---
+[  74.98s] hit-test entry #3000
+[  83.53s] HIT #5  ptr=0x022c9db6  type=0xff x=296 y=0 w=56 h=16 evt=0x00 id=0x03 flag=0x01  (contact #1)
+[  83.53s]    NEW record: raw=00 ff 00 00 00 00 28 01 00 00 38 00 10 00 00 03 44 01 40 00 04 01 00 00
+[  97.25s] hit-test entry #4000
+[ 104.65s] --- summary: 5 distinct records, 5 hits, 4439 misses ---
+[ 105.10s] HIT #6  ptr=0x022c9dce  type=0xff x=424 y=0 w=80 h=16 evt=0x0d id=0x00 flag=0x01  (contact #2)
+[ 122.43s] hit-test entry #5000
+[ 129.11s] HIT #7  ptr=0x022c9de6  type=0xff x=720 y=64 w=112 h=48 evt=0x0e id=0x01 flag=0x01  (contact #1)
+[ 129.11s]    NEW record: raw=02 ff 00 00 00 00 d0 02 40 00 70 00 30 00 0e 01 08 03 88 00 04 01 00 00
+[ 134.66s] --- summary: 6 distinct records, 7 hits, 5661 misses ---
+[ 140.21s] hit-test entry #6000
+[ 157.23s] HIT #8  ptr=0x022c9db6  type=0xff x=64 y=184 w=96 h=8 evt=0x0d id=0x01 flag=0x01  (contact #1)
+[ 157.23s]    NEW record: raw=00 ff 00 00 00 00 40 00 b8 00 60 00 08 00 0d 01 78 00 a8 00 00 01 00 00
+[ 160.28s] hit-test entry #7000
+[ 164.68s] --- summary: 7 distinct records, 8 hits, 7128 misses ---
+[ 172.65s] HIT #9  ptr=0x022c9e46  type=0x01 x=432 y=96 w=32 h=32 evt=0x15 id=0x00 flag=0x01  (contact #1)
+[ 172.65s]    NEW record: raw=06 01 b0 01 50 00 b0 01 60 00 20 00 20 00 15 00 c0 01 98 00 04 01 00 00

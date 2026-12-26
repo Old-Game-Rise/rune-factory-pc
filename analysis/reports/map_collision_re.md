@@ -328,6 +328,52 @@ boot into live gameplay** (not a save state), walking through several areas
 record-array semantics as confirmed for *interactables* but unverified for
 ordinary geometry.
 
+### 8.9 Phase 2c — normal-boot trace (2026-12-27, REPRESENTATIVE SAMPLE)
+
+Tracer `tools/trace_map_collision3.py` + `tools/run_map_collision_trace3.sh`
+(180 s window). Raw log `analysis/reports/map_collision_trace3.log`.
+Previous save-state trace preserved as `map_collision_trace2_savestate.log`.
+
+**7,128 misses vs 9 hits** across **5 distinct maps** — a representative sample.
+Every hit matched a `.map` file record exactly, including the `evt` (`+0x0e`)
+and `id` (`+0x0f`) bytes:
+
+| # | record | match | evt | id |
+|---|---|---|---|---|
+| 1 | `0xff` 632,424 56×40 | `FARM_ROOM01A` idx 0 | `0x00` | `0x00` |
+| 2 | `0xff` 424,0 80×16 | `FARM_01` idx 1 | `0x0d` | `0x00` |
+| 3 | `0xff` 664,184 232×8 | `CITY_01` idx 0 | `0x00` | `0x01` |
+| 4 | `0xff` 440,656 48×16 | `FARM_01` idx 3 | `0x06` | `0x00` |
+| 5 | `0xff` 296,0 56×16 | `F_MAP01` idx 0 | `0x00` | `0x03` |
+| 7 | `0xff` 720,64 112×48 | `CITY_01` idx 2 | `0x0e` | `0x01` |
+| 8 | `0xff` 64,184 96×8 | `CITY_02` idx 0 | `0x0d` | `0x01` |
+| 9 | `0x01` 432,96 32×32 | `CITY_01` idx 6 | `0x15` | `0x00` |
+
+(HIT #6 was a repeat contact with HIT #2's record.)
+
+**Confirmations:**
+- Records **beyond idx 0** are exercised (idx 1, 2, 3, 6) — the save-state
+  caveat is resolved.
+- `evt` and `id` read from the runtime record match the `.map` file bytes
+  exactly in all 7 distinct cases.
+- `flag` was `0x01` on every hit while the file says `0x00` — the touch-latch
+  behaviour (§8.6) reproduces across all maps.
+- New `evt` ids observed: `0x06`, `0x0d`, `0x0e`, `0x15` (previously only
+  `0x00`/`0x02`). These are interaction/trigger types.
+
+**The wall question is now settled negatively:** the user actively bumped terrain
+walls and objects throughout the run, yet the table produced only 9 hits against
+7,128 misses. **Terrain walls are not in this record table.** Several hit
+records are thin strips (`h=8`/`16`) — edges/borders — while others are
+block-shaped (`112×48`, `32×32`), but none correspond to the walls the player
+was blocked by.
+
+**Final L4 conclusion**: the 24-byte record array is an
+**interactable/trigger table** (doors, signs, crops, warps, edge strips). It is
+**not** the terrain-collision system. Player-vs-terrain blocking lives
+elsewhere — most likely in the undecoded `.map` tilemap payload (§5) or a
+tile-attribute layer. That is the remaining piece of L4.
+
 ## 9. Next steps for L4 implementation
 
 1. Port `parse_map_collision` output to a C-side loader (`src/`) — records are

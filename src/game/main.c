@@ -67,6 +67,8 @@ int main(int argc, char **argv)
     while (!rf_pal_should_quit()) {
         /* Update input state */
         rf_pal_update_input();
+        /* Update input state */
+        rf_pal_update_input();
 
         /* Handle camera movement */
         uint32_t keys = rf_pal_keys_held();

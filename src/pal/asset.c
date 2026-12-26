@@ -322,12 +322,12 @@ bool rf_asset_render(rf_asset_scene *scene, uint8_t *buffer, size_t width, size_
         return false;
     }
     
-    /* Clear buffer to transparent */
+    /* Clear buffer to opaque black */
     for (size_t i = 0; i < width * height; i++) {
         buffer[i * 4 + 0] = 0; /* R */
         buffer[i * 4 + 1] = 0; /* G */
         buffer[i * 4 + 2] = 0; /* B */
-        buffer[i * 4 + 3] = 255; /* A */
+        buffer[i * 4 + 3] = 255; /* A - opaque */
     }
     
     /* Render each tile in the map */
@@ -351,6 +351,7 @@ bool rf_asset_render(rf_asset_scene *scene, uint8_t *buffer, size_t width, size_
                         uint32_t color = scene->colors[color_idx];
                         size_t buf_offset = (buf_y * width + buf_x) * 4;
                         
+                        /* Write as RGBA (little-endian) */
                         buffer[buf_offset + 0] = (color >> 0) & 0xFF;  /* R */
                         buffer[buf_offset + 1] = (color >> 8) & 0xFF;  /* G */
                         buffer[buf_offset + 2] = (color >> 16) & 0xFF; /* B */

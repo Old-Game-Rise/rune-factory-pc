@@ -55,10 +55,10 @@ bool rf_pal_init(char *err, size_t err_size)
         return false;
     }
 
-    /* Create a texture for the back buffer (RGBA8) */
+    /* Create a texture for the back buffer (RGBA8, little-endian) */
     g_texture = SDL_CreateTexture(
         g_renderer,
-        SDL_PIXELFORMAT_ARGB8888,
+        SDL_PIXELFORMAT_ABGR8888, /* RGBA in memory on little-endian */
         SDL_TEXTUREACCESS_STREAMING,
         256, 192);
 

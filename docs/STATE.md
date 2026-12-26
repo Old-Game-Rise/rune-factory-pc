@@ -1004,7 +1004,40 @@ disassembly (ground truth per .rules); **no Ghidra this session** (host load
   fs backend over `extracted/fs/` converted assets (J5), scene machine
   implementation (needs runtime trace, J1 open question).
 
-### Task K4 (2026-12-26): First playable scene prototype
+### Task K5 (2026-12-26): Port scene state machine from ROM
+
+- **Scope**: Port the 11-state scene machine from ROM 0x02024024 to C.
+  Two-phase machine (ramp/steady) with blend ramp counters.
+- **Implementation**:
+  - `src/core/scene_machine.c` — new file implementing the scene machine.
+    - 11 states defined: idle(0), title(1), map(2), menu(3), battle(4),
+      title_alt(5), cutscene(6), empty(7), default(8), menu_alt(9), special(10).
+    - Ramp phase: transition handlers when scene_state != scene_next.
+    - Steady phase: per-frame handlers when scene_state == scene_next.
+    - Blend ramp: moves ramp_current toward ramp_target by ±1 per frame.
+    - Shared teardown block for states 3/4/6/9 (stub).
+    - Handler stubs for all 11 states (ramp + steady phases).
+  - `src/core/core.c` — updated init to start in state 0, transition to 
+    state 2 (map). Added debug output.
+  - `src/core/CMakeLists.txt` — added scene_machine.c to build.
+- **State meanings** (HYPOTHESIS based on handler patterns from J1 report):
+  - 0 = idle/unknown
+  - 1 = title screen / intro (screen setup)
+  - 2 = main game / map mode (complex initialization)
+  - 3 = menu/pause (teardown)
+  - 4 = battle/combat (teardown)
+  - 5 = similar to 1 (different global)
+  - 6 = cutscene/event (teardown)
+  - 7 = empty handler
+  - 8 = default/fallback
+  - 9 = similar to 3
+  - 10 = special
+- **Verification** (2026-12-26): Builds clean under -Werror, runs without 
+  crashes. Scene machine initializes correctly (state 0 → transition to 2).
+  Handlers are stubs but structure is correct.
+- **Not done / next**: Implement actual handler logic (screen setup, asset 
+  loading, exit conditions), wire to PAL for platform-specific operations, 
+  test state transitions with real game flow.
 
 - **Scope**: Combine map loading, graphics, keyboard movement, and camera 
   behavior into a working interactive prototype. Simplified scope: no collision,

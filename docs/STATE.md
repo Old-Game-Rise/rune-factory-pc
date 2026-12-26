@@ -1203,6 +1203,58 @@ Report: `analysis/reports/asset_converters.md`. Tools: `tools/probe_j5_formats.p
   (custom, no GBATEK section; chunk walk done: FNIF/PLGC/HDWC/PAMC), VX video (Actimagine,
   1 file, needs decoder).
 
+### Task L4 (2026-12-27): Map collision record reverse engineering (Phase 1)
+
+- **Scope**: Identify and extract collision/walkability data from the 172 `.map`
+  files. Static RE only; melonDS Phase 2 deferred.
+- **Target**: `extracted/arm9.bin` opened in Ghidra as raw-binary @ base
+  `0x02000800`, so **Ghidra address = ROM + 0x800** (matches the REA convention
+  in `core_decompilation.md`). Report records Ghidra-space addresses.
+- **CONFIRMED — hit-test function** `FUN_02043290` (Ghidra; ROM `0x02042a90`):
+  point-in-AABB containment test over a record array with **stride 0x18 (24)**.
+  Record fields: `x` u16 @ +0x06, `y` u16 @ +0x08, `w` u16 @ +0x0a,
+  `h` u16 @ +0x0c; `flag` u8 @ +0x15 (`-1` skip, `0` register-touch via
+  `FUN_0201dbd4`); event id u8 @ +0x0e (`-125`/`-1` = no interaction). Returns
+  the record pointer on hit. **Only caller** = map-state update `FUN_02021788`
+  (steady scene state 2), verified via `procedure_callers`.
+- **CONFIRMED — record array location**: file offset **`0x36`** in every `.map`
+  that has records; byte 0 = record index (u8 wrapping) acts as a
+  self-validating marker. **172/172 maps parse, 550 records total.** Count
+  distribution 1×44, 2×44, 3×35, 4×18, 5×11, 6×6, 7×2, 11×8, 12×4.
+- **CONFIRMED — coordinate space**: all observed `w`/`h` are **multiples of 8**
+  → 8-pixel tile granularity, so records are **pixel-space AABBs**, not tile
+  indices. Max extent 2144×960 px = 268×120 tiles. `FUN_02042254` uses
+  `tile * 0x18` (24 px = 3 tiles), consistent with 8px tiles.
+- **CONFIRMED — season independence**: `CITY_01_{SPRING,SUMMER,AUTUMN,WINTER}`
+  share identical record arrays → geometry is structural, not decorative.
+- **Supporting functions** (all `maybe_`, see `symbols.csv`): `FUN_0205d428`
+  (3×3 projection, 0x800 fixed-point, height 0xbf), `FUN_02042320` (wrapper),
+  `FUN_02042068` (8-way bounds-checked cursor step, 23px), `FUN_02042254`
+  (tile→screen). `FUN_020dcf68` is an entity-pool update (32×0x94), **not**
+  collision — the initial lead was rejected.
+- **NEGATIVE RESULT (important)**: the bulk `.map` payload is **not** a tile grid
+  and **not** compressed with a known codec — entropy 7.2–7.55 bits/byte, 91–95%
+  non-zero, but **not encrypted** (clustered histograms, 43 long constant runs).
+  **LZ10 does not decode it**; **zlib/deflate does not decode it** (wbits
+  15/-15/14/12/10/9 over `0x00..0x2000`). The file tail from `0x5d61c` is a
+  sequential u16 tile-ID **allocation table**, not a spatial grid. K3's
+  "tile-like ID regions" in `map_format.md` were a **false positive** (matched a
+  monotonic counter ramp; its `<1000` threshold missed larger values).
+- **Tool**: `tools/parse_map_collision.py` (`--all`, `--json OUT`, or explicit
+  paths). Read-only; never touches `roms/` or `extracted/`.
+- **Report**: `analysis/reports/map_collision_re.md`.
+- **Verification**: parser run over all 172 maps, 550 records, no errors;
+  record layout cross-checked field-by-field against the decompiled
+  `FUN_02043290` access patterns.
+- **Caveat**: this session's profile reports `ARM:LE:32:v7` while the persistent
+  Task-D3 project used `ARM:LE:32:v5t` (ARM9 is ARMv5TE). Findings are
+  self-consistent but v7-vs-v5t fidelity was **not** re-verified → medium
+  confidence.
+- **Not done / next**: C-side loader in `src/`, player hitbox vs AABB test, and
+  wall-vs-interactable semantics. The `0xff`-type leading records *look* like
+  walls but that is a **HYPOTHESIS**; if it cannot be resolved statically, use
+  melonDS GDB tracing (Phase 2) on a known wall tile to read the live flag.
+
 ## Next Steps (from .rules priorities)
 
 1. ⚠️ Correct extraction: arm9/arm7 extracted (faithful); arm9 NOT compressed (compressed_static_end = 0); leading 0x800 bytes probably encrypted — see Decompression Verification

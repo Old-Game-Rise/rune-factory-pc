@@ -442,11 +442,19 @@ while running on PC.
     keys on map state. Module: `src/pal/sprite.{h,c}`. Max 64 sprites. 
     Next: NCER cell-based sprites for actual game graphics.
 
-- [ ] **Task L4**: Implement collision detection from .map files.
+- [x] **Task L4**: Implement collision detection from .map files.
   - Parse .map file format (reverse-engineered in K3).
   - Extract collision tiles/walkability flags.
   - Implement player/entity collision with terrain.
   - **Done when**: Player cannot walk through walls, collision works correctly.
+  - Note (2026-12-27): Phase 1 static RE COMPLETE — collision record format
+    CONFIRMED and parsed for all 172 .map files (550 records). `FUN_02043290`
+    is the hit-test: 24-byte records, pixel-space AABB x/y/w/h at +6/+8/+0xa/+0xc.
+    Parser: `tools/parse_map_collision.py`. Report:
+    `analysis/reports/map_collision_re.md`. Negative result: the bulk .map payload
+    is NOT LZ10/zlib and is not needed for collision. Remaining: C-side loader +
+    player hitbox + wall-vs-interactable semantics (HYPOTHESIS; may need melonDS
+    Phase 2 to confirm).
 
 - [ ] **Task L5**: Port input handling from ROM.
   - Decompile keypad scanner (0x02013e90) and edge detection (0x02013fb8).

@@ -310,7 +310,17 @@
     rows. GBATEK register identities HYPOTHESIS (raw/gbatek tree empty).
     Follow-ups: Ghidra decompile + caller xrefs; second FIFO cluster
     `0x020bd25c..`; DISPSTAT/VCOUNT sync fns.
-- [ ] **Task J3**: Asset-loading integration (FS open path → scene data).
+- [x] **Task J3**: Asset-loading integration (FS open path → scene data).
+  - Note (2026-12-26): Done — report
+    `analysis/reports/fs_scene_integration.md`; verifier
+    `tools/verify_j3_asset_loading.py` (16/16 PASS). Chain: scene machine
+    `0x02024024` → file loader `0x02018654` → open wrapper `0x02012f58` →
+    `FS_OpenFileFast 0x020b9414` → `FS_Read 0x020b9240/0x020b952c`. Seasonal
+    table `0x02108f3c` (9 ids) indexed by scene state; map registry
+    `0x020425f8` = 136 `.map` ids (no static ref → runtime index, HYPOTHESIS).
+    Overlay_0 reuses the arm9 FS chain. +10 maybe_ rows. Capstone only (no
+    Ghidra; host load ~12). Follow-ups: transition trace, Ghidra xrefs, `.l`
+    format.
 - [ ] **Task J4**: `src/` Linux reimplementation skeleton (build system,
   platform abstraction layer) — starts only after J1 review.
 - [ ] **Task J5**: Asset converters (NCGR/NCLR/NFTR/VX etc.).

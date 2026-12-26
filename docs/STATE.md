@@ -939,6 +939,42 @@ accesses to a watched NDS IO set → **708 hits** (L2=115, LP=319, BD=274;
   spec cross-check. Ghidra decompilation + caller xrefs for J2 functions are
   the main follow-up (links input → scene handlers from J1).
 
+### Task J3 (2026-12-26): Asset-loading integration (FS open path → scene data)
+
+Report: `analysis/reports/fs_scene_integration.md`. Method: capstone raw-byte
+disassembly (ground truth per .rules); **no Ghidra this session** (host load
+~12, deferred per J2). Verification script `tools/verify_j3_asset_loading.py`
+(**16/16 PASS**). Addresses are ROM/runtime (file offset = addr − 0x02000000).
+
+- **FS library** (I6a recap, re-verified): `FS_InitFile 0x020b9714`,
+  `FS_OpenFileFast 0x020b9414`, `FS_Read` trampoline `0x020b9240` → body
+  `0x020b952c` → `FSi_SendCommand 0x020b8c04` + poll `0x020b92ac`; FS_FILE
+  fields +0xC stat / +0x24 size / +0x28 end / +0x2C pos.
+- **Open wrapper `0x02012f58`** (CONFIRMED): close-if-open →
+  `FS_OpenFileFast(file, archive 0x02122790, *r1=file_id)`; increments open
+  counter `0x0212278c`; **22 asset-loader callers**. Close wrapper `0x02012f24`.
+- **Scene-data file loader `0x02018654`** (CONFIRMED chain): InitFile →
+  wrapper → FS_Read → close; **53 callers incl. 3 from the scene machine**
+  (`0x020240b0/0x02024114/0x0202425c`) — the static scene→asset bridge. file_id
+  source `*(sp+0x5c)` frame slot = HYPOTHESIS.
+- **Scene-state → file_id tables**: seasonal object table `0x02108f3c` (9 ids:
+  obj_season01..04 + obj_weather01..05.NCLR) indexed by season/weather byte at
+  `0x02043868` (CONFIRMED). **Map registry `0x020425f8..0x02042818` = 136
+  contiguous u32 file_ids, all resolving to `.map` manifest files** (FARM/
+  MHOUSE/F_MAP/CITY/ROOM/DUNG, seasonal variants adjacent); **no static ref**
+  anywhere (arm9/overlay/arm7) → runtime-computed index, consumer HYPOTHESIS.
+- **Overlay_0** uses the same arm9 FS chain (InitFile ×7, wrapper ×1, FS_Read
+  ×14, OpenDirect ×2, Open ×4); loader `0x022dfa48` loads object graphics
+  (obj_wait01_256.NCLR id 4801). Overlay path strings use a `.l` suffix
+  (`char/jtMain.nce.l`) — lazy/compressed-load variant, HYPOTHESIS (I3 found no
+  file-level compression, so `.l` ≠ compression).
+- symbols.csv: +10 `maybe_` rows (medium max). Dumps embedded in report; no
+  separate log files. No Ghidra renames (rule 8).
+- **Caveat**: scene-map loading itself not dynamically traced (needs a
+  new-game/transition run); the chain above is a static reconstruction, with the
+  title-screen open half already confirmed by I6b. Follow-ups: transition trace,
+  Ghidra xrefs for `0x02018654`/`0x02012f58`/`0x02043868`, `.l` format resolution.
+
 ## Next Steps (from .rules priorities)
 
 1. ⚠️ Correct extraction: arm9/arm7 extracted (faithful); arm9 NOT compressed (compressed_static_end = 0); leading 0x800 bytes probably encrypted — see Decompression Verification

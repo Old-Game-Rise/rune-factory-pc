@@ -123,8 +123,9 @@ def parse_nscr(data):
     width = struct.unpack_from("<H", data, 0x18)[0]
     height = struct.unpack_from("<H", data, 0x1A)[0]
     screen_data_size = struct.unpack_from("<I", data, 0x20)[0]
-    # Screen data at NRCS+0x14
-    sd_start = 0x14
+    # Screen data at NRCS+0x14, but NRCS starts at file offset 0x10
+    # So actual map data is at file offset 0x10 + 0x14 = 0x24
+    sd_start = 0x24
     sd_end = min(sd_start + screen_data_size, len(data))
     entries = []
     for i in range(sd_start, sd_end, 2):

@@ -376,9 +376,10 @@
     cJSON loads NCGR tiles + NCLR palette + NSCR map. `rf_asset_render()`
     composites 8×8 tiles from map grid into RGBA8 buffer. SDL texture update
     via `rf_render_update_texture()`. Test: 10th_logo (256×192, 768 tiles,
-    256 colors) renders correctly at 60 Hz. Absolute path hardcoded (test).
-    Next: dynamic asset root, multiple assets, transparency blending,
-    map attributes (flip/priority).
+    256 colors) renders correctly at 60 Hz. Fixed J5 NSCR converter offset bug
+    (was reading from 0x14 instead of 0x24) and re-ran converter (3529 files).
+    Absolute path hardcoded (test). Next: dynamic asset root, multiple assets,
+    transparency blending, map attributes (flip/priority).
 - [ ] **Task K3**: Reverse-engineer the map format.
   - Investigate the 172 custom .map files and dynamically trace a new-game or
     scene transition in melonDS. Identify the data needed to load an actual

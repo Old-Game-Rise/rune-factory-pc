@@ -1021,6 +1021,10 @@ disassembly (ground truth per .rules); **no Ghidra this session** (host load
   - `src/game/main.c` — loads 10th anniversary logo asset (256×192, 768
     tiles, 256 colors) and renders it every frame.
   - `src/pal/CMakeLists.txt` — added cJSON dependency via pkg-config.
+- **Bug fix (2026-12-26)**: J5 NSCR converter had offset bug — was reading
+  map data from file offset 0x14 (inside NRCS header) instead of 0x24
+  (NRCS start + 0x14). Fixed `tools/convert_nitro_assets.py` and re-ran
+  converter (3529 files, 0 errors). Verified JSON now matches raw NSCR bytes.
 - **Test asset**: `converted/10th_logo` — 256×192 screen, 32×24 tile grid,
   768 tiles (4bpp), 256-color BGR555 palette. Verified against ROM bytes
   in J5 report.

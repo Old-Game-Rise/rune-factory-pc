@@ -394,11 +394,12 @@
   - Combine map loading, graphics, keyboard movement, collision, and camera
     behavior. Validate against melonDS.
   - Note (2026-12-26): Prototype complete — simplified scope (no collision/
-    objects/warps). Renders camp_bg02 map (256×192) with camera system. Added
+    objects/warps). Renders camp_bg03 map (256×192) with actual colors. Added
     camera_x/y params to `rf_asset_render()` with viewport clipping. Initially
-    tried ed_bg but it was "The End" screen. camp_bg02 fits window exactly (demo
-    mode, limited panning). Validates full asset→render→input pipeline. Next:
-    collision, objects, .map parsing, warps.
+    tried camp_bg02 (blank palette) and ed_bg ("The End" screen). Found 14
+    complete asset sets with colors; camp_bg03 chosen. Map fits window exactly
+    (demo mode). Validates full asset→render→input pipeline. Next: collision,
+    objects, .map parsing, warps.
 
 ## Notes
 

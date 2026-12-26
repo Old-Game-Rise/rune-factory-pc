@@ -35,10 +35,10 @@ int main(int argc, char **argv)
         return 1;
     }
 
-    /* Load camp_bg02 asset set (256x192 map, proper gameplay background) */
-    rf_asset_scene *scene = rf_asset_load("/home/gigabyte/Projects/rune-factory-pc/converted/camp_bg02");
+    /* Load camp_bg03 asset set (256x192 map with actual colors) */
+    rf_asset_scene *scene = rf_asset_load("/home/gigabyte/Projects/rune-factory-pc/converted/camp_bg03");
     if (!scene) {
-        fprintf(stderr, "rf: failed to load camp_bg02 asset\n");
+        fprintf(stderr, "rf: failed to load camp_bg03 asset\n");
         rf_pal_shutdown();
         return 1;
     }
@@ -58,7 +58,7 @@ int main(int argc, char **argv)
         return 1;
     }
 
-    printf("Task K4 Prototype: camp_bg02 map with camera panning\n");
+    printf("Task K4 Prototype: camp_bg03 map with camera panning\n");
     printf("Controls: Arrow keys = move camera, ESC = quit\n");
     printf("Map size: %dx%d pixels, Window: %dx%d\n", map_width, map_height, RF_WINDOW_WIDTH, RF_WINDOW_HEIGHT);
     printf("Note: Map fits window exactly - no panning possible (demo mode)\n");

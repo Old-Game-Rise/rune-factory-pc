@@ -1010,18 +1010,20 @@ disassembly (ground truth per .rules); **no Ghidra this session** (host load
   behavior into a working interactive prototype. Simplified scope: no collision,
   no objects, no warps — just camera-controlled map rendering.
 - **Implementation**:
-  - `src/game/main.c` — replaced logo test with camp_bg02 map (256×192 pixels,
-    proper gameplay background). Added camera system with arrow key panning
-    (2 pixels/frame), clamped to map bounds. Note: camp_bg02 fits window exactly,
-    so panning is limited (demo mode).
+  - `src/game/main.c` — renders camp_bg03 map (256×192 pixels with actual 
+    colors). Added camera system with arrow key panning (2 pixels/frame), 
+    clamped to map bounds. Note: camp_bg03 fits window exactly, so panning 
+    is limited (demo mode).
   - `src/pal/asset.{h,c}` — added camera_x/camera_y parameters to
     `rf_asset_render()`. Renderer now supports viewport clipping: only draws
     tiles/pixels within the window bounds, accounting for camera offset.
   - Controls: Arrow keys = move camera, ESC = quit.
-- **Test asset**: `converted/camp_bg02` — complete NSCR+NCGR+NCLR set verified.
-  Initially tried ed_bg but it was the "The End" screen, not gameplay.
+- **Test asset**: `converted/camp_bg03` — complete NSCR+NCGR+NCLR set with 
+  actual colors (first color = [49,255,255]). Initially tried camp_bg02 but 
+  it had a blank/black palette. Found 14 complete asset sets with colors; 
+  camp_bg03 chosen as representative gameplay background.
 - **Verification** (2026-12-26): Builds clean, runs at 60 Hz, displays camp
-  background correctly. Console confirms asset load and control scheme.
+  background with correct colors. Console confirms asset load and control scheme.
 - **Not done / next**: Collision detection, object sprites, warp transitions,
   .map file parsing, audio, save/load. This is a proof-of-concept validating
   the full asset→render→input pipeline.

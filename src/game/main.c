@@ -1,8 +1,8 @@
 /*
- * Entry point — Task J4 skeleton + Task K1 event loop + Task K2 rendering.
+ * Entry point — Task K4: First playable scene prototype.
  *
- * Mirrors the NDS main loop structure (J1: ROM 0x02001368):
- *   init -> load assets -> loop { poll events; frame tick; render; present } -> shutdown
+ * Renders a BG map (ed_bg) with camera panning via arrow keys.
+ * Demonstrates: asset loading, rendering, input, camera system.
  */
 #include <stdio.h>
 #include <stdlib.h>
@@ -15,6 +15,7 @@
 #define RF_FRAME_PERIOD_NS (1000000000ull / 60) /* 60 Hz target */
 #define RF_WINDOW_WIDTH 256
 #define RF_WINDOW_HEIGHT 192
+#define RF_CAMERA_SPEED 2 /* pixels per frame */
 
 int main(int argc, char **argv)
 {
@@ -34,16 +35,21 @@ int main(int argc, char **argv)
         return 1;
     }
 
-    /* Load the 10th anniversary logo as a test asset.
-     * Use absolute path to the converted assets directory. */
-    rf_asset_scene *scene = rf_asset_load("/home/gigabyte/Projects/rune-factory-pc/converted/10th_logo");
+    /* Load the ed_bg asset set (256x256 map, 768 tiles, 256 colors) */
+    rf_asset_scene *scene = rf_asset_load("/home/gigabyte/Projects/rune-factory-pc/converted/ed_bg");
     if (!scene) {
-        fprintf(stderr, "rf: failed to load test asset (10th_logo)\n");
+        fprintf(stderr, "rf: failed to load ed_bg asset\n");
         rf_pal_shutdown();
         return 1;
     }
 
-    /* Allocate render buffer */
+    /* Camera position (in pixels) */
+    int camera_x = 0;
+    int camera_y = 0;
+    int map_width = 256;  /* ed_bg is 256x256 */
+    int map_height = 256;
+
+    /* Allocate render buffer (window size) */
     uint8_t *render_buffer = (uint8_t *)malloc(RF_WINDOW_WIDTH * RF_WINDOW_HEIGHT * 4);
     if (!render_buffer) {
         fprintf(stderr, "rf: failed to allocate render buffer\n");
@@ -52,27 +58,43 @@ int main(int argc, char **argv)
         return 1;
     }
 
-    /* Main event loop — runs until user quits (window close or ESC key) */
+    printf("Task K4 Prototype: ed_bg map with camera panning\n");
+    printf("Controls: Arrow keys = move camera, ESC = quit\n");
+    printf("Map size: %dx%d pixels, Window: %dx%d\n", map_width, map_height, RF_WINDOW_WIDTH, RF_WINDOW_HEIGHT);
+
+    /* Main event loop */
     while (!rf_pal_should_quit()) {
-        /* Update input state from platform events */
+        /* Update input state */
         rf_pal_update_input();
 
-        /* Begin frame (clears to dark gray) */
+        /* Handle camera movement */
+        uint32_t keys = rf_pal_keys_held();
+        if (keys & RF_KEY_UP)    camera_y -= RF_CAMERA_SPEED;
+        if (keys & RF_KEY_DOWN)  camera_y += RF_CAMERA_SPEED;
+        if (keys & RF_KEY_LEFT)  camera_x -= RF_CAMERA_SPEED;
+        if (keys & RF_KEY_RIGHT) camera_x += RF_CAMERA_SPEED;
+
+        /* Clamp camera to map bounds */
+        if (camera_x < 0) camera_x = 0;
+        if (camera_y < 0) camera_y = 0;
+        if (camera_x > map_width - RF_WINDOW_WIDTH) camera_x = map_width - RF_WINDOW_WIDTH;
+        if (camera_y > map_height - RF_WINDOW_HEIGHT) camera_y = map_height - RF_WINDOW_HEIGHT;
+
+        /* Begin frame */
         rf_render_begin(0x20, 0x20, 0x20);
 
         /* Game logic tick */
         rf_game_tick(&ctx);
 
-        /* Render asset into buffer */
-        if (rf_asset_render(scene, render_buffer, RF_WINDOW_WIDTH, RF_WINDOW_HEIGHT)) {
-            /* Update SDL texture with the rendered buffer */
+        /* Render asset with camera offset */
+        if (rf_asset_render(scene, render_buffer, RF_WINDOW_WIDTH, RF_WINDOW_HEIGHT, camera_x, camera_y)) {
             rf_render_update_texture(render_buffer, RF_WINDOW_WIDTH, RF_WINDOW_HEIGHT);
         }
 
         /* Present frame */
         rf_render_end();
 
-        /* Wait for next frame boundary */
+        /* Wait for next frame */
         rf_pal_wait_frame(RF_FRAME_PERIOD_NS);
     }
 

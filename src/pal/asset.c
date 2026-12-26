@@ -316,9 +316,9 @@ void rf_asset_free(rf_asset_scene *scene)
     free(scene);
 }
 
-bool rf_asset_render(rf_asset_scene *scene, uint8_t *buffer, size_t width, size_t height)
+bool rf_asset_render(rf_asset_scene *scene, uint8_t *buffer, size_t width, size_t height, int camera_x, int camera_y)
 {
-    if (!scene || !buffer || width != scene->map_width || height != scene->map_height) {
+    if (!scene || !buffer || width == 0 || height == 0) {
         return false;
     }
     
@@ -330,7 +330,7 @@ bool rf_asset_render(rf_asset_scene *scene, uint8_t *buffer, size_t width, size_
         buffer[i * 4 + 3] = 255; /* A - opaque */
     }
     
-    /* Render each tile in the map */
+    /* Render each tile in the map, accounting for camera offset */
     for (uint32_t ty = 0; ty < scene->tiles_high; ty++) {
         for (uint32_t tx = 0; tx < scene->tiles_wide; tx++) {
             uint16_t map_entry = scene->grid[ty * scene->tiles_wide + tx];
@@ -338,25 +338,39 @@ bool rf_asset_render(rf_asset_scene *scene, uint8_t *buffer, size_t width, size_
             
             if (tile_idx >= scene->num_tiles) continue;
             
-            /* Render 8x8 tile at position (tx*8, ty*8) */
+            /* Calculate screen position with camera offset */
+            int screen_x = (int)(tx * 8) - camera_x;
+            int screen_y = (int)(ty * 8) - camera_y;
+            
+            /* Skip tiles that are completely off-screen */
+            if (screen_x + 8 <= 0 || screen_x >= (int)width ||
+                screen_y + 8 <= 0 || screen_y >= (int)height) {
+                continue;
+            }
+            
+            /* Render 8x8 tile at screen position */
             for (uint32_t py = 0; py < 8; py++) {
                 for (uint32_t px = 0; px < 8; px++) {
+                    int buf_x = screen_x + px;
+                    int buf_y = screen_y + py;
+                    
+                    /* Skip pixels outside the window */
+                    if (buf_x < 0 || buf_x >= (int)width ||
+                        buf_y < 0 || buf_y >= (int)height) {
+                        continue;
+                    }
+                    
                     uint32_t pixel_idx = py * 8 + px;
                     uint32_t color_idx = scene->tiles[tile_idx * 64 + pixel_idx];
+                    uint32_t color = scene->colors[color_idx];
                     
-                    size_t buf_x = tx * 8 + px;
-                    size_t buf_y = ty * 8 + py;
+                    size_t buf_offset = (buf_y * width + buf_x) * 4;
                     
-                    if (buf_x < width && buf_y < height) {
-                        uint32_t color = scene->colors[color_idx];
-                        size_t buf_offset = (buf_y * width + buf_x) * 4;
-                        
-                        /* Write as RGBA (little-endian) */
-                        buffer[buf_offset + 0] = (color >> 0) & 0xFF;  /* R */
-                        buffer[buf_offset + 1] = (color >> 8) & 0xFF;  /* G */
-                        buffer[buf_offset + 2] = (color >> 16) & 0xFF; /* B */
-                        buffer[buf_offset + 3] = (color >> 24) & 0xFF; /* A */
-                    }
+                    /* Write as RGBA (little-endian) */
+                    buffer[buf_offset + 0] = (color >> 0) & 0xFF;  /* R */
+                    buffer[buf_offset + 1] = (color >> 8) & 0xFF;  /* G */
+                    buffer[buf_offset + 2] = (color >> 16) & 0xFF; /* B */
+                    buffer[buf_offset + 3] = (color >> 24) & 0xFF; /* A */
                 }
             }
         }

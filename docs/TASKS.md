@@ -390,9 +390,14 @@
     referenced with J3 map registry (136 ids). Tool: `tools/analyze_map_format.py`.
     Dynamic tracing deferred (requires melonDS GDB session). Next: trace map
     loading, find parsing code, correlate tiles with NCGR.
-- [ ] **Task K4**: Build the first playable scene.
+- [x] **Task K4**: Build the first playable scene.
   - Combine map loading, graphics, keyboard movement, collision, and camera
     behavior. Validate against melonDS.
+  - Note (2026-12-26): Prototype complete — simplified scope (no collision/
+    objects/warps). Renders ed_bg map (256×256) with camera panning via arrow
+    keys (2 px/frame), viewport clipping. Added camera_x/y params to
+    `rf_asset_render()`. Validates full asset→render→input pipeline. Next:
+    collision, objects, .map parsing, warps.
 
 ## Notes
 

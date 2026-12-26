@@ -29,8 +29,9 @@ void rf_asset_free(rf_asset_scene *scene);
 /* Render the scene into a RGBA8 buffer.
  * buffer: output buffer (must be width*height*4 bytes)
  * width, height: output dimensions
+ * camera_x, camera_y: camera offset in pixels (0,0 = top-left of map)
  * Returns true on success. */
-bool rf_asset_render(rf_asset_scene *scene, uint8_t *buffer, size_t width, size_t height);
+bool rf_asset_render(rf_asset_scene *scene, uint8_t *buffer, size_t width, size_t height, int camera_x, int camera_y);
 
 #ifdef __cplusplus
 } /* extern "C" */

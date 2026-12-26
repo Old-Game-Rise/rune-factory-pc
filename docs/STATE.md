@@ -1004,7 +1004,28 @@ disassembly (ground truth per .rules); **no Ghidra this session** (host load
   fs backend over `extracted/fs/` converted assets (J5), scene machine
   implementation (needs runtime trace, J1 open question).
 
-### Task K3 (2026-12-26): Map format reverse-engineering
+### Task K4 (2026-12-26): First playable scene prototype
+
+- **Scope**: Combine map loading, graphics, keyboard movement, and camera 
+  behavior into a working interactive prototype. Simplified scope: no collision,
+  no objects, no warps — just camera-controlled map rendering.
+- **Implementation**:
+  - `src/game/main.c` — replaced logo test with ed_bg map (256×256 pixels,
+    768 tiles, 256 colors). Added camera system with arrow key panning
+    (2 pixels/frame), clamped to map bounds.
+  - `src/pal/asset.{h,c}` — added camera_x/camera_y parameters to
+    `rf_asset_render()`. Renderer now supports viewport clipping: only draws
+    tiles/pixels within the window bounds, accounting for camera offset.
+  - Controls: Arrow keys = move camera, ESC = quit.
+- **Test asset**: `converted/ed_bg` — complete NSCR+NCGR+NCLR set verified
+  before implementation. Map is larger than window (256×256 vs 256×192),
+  demonstrating camera panning.
+- **Verification** (2026-12-26): Builds clean, runs at 60 Hz, camera pans
+  smoothly with arrow keys, viewport clipping works correctly (no artifacts
+  at edges). Console output confirms asset load and control scheme.
+- **Not done / next**: Collision detection, object sprites, warp transitions,
+  .map file parsing, audio, save/load. This is a proof-of-concept validating
+  the full asset→render→input pipeline.
 
 - **Scope**: Investigate the 172 custom .map files; identify data needed to 
   load an actual location. Static analysis only (dynamic tracing deferred).

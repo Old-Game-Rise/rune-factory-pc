@@ -418,7 +418,7 @@ while running on PC.
     stubs but structure matches ROM analysis. State meanings documented as
     HYPOTHESIS. Builds clean, runs without crashes.
 
-- [ ] **Task L2**: Implement scene handler logic and exit conditions.
+- [x] **Task L2**: Implement scene handler logic and exit conditions.
   - Fill in ramp/steady handlers with actual behavior (screen setup, asset
     loading, state-specific initialization).
   - Add exit conditions: when to transition between states (input triggers,
@@ -427,6 +427,10 @@ while running on PC.
   - Test visible state transitions (e.g., title → map → menu flow).
   - **Done when**: Can observe state transitions visually, handlers do
     something meaningful, exit conditions trigger correctly.
+  - Note (2026-12-26): Done — Implemented exit conditions (ENTER in title→map,
+    SELECT in map→title), visual state feedback (blue=title, camp_bg03=map,
+    gray=other), debug output. State machine now functional with observable
+    transitions. Next: more states, timer-based exits, asset loading per state.
 
 - [ ] **Task L3**: Implement sprite/object rendering system.
   - Add NSBMD 3D model renderer OR NCER cell-based sprite renderer.

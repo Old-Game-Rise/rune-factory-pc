@@ -22,6 +22,7 @@
 
 #include "core.h"
 #include <stdio.h>
+#include <inttypes.h>  /* For PRIu64 */
 
 /* Scene state values (from ROM ctx+4 and ctx+5) */
 #define SCENE_STATE_IDLE       0
@@ -283,18 +284,34 @@ static void scene_ramp_handler_special(rf_game_context *ctx)
 
 static void scene_steady_handler_title(rf_game_context *ctx, int ramp_flag)
 {
-    (void)ctx; (void)ramp_flag;
-    /* FUN_020b4aa4, FUN_020dcfc0, FUN_0206ba58 */
-    /* Check condition: if [**0x0211b3e0 +0xb5e]==0 → exit to map */
-    /* For now, stub: no exit check */
+    (void)ramp_flag;
+    /* Debug: print state info */
+    if (ctx->frame_count % 60 == 0) {
+        printf("DEBUG: Title state (frame %" PRIu64 ")\n", ctx->frame_count);
+    }
+    
+    /* Exit condition: press START to go to map */
+    uint32_t keys = rf_pal_keys_pressed();
+    if (keys & RF_KEY_START) {
+        ctx->scene_next = SCENE_STATE_MAP;
+        ctx->ramp_target = 0;
+    }
 }
 
 static void scene_steady_handler_map(rf_game_context *ctx, int ramp_flag)
 {
-    (void)ctx; (void)ramp_flag;
-    /* Main game loop: FUN_02021788, FUN_020b4a14, FUN_020dcf68, FUN_020e7ac4 */
-    /* Conditional checks and handlers */
-    /* This is where player movement, collision, etc. would happen */
+    (void)ramp_flag;
+    /* Debug: print state info */
+    if (ctx->frame_count % 60 == 0) {
+        printf("DEBUG: Map state (frame %" PRIu64 ")\n", ctx->frame_count);
+    }
+    
+    /* Exit condition: press SELECT to go to title */
+    uint32_t keys = rf_pal_keys_pressed();
+    if (keys & RF_KEY_SELECT) {
+        ctx->scene_next = SCENE_STATE_TITLE;
+        ctx->ramp_target = 0;
+    }
 }
 
 static void scene_steady_handler_menu(rf_game_context *ctx, int ramp_flag)

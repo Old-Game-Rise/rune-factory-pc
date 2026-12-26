@@ -58,10 +58,13 @@ int main(int argc, char **argv)
         return 1;
     }
 
-    printf("Task K4 Prototype: camp_bg03 map with camera panning\n");
-    printf("Controls: Arrow keys = move camera, ESC = quit\n");
-    printf("Map size: %dx%d pixels, Window: %dx%d\n", map_width, map_height, RF_WINDOW_WIDTH, RF_WINDOW_HEIGHT);
-    printf("Note: Map fits window exactly - no panning possible (demo mode)\n");
+    printf("Task L2 Prototype: Scene state machine with visual feedback\n");
+    printf("Controls:\n");
+    printf("  Title state (blue): Press ENTER to go to Map\n");
+    printf("  Map state (camp_bg03): Press BACKSPACE to go to Title\n");
+    printf("  Other states: gray screen\n");
+    printf("  ESC = quit\n");
+    printf("Current scene state will be shown in console debug output\n");
 
     /* Main event loop */
     while (!rf_pal_should_quit()) {
@@ -89,9 +92,34 @@ int main(int argc, char **argv)
         /* Game logic tick */
         rf_game_tick(&ctx);
 
-        /* Render asset with camera offset */
-        if (rf_asset_render(scene, render_buffer, RF_WINDOW_WIDTH, RF_WINDOW_HEIGHT, camera_x, camera_y)) {
-            rf_render_update_texture(render_buffer, RF_WINDOW_WIDTH, RF_WINDOW_HEIGHT);
+        /* Render based on scene state */
+        if (ctx.scene_state == 1 || ctx.scene_state == 5) {
+            /* Title state: show solid color */
+            uint8_t *title_buffer = (uint8_t *)malloc(RF_WINDOW_WIDTH * RF_WINDOW_HEIGHT * 4);
+            for (int i = 0; i < RF_WINDOW_WIDTH * RF_WINDOW_HEIGHT; i++) {
+                title_buffer[i * 4 + 0] = 50;   /* R - dark blue */
+                title_buffer[i * 4 + 1] = 50;   /* G */
+                title_buffer[i * 4 + 2] = 150;  /* B */
+                title_buffer[i * 4 + 3] = 255;  /* A */
+            }
+            rf_render_update_texture(title_buffer, RF_WINDOW_WIDTH, RF_WINDOW_HEIGHT);
+            free(title_buffer);
+        } else if (ctx.scene_state == 2) {
+            /* Map state: render camp_bg03 */
+            if (rf_asset_render(scene, render_buffer, RF_WINDOW_WIDTH, RF_WINDOW_HEIGHT, camera_x, camera_y)) {
+                rf_render_update_texture(render_buffer, RF_WINDOW_WIDTH, RF_WINDOW_HEIGHT);
+            }
+        } else {
+            /* Other states: show gray */
+            uint8_t *gray_buffer = (uint8_t *)malloc(RF_WINDOW_WIDTH * RF_WINDOW_HEIGHT * 4);
+            for (int i = 0; i < RF_WINDOW_WIDTH * RF_WINDOW_HEIGHT; i++) {
+                gray_buffer[i * 4 + 0] = 128;  /* R */
+                gray_buffer[i * 4 + 1] = 128;  /* G */
+                gray_buffer[i * 4 + 2] = 128;  /* B */
+                gray_buffer[i * 4 + 3] = 255;  /* A */
+            }
+            rf_render_update_texture(gray_buffer, RF_WINDOW_WIDTH, RF_WINDOW_HEIGHT);
+            free(gray_buffer);
         }
 
         /* Present frame */

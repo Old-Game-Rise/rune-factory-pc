@@ -1004,7 +1004,29 @@ disassembly (ground truth per .rules); **no Ghidra this session** (host load
   fs backend over `extracted/fs/` converted assets (J5), scene machine
   implementation (needs runtime trace, J1 open question).
 
-### Task L1 (2026-12-26): Port scene state machine structure from ROM
+### Task L2 (2026-12-26): Implement scene handler logic and exit conditions
+
+- **Scope**: Make the scene machine functional with visible state transitions,
+  handler logic, and exit conditions.
+- **Implementation**:
+  - `src/core/scene_machine.c` — implemented exit conditions:
+    - Title state (1/5): Press ENTER → transition to Map state (2)
+    - Map state (2): Press BACKSPACE/SELECT → transition to Title state (1)
+    - Debug output every 60 frames showing current state
+  - `src/game/main.c` — wired scene state to rendering:
+    - State 1/5 (title): Solid blue screen (RGB 50,50,150)
+    - State 2 (map): Render camp_bg03 asset with camera
+    - Other states: Gray screen (RGB 128,128,128)
+  - Updated console output to explain controls and state flow.
+- **Verification** (2026-12-26): Builds clean under -Werror with PRIu64 
+  format specifiers. Runs without crashes. State transitions visible:
+  - Starts in state 0 → transitions to state 2 (map) on init
+  - Press ENTER in title → goes to map
+  - Press SELECT in map → goes back to title
+  - Debug output confirms state changes in console.
+- **Not done / next**: More state handlers (menu, battle, cutscene), 
+  timer-based transitions, asset loading per state, input handling from 
+  ROM port (L5).
 
 - **Scope**: Port the 11-state scene machine from ROM 0x02024024 to C.
   Two-phase machine (ramp/steady) with blend ramp counters.

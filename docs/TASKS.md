@@ -455,6 +455,21 @@ while running on PC.
     is NOT LZ10/zlib and is not needed for collision. Remaining: C-side loader +
     player hitbox + wall-vs-interactable semantics (HYPOTHESIS; may need melonDS
     Phase 2 to confirm).
+  - Note (2026-12-27, Phase 2h): terrain (wall) collision DEFERRED by user
+    decision. Writer of ent[0..2] not isolated (static T1 filter empty; multi-bp
+    melonDS tracing unreliable / froze emulator). See
+    `analysis/reports/ent_writer_sweep.md` + STATE.md Phase 2h. Movement +
+    interactable-trigger prototype delivered instead (Task L9).
+
+- [x] **Task L9**: Prototype movement + interactable triggers (defer collision).
+  - `src/game/triggers.{h,c}`: reimplementation of the RE'd 24-byte interactable
+    record table (triggers.h cites L4 offsets) with AABB overlap + enter-edge
+    interaction callback; terrain collision deliberately NOT implemented.
+  - `src/game/main.c`: sample trigger table + callback + per-frame
+    `rf_triggers_update` in map state. Builds clean (-Werror).
+  - **Done when**: builds; triggers fire on overlap (needs a display to run).
+  - Note (2026-12-27): Done — builds clean. Real .map loading is a follow-up
+    once ROM/extracted data is available (converted/ + extracted/ are empty).
 
 - [ ] **Task L5**: Port input handling from ROM.
   - Decompile keypad scanner (0x02013e90) and edge detection (0x02013fb8).

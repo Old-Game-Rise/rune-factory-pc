@@ -12,11 +12,19 @@
 #include "rf/pal.h"
 #include "asset.h"
 #include "sprite.h"
+#include "triggers.h"
 
 #define RF_FRAME_PERIOD_NS (1000000000ull / 60) /* 60 Hz target */
 #define RF_WINDOW_WIDTH 256
 #define RF_WINDOW_HEIGHT 192
 #define RF_CAMERA_SPEED 2 /* pixels per frame */
+
+/* Interaction callback for the trigger table (Task L4b). */
+static void rf_on_trigger(uint8_t evt, uint8_t id, void *user)
+{
+    (void)user;
+    printf("TRIGGER evt=%u id=%u\n", evt, id);
+}
 
 int main(int argc, char **argv)
 {
@@ -69,6 +77,18 @@ int main(int argc, char **argv)
         return 1;
     }
 
+    /* Sample interactable trigger table (Task L4b). Mirrors the RE'd .map
+     * record layout (triggers.h). Real .map loading is a follow-up once the
+     * ROM/extracted data is available; terrain collision is deferred. */
+    static const rf_trigger sample_triggers[] = {
+        { .type = 0x01, .x = 200, .y = 90,  .w = 16, .h = 16, .evt = 1, .id = 0 }, /* warp/door */
+        { .type = 0x01, .x = 60,  .y = 40,  .w = 16, .h = 16, .evt = 2, .id = 1 }, /* sign */
+        { .type = 0x01, .x = 100, .y = 120, .w = 24, .h = 24, .evt = 3, .id = 2 }, /* crop */
+        { .type = 0xff, .x = 30,  .y = 150, .w = 16, .h = 16, .evt = 0, .id = 3 }, /* no-interaction */
+    };
+    rf_triggers_set(sample_triggers, sizeof(sample_triggers) / sizeof(sample_triggers[0]),
+                    rf_on_trigger, NULL);
+
     printf("Task L3 Prototype: Scene machine + sprite overlay\n");
     printf("Controls:\n");
     printf("  Title state (blue): Press ENTER to go to Map\n");
@@ -102,6 +122,12 @@ int main(int argc, char **argv)
         if (sprite_y > RF_WINDOW_HEIGHT - 16) sprite_y = RF_WINDOW_HEIGHT - 16;
         
         rf_sprite_move(player, sprite_x, sprite_y);
+
+        /* Test interactable triggers against the player rect (map state only).
+         * Terrain collision is deferred (L4b). */
+        if (ctx.scene_state == 2) {
+            rf_triggers_update(sprite_x, sprite_y, 16, 16);
+        }
 
         /* Clamp camera to map bounds */
         if (camera_x < 0) camera_x = 0;

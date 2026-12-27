@@ -1362,6 +1362,38 @@ Report: `analysis/reports/asset_converters.md`. Tools: `tools/probe_j5_formats.p
   undecoded `.map` payload. Next session: (a) decode `.map` payload, (b) bounded
   static hunt for the character update, or (c) pivot to prototype (movement +
   record-table triggers), defer wall collision. Report §12.
+- **Phase 2h entity-writer sweep (2026-12-27, PAUSED)**: user proposed a
+  "full memory session" (2-5 s, collide with walls twice). Verdict: a true
+  call-trace is impossible on melonDS (no single-step; SW bp table tiny;
+  watchpoints crash, Phase 2g). Pivoted to two feasible tracks.
+  - **Static sweep (fixed, reproducible)**: `tools/EntWriter.java` (headless,
+    base-0 import) scans every function for a base reg that stores +0x00/+0x08
+    and loads +0x10. Compile bug fixed (`getFunctionStart`→`getInstructions`).
+    19 candidates; `0x000cdf80` (tiling) and `0x000a0100` (init) verified FALSE
+    positives. Heuristic too broad → candidate generator only, low confidence.
+    Report `analysis/reports/ent_writer_sweep.md`. Headless addr = runtime −
+    0x02000000; report/MCP addr = runtime + 0x800.
+  - **Scoped memory-diff trace (RUN, 1 bp)**: `tools/trace_ent_memdiff.py`
+    captured 1159 frames/20 s with 44 freeze events; world coords advance while
+    walking, freeze on wall-press. Confirms freeze detection + position fields.
+    Does NOT identify the writer (samples memory, not code).
+  - **Candidate-breakpoint trace (FAILED)**: `tools/trace_candidate_bp.py`.
+    1-bp anchor works (363 frames/6 s); 6-bp set died at frame 1; a later 3-bp
+    run never attached and **froze melonDS** (user-reported). melonDS GDB stub
+    is unreliable for multi-SW-breakpoint tracing. Multi-bp route abandoned.
+  - **Strong static filter (T1) empty**: no function loads ent from `[ctx+0x28]`
+    AND stores +0/+8 AND loads +0x10 in-body → the writer receives the entity
+    as an ARGUMENT. T2 (shape-only) still 19, 2 excluded. See
+    `analysis/reports/ent_writer_sweep.md`.
+  - **Pause state**: melonDS frozen (needs restart). Next options: (a) enumerate
+    callers of the 17 unverified T2 candidates, keep those reached from the
+    per-frame path; (b) single-bp cycle (anchor + 1 candidate/run) after
+    restart; (c) defer terrain collision and prototype.
+  - **DECISION (user)**: defer terrain collision; prototype movement +
+    interactable triggers (Task L9). Delivered `src/game/triggers.{h,c}`
+    (RE'd 24-byte record table + AABB enter-edge callback) wired into
+    `src/game/main.c`; builds clean (-Werror). Real .map loading + wall
+    collision remain follow-ups (extracted/ + converted/ empty).
 
 ## Next Steps (from .rules priorities)
 

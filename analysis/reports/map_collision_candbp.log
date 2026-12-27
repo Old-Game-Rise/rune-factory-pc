@@ -1,0 +1,3 @@
+[  0.001s] attached; anchor@0x02020f88 limit=15s cands=['c_2be98', 'c_55360', 'c_993dc', 'c_a0580', 'c_b81e0']
+[  0.001s] >>> WALK ~3s, PRESS INTO A WALL ~3s, RELEASE, repeat.
+[  0.007s] done frames=1 expired=False totals={'c_b81e0': 0, 'c_a0580': 0, 'c_993dc': 0, 'c_2be98': 0, 'c_55360': 0}

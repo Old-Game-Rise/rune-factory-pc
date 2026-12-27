@@ -1,0 +1,67 @@
+openjdk version "25.0.5.1" 2026-11-17
+OpenJDK Runtime Environment (build 25.0.5.1)
+OpenJDK 64-Bit Server VM (build 25.0.5.1, mixed mode)
+INFO  Using log config file: jar:file:/home/gigabyte/Applications/ghidra_12.2_PUBLIC/Ghidra/Framework/Generic/lib/Generic.jar!/generic.log4j.xml (LoggingInitialization)  
+INFO  Using log file: /home/gigabyte/.config/ghidra/ghidra_12.2_PUBLIC/application.log (LoggingInitialization)  
+INFO  Loading user preferences: /home/gigabyte/.config/ghidra/ghidra_12.2_PUBLIC/preferences (Preferences)  
+INFO  Loading previous preferences: /home/gigabyte/.config/ghidra/ghidra_12.1.4_PUBLIC/preferences (Preferences)  
+INFO  Searching for classes... (ClassSearcher)  
+INFO  Class search complete (1142 ms) (ClassSearcher)  
+INFO  Initializing SSL Context (DefaultSSLContextInitializer)  
+INFO  Initializing Random Number Generator... (SecureRandomFactory)  
+INFO  Random Number Generator initialization complete: NativePRNGNonBlocking (SecureRandomFactory)  
+INFO  Loaded 113 trusted CA certificate(s) from /etc/ssl/certs/ca-certificates.crt (UnixSystemTrustKeyStoreUtil)  
+INFO  Loaded 113 trusted CA certificates from the OS trust store. (DefaultTrustManagerFactory)  
+INFO  Loaded 113 trusted CA certificates from the Java default trust store. (DefaultTrustManagerFactory)  
+INFO  Headless startup complete (2742 ms) (AnalyzeHeadless)  
+INFO  Class searcher loaded 60 extension points (19 false positives) (ClassSearcher)  
+INFO  HEADLESS Script Paths:
+    /home/gigabyte/Applications/ghidra_12.2_PUBLIC/Ghidra/Features/PyGhidra/ghidra_scripts
+    /home/gigabyte/Applications/ghidra_12.2_PUBLIC/Ghidra/Features/Swift/ghidra_scripts
+    /home/gigabyte/Applications/ghidra_12.2_PUBLIC/Ghidra/Features/GnuDemangler/ghidra_scripts
+    /home/gigabyte/Applications/ghidra_12.2_PUBLIC/Ghidra/Features/BytePatterns/ghidra_scripts
+    /home/gigabyte/Applications/ghidra_12.2_PUBLIC/Ghidra/Processors/PIC/ghidra_scripts
+    /home/gigabyte/Applications/ghidra_12.2_PUBLIC/Ghidra/Features/VersionTracking/ghidra_scripts
+    /home/gigabyte/Applications/ghidra_12.2_PUBLIC/Ghidra/Processors/JVM/ghidra_scripts
+    /home/gigabyte/Applications/ghidra_12.2_PUBLIC/Ghidra/Debug/Debugger/ghidra_scripts
+    /home/gigabyte/Applications/ghidra_12.2_PUBLIC/Ghidra/Features/BSim/ghidra_scripts
+    /home/gigabyte/Applications/ghidra_12.2_PUBLIC/Ghidra/Processors/8051/ghidra_scripts
+    /home/gigabyte/Applications/ghidra_12.2_PUBLIC/Ghidra/Features/Decompiler/ghidra_scripts
+    /home/gigabyte/Applications/ghidra_12.2_PUBLIC/Ghidra/Features/FunctionID/ghidra_scripts
+    /home/gigabyte/Applications/ghidra_12.2_PUBLIC/Ghidra/Features/WildcardAssembler/ghidra_scripts
+    /home/gigabyte/Projects/rune-factory-pc/tools
+    /home/gigabyte/Applications/ghidra_12.2_PUBLIC/Ghidra/Processors/Atmel/ghidra_scripts
+    /home/gigabyte/Applications/ghidra_12.2_PUBLIC/Ghidra/Features/FileFormats/ghidra_scripts
+    /home/gigabyte/Applications/ghidra_12.2_PUBLIC/Ghidra/Processors/DATA/ghidra_scripts
+    /home/gigabyte/Applications/ghidra_12.2_PUBLIC/Ghidra/Features/MicrosoftCodeAnalyzer/ghidra_scripts
+    /home/gigabyte/Applications/ghidra_12.2_PUBLIC/Ghidra/Features/Base/ghidra_scripts
+    /home/gigabyte/Applications/ghidra_12.2_PUBLIC/Ghidra/Features/PDB/ghidra_scripts
+    /home/gigabyte/Applications/ghidra_12.2_PUBLIC/Ghidra/Debug/Debugger-rmi-trace/ghidra_scripts
+    /home/gigabyte/Applications/ghidra_12.2_PUBLIC/Ghidra/Features/DecompilerDependent/ghidra_scripts
+    /home/gigabyte/Applications/ghidra_12.2_PUBLIC/Ghidra/Features/SystemEmulation/ghidra_scripts (HeadlessAnalyzer)  
+INFO  HEADLESS: execution starts (HeadlessAnalyzer)  
+INFO  Opening existing project: /home/gigabyte/Projects/rune-factory-pc/analysis/ghidra/L4_writer (HeadlessAnalyzer)  
+INFO  Opening project: /home/gigabyte/Projects/rune-factory-pc/analysis/ghidra/L4_writer (HeadlessProject)  
+INFO  REPORT: Processing read-only project file: /arm9.bin (HeadlessAnalyzer)  
+INFO  REPORT: Execute script: EntWriter.java  (HeadlessAnalyzer)  
+INFO  SCRIPT: /home/gigabyte/Projects/rune-factory-pc/tools/EntWriter.java (HeadlessAnalyzer)  
+INFO  EntWriter.java> T2 FUNC 0000ff08 FUN_0000ff08 (GhidraScript)  
+INFO  EntWriter.java> T2 FUNC 00010c84 FUN_00010c84 (GhidraScript)  
+INFO  EntWriter.java> T2 FUNC 00013bd0 FUN_00013bd0 (GhidraScript)  
+INFO  EntWriter.java> T2 FUNC 00013e90 FUN_00013e90 (GhidraScript)  
+INFO  EntWriter.java> T2 FUNC 000140d8 FUN_000140d8 (GhidraScript)  
+INFO  EntWriter.java> T2 FUNC 0002bacc FUN_0002bacc (GhidraScript)  
+INFO  EntWriter.java> T2 FUNC 0002be98 FUN_0002be98 (GhidraScript)  
+INFO  EntWriter.java> T2 FUNC 00055360 FUN_00055360 (GhidraScript)  
+INFO  EntWriter.java> T2 FUNC 000954c8 FUN_000954c8 (GhidraScript)  
+INFO  EntWriter.java> T2 FUNC 00095ed4 FUN_00095ed4 (GhidraScript)  
+INFO  EntWriter.java> T2 FUNC 000993dc FUN_000993dc (GhidraScript)  
+INFO  EntWriter.java> T2 FUNC 000a0100 FUN_000a0100 (GhidraScript)  
+INFO  EntWriter.java> T2 FUNC 000a0580 FUN_000a0580 (GhidraScript)  
+INFO  EntWriter.java> T2 FUNC 000b81e0 FUN_000b81e0 (GhidraScript)  
+INFO  EntWriter.java> T2 FUNC 000ba6f8 FUN_000ba6f8 (GhidraScript)  
+INFO  EntWriter.java> T2 FUNC 000cdf80 FUN_000cdf80 (GhidraScript)  
+INFO  EntWriter.java> T2 FUNC 000ecaf8 FUN_000ecaf8 (GhidraScript)  
+INFO  EntWriter.java> T2 FUNC 000f24dc FUN_000f24dc (GhidraScript)  
+INFO  EntWriter.java> T2 FUNC 000f50dc FUN_000f50dc (GhidraScript)  
+INFO  EntWriter.java> T1_COUNT=0 T2_COUNT=19 (GhidraScript)  

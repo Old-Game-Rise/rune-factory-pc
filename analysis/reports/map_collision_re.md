@@ -452,3 +452,66 @@ cursor `ctx+0x2d0` (u16 x/y), step result `ctx+0x2dc` (u32), entity world pos
 `ent[0..2]` with a stable direction nibble. Protocol: short wall-only session —
 walk into a wall, hold the direction into it, walk away, repeat; note real-time
 start/stop of each press.
+
+## 11. Phase 2f (2026-12-27): wall-only trace CONFIRMS `ent[0..2]` = world pos
+
+User ran a 30 s wall-only session (1 s walk, 3 s press-into-wall, ×5 cycles).
+Log `analysis/reports/map_collision_trace5.log` (1,844 lines, 1,803 frames).
+The 5 freeze periods the tracer flagged match the user's 5 wall presses exactly
+(3.0–5.9 s, 7.9–11.3 s, 13.6–17.0 s, 18.8–22.3 s, 23.6–27.5 s).
+
+### 11.1 `ent[0..2]` is the player world position (CONFIRMED)
+
+- **Walking** (746 frames): `ent[0]` (x) and `ent[2]` (z) change by a fixed
+  per-frame increment; `ent[1]` (y) is **always 0** (flat world).
+  - Axis-aligned moves: **±20480** /frame.
+  - Diagonal moves: **±14480** /frame = 20480/√2 ≈ 14482 → diagonal speed is
+    normalized (same resultant speed as axis).
+  - Observed delta set: wx ∈ {+20480, −20480, +14480, −14480}, same for wz.
+- **Wall press** (1057 frames across 5 presses): the world tuple is frozen —
+  e.g. press 3 holds `(4496347, 0, 4507453)` for **208/215** frames (2 outlier
+  frames advance one step; brief slip / transition). Position does NOT change
+  while the direction is held into the wall.
+- **Corrects Phase 2d**: `ent[0..2]` is position, not timers. The Phase 2d
+  "oscillation" was real movement (and/or the `ent[3..15]` tail holds animation
+  counters). The 16-byte block conflated position with those fields.
+
+### 11.2 Cursor `ctx+0x2d0` is a derived screen-space output, not world pos
+
+Cursor values stay small (x 13–17, y 9–12) and lag the world movement — it is
+the projected + stepped screen position written by `FUN_02042068`, useful for
+UI/farming but **not** the collision position. `stepres` (`ctx+0x2dc`) varies
+per frame and is not a wall signal.
+
+### 11.3 Entity struct layout (HYPOTHESIS, partial)
+
+From `*(ctx+0x28)` (runtime `0x02194308` this session):
+
+| offset | type | meaning (confidence) |
+|--------|------|----------------------|
+| +0x00 | i32 | world x (CONFIRMED by trace) |
+| +0x04 | i32 | world y = 0 (CONFIRMED; flat) |
+| +0x08 | i32 | world z (CONFIRMED by trace) |
+| +0x0c | ? | unknown |
+| +0x10 | i32 | direction/facing; move dir = `(v>>13)+4 & 7` (medium) |
+
+World coords span ~4.5–5.3 M (a different space from the record table's
+pixel AABBs, max 2144×960). Movement 20480 units/frame @60 Hz.
+
+### 11.4 Conclusion + next step
+
+**Terrain blocking is confirmed to live in the character/entity update that
+writes `ent[0..2]`** — the position simply stops changing when the candidate
+(next = cur + dir·20480) is rejected. That writer is NOT in the map handler
+(§10). To finish L4 we must find the character-update function and the terrain
+walkability source it tests the candidate against (the undecoded `.map` payload
+or a separate collision layer — §5).
+
+Candidate next approaches (pick one):
+1. **GDB hardware watchpoint** on `*(ent+0)` while walking → catch the exact
+   writing instruction = the movement/collision code. (melonDS watchpoint
+   support unverified; entity addr varies per session.)
+2. **Static hunt** for the character update: search for the movement constants
+   (0x5000 / 0x3890) or functions writing struct offsets 0/+8 reading +0x10.
+3. **Defer** exact blocking RE; prototype movement + record-table triggers now,
+   approximate terrain collision, refine later.

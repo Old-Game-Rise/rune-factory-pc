@@ -1334,6 +1334,25 @@ Report: `analysis/reports/asset_converters.md`. Tools: `tools/probe_j5_formats.p
     per frame; freeze detection on world pos with stable direction. Fixes the
     Phase 2d mistake (sampling `ent[0:16]` as one block = timers mixed in).
     Awaiting a user-run wall-only session.
+- **Phase 2f wall-only trace (2026-12-27, CONFIRMS position field)**:
+  user ran 30 s (1 s walk / 3 s wall-press ×5). Log
+  `analysis/reports/map_collision_trace5.log` (1,803 frames). The 5 tracer
+  freeze periods match the user's 5 wall presses exactly.
+  - **CONFIRMED `ent[0..2]` = player world pos** (x, y=0, z). Walking changes
+    x/z by **±20480**/frame (axis) or **±14480** (diagonal = 20480/√2,
+    normalized); y always 0. Wall press freezes the tuple (208/215 frames
+    identical). **Corrects Phase 2d** (the 16-byte block conflated position
+    with animation/timer fields at ent[3..15]).
+  - Cursor `ctx+0x2d0` is a derived screen-space output (x 13–17, y 9–12),
+    NOT the collision position. `stepres` `ctx+0x2dc` is not a wall signal.
+  - Entity struct (HYPOTHESIS): +0x00 x, +0x04 y=0, +0x08 z, +0x10 direction
+    (move dir = `(v>>13)+4 & 7`). World coords ~4.5–5.3 M (distinct from the
+    record table's pixel AABBs).
+  - **Blocking lives in the character/entity update that writes `ent[0..2]`**
+    (not the map handler). Next: find that writer + its terrain-walkability
+    source. Options: (1) GDB watchpoint on `*(ent+0)`, (2) static hunt for
+    movement constants 0x5000/0x3890, (3) defer exact RE and prototype.
+    Report §11.
 
 ## Next Steps (from .rules priorities)
 

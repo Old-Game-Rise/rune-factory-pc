@@ -515,3 +515,28 @@ Candidate next approaches (pick one):
    (0x5000 / 0x3890) or functions writing struct offsets 0/+8 reading +0x10.
 3. **Defer** exact blocking RE; prototype movement + record-table triggers now,
    approximate terrain collision, refine later.
+
+## 12. Phase 2g (2026-12-27): hardware watchpoint trace FAILED — gdb crash
+
+Prepared `tools/trace_map_collision6.py` + `run_map_collision_trace6.sh`: after
+reading the player entity from `ctx+0x28`, set GDB **hardware write-watchpoints**
+on the position fields (`ent+0` x, `ent+8` z) to catch the instruction that
+writes the player position.
+
+Result: the tracer attached, reached the map scene, read the entity
+(`0x02194308`), and both watchpoint constructors returned ("watchpoint SET"
+logged), but **gdb then segfaulted** — core dump `Signal 11 (SEGV), si_code
+SI_TKILL` (gdb's crash handler re-raising; backtrace shows the fault inside gdb
+reached from `PyEval_EvalCode`, i.e. during watchpoint insertion). **No `WP-HIT`
+was ever logged**, and the melonDS session terminated with gdb.
+
+**Conclusion**: melonDS's GDB stub does not support hardware watchpoints —
+arming/using one crashes gdb. **The watchpoint approach is a dead end.** (The
+movement-constant search — §11.4 option 2 — was also a dead end: 20480/14480
+are not stored as i32 literals; speed is computed.)
+
+**Status at session end**: terrain blocking remains unresolved. The blocking
+code is hidden (not in the map handler) and the walkability data lives in the
+undecoded `.map` payload. Next-session options: (a) decode the `.map` payload,
+(b) bounded static hunt for the character update, or (c) pivot to the prototype
+(movement + record-table triggers) and defer wall collision.

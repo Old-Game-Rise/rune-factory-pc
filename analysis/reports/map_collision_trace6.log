@@ -1,0 +1,7 @@
+[  0.000s] attached; map-update bp @ 0x2020f88; waiting for map scene + entity
+[  0.000s] tracing up to 60s, hit limit 150
+[  0.000s] >>> Once the game shows the map/field, WALK AROUND in several directions
+[  0.000s] >>> (including left/right so x changes) for ~15 seconds.
+[  0.011s] MAPUPDATE entity=0x02194308 ctx=0x02140b40 -> arming watchpoints
+[  0.011s] watchpoint SET on x @ 0x02194308
+[  0.012s] watchpoint SET on z @ 0x02194310

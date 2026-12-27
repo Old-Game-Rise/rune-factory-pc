@@ -1353,6 +1353,15 @@ Report: `analysis/reports/asset_converters.md`. Tools: `tools/probe_j5_formats.p
     source. Options: (1) GDB watchpoint on `*(ent+0)`, (2) static hunt for
     movement constants 0x5000/0x3890, (3) defer exact RE and prototype.
     Report §11.
+- **Phase 2g watchpoint trace (2026-12-27, FAILED)**: hardware write-watchpoint
+  on `ent+0`/`ent+8` (trace6) **crashed gdb** (SEGV / SI_TKILL, core dumped)
+  right after the watchpoints were armed; no hit logged; melonDS session died
+  with gdb. melonDS GDB stub does not support hardware watchpoints → **watchpoint
+  approach is a dead end.** Movement-constant search also dead (speed computed,
+  not stored). Terrain blocking still unresolved: code hidden + data in the
+  undecoded `.map` payload. Next session: (a) decode `.map` payload, (b) bounded
+  static hunt for the character update, or (c) pivot to prototype (movement +
+  record-table triggers), defer wall collision. Report §12.
 
 ## Next Steps (from .rules priorities)
 

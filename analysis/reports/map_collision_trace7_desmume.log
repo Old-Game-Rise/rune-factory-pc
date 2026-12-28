@@ -1,0 +1,9 @@
+[  0.000s] attached; plain-bp anchor Z0@0x02020f88; limit 60s; trap budget 2
+[  0.000s] >>> If you are NOT on a map yet: boot/continue to a map now (arrows = D-pad; window must have focus).
+[ 20.391s] ANCHOR READY ctx-valid ent=0x02194308 world=(6963200,0,2606848) dirraw=0x0 (polls=1)
+[ 20.391s] watchpoint X armed at 0x02194308 (raw Z2)
+[ 20.391s] watchpoint Z armed at 0x02194310 (raw Z2)
+[ 20.391s] >>> watchpoints ARMED (raw Z2). WALK AROUND, THEN PRESS INTO A WALL and hold. Traps log automatically; the run ends at the timeout.
+[ 42.665s] continue failed (stopping trap loop): Remote connection closed
+[ 42.665s] trap loop ended; traps=0
+[ 42.665s] NEXT: map each TRAP-CTX pc to Ghidra addr (pc+0x800), find the containing function, and inspect its terrain-walkability test.

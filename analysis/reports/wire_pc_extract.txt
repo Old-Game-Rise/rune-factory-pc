@@ -1,0 +1,20 @@
+total traps: 1266
+  watch 0x02194308: 633 traps
+  watch 0x02194310: 633 traps
+
+pc distribution (runtime; Ghidra = +0x800):
+  0x0208217c (ghidra 0x0208297c): 632
+  0x0208218c (ghidra 0x0208298c): 632
+  0x0208321c (ghidra 0x02083a1c): 1
+  0x02083228 (ghidra 0x02083a28): 1
+
+instruction bytes read at each reported pc (top):
+  pc=0x0208217c read 0x0208217c = 081095e5  (x2528)
+  pc=0x0208218c read 0x0208218c = 0e31d5e5  (x2528)
+  pc=0x0208217c read 0x02082180 = 200095e5  (x632)
+  pc=0x0208218c read 0x02082190 = 830ca0e1  (x632)
+  pc=0x0208321c read 0x0208321c = 0000a0e3  (x4)
+  pc=0x02083228 read 0x02083228 = 7080bde8  (x3)
+  pc=0x0208321c read 0x02083220 = 040086e5  (x1)
+  pc=0x02083228 read 0x027e3a1c = 30220202  (x1)
+  pc=0x02083228 read 0x02022230 = d411d5e1  (x1)

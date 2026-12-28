@@ -540,3 +540,146 @@ code is hidden (not in the map handler) and the walkability data lives in the
 undecoded `.map` payload. Next-session options: (a) decode the `.map` payload,
 (b) bounded static hunt for the character update, or (c) pivot to the prototype
 (movement + record-table triggers) and defer wall collision.
+
+## 13. Phase 2n (2026-12-29): WRITER FOUND + terrain-blocking chain RE'd
+
+### 13.1 Method: raw-Z2 watchpoint wire capture (DeSmuME)
+
+melonDS multi-bp tracing froze the emulator (Phase 2h); the winning strategy
+was the user's "watchpoint strategy" on DeSmuME: software watchpoints (Z2) on
+the player entity's X (`ent+0` = `0x02194308`) and Z (`ent+8` = `0x02194310`),
+with gdb `set debug remote 1` wire capture (gdb 18.1 SIGSEGVs on this stub's
+stop replies, so the wire log — not gdb's Python API — is the data source).
+
+- Wire log: `analysis/reports/map_collision_wire_capture2.log.gdb` (59,723 lines).
+- Parser: `tools/extract_wire_pcs.py` (extracts T05 watch stops + `$g` register
+  dumps; output `analysis/reports/wire_pc_extract.txt`).
+- **1,266 traps** in ~22 s of gameplay: 633 on X, 633 on Z.
+
+### 13.2 The writer (CONFIRMED, runtime evidence + static disassembly)
+
+Trap PCs (reported by the stub after the store executed):
+
+| watch | runtime pc | Ghidra pc | traps | actual store (Ghidra) |
+|-------|-----------|-----------|-------|----------------------|
+| X `ent+0` | `0x0208217c` | `0x0208297c` | 632 | `0x02082978: str r0,[r5]` |
+| Z `ent+8` | `0x0208218c` | `0x0208298c` | 632 | `0x02082988: str r0,[r5,#8]` |
+| outlier | `0x0208321c` | `0x02083a1c` | 1 | `FUN_020839f8` pos-writer helper |
+| outlier | `0x02083228` | `0x02083a28` | 1 | same helper |
+
+The stub reports the pc *after* the store (the instruction at the reported pc
+is a load, `0xe5951008` = `LDR r1,[r5,#8]`; the stores sit 4 bytes earlier).
+Trap registers (first X trap): `r5=ent=0x02194308`, `r10=r12=ctx=0x02140b40`,
+`r0=r1=0x6a4000` (= 6,963,200 = world X, the value being stored),
+`lr=0x02082800` (runtime) → Ghidra `0x02083000`, inside `FUN_02082eb4`'s
+caller chain. Z trap: `r0=0x281700` (2,606,848 = world Z), `r1=0x27c700`
+(Z − 8192).
+
+**Writer function**: `FUN_020828fc` (Ghidra; runtime `0x020820fc`) —
+unconditional position integration:
+
+```
+ent[0]  += ent[0x18]   ; X  += vx   (0x02082978)
+ent[8]  += ent[0x20]   ; Z  += vz   (0x02082988)
+```
+
+plus footstep/animation SFX selection (`FUN_0202ba9c`) and a per-frame flag
+clear at `+0x10e`. **No walkability test inside the writer** — blocking is
+enforced upstream by zeroing the velocity components.
+
+### 13.3 The collision chain (CONFIRMED, static; Ghidra addresses)
+
+```
+FUN_02082d84 (0x02082d84)  dispatcher: world->tile via FUN_02041f9c,
+                           clamps tile delta to +-1, calls resolver
+  -> FUN_020830b0 (0x020830b0)  wall-slide resolver (the BLOCKING code):
+       1. gate(current probe)  -> if blocked: set ent+0x10f flag;
+          zero each velocity component whose axis-probe returns 2
+       2. if both vels zero -> slide probes (x+-1, z), (x, z+-1):
+          unblocked axis gets vel = +-0x5000 (20480)  <- Phase 2f step!
+       3. always ent[0x1c] (vy) = 0
+  -> FUN_02082eb4 (0x02082eb4)  WALKABILITY GATE, returns 0=pass / 2=blocked:
+       probe1 FUN_0203aed8(*(map+0xaf1c), x, z)   != 0 -> BLOCKED
+       probe2 FUN_0203be78(map[0xc32c], x, z)     hit + ray-projection
+                                                    FUN_02092b04 in {1,2} -> BLOCKED
+       probe3 FUN_02043524(map+DAT_0208309c, x*8, z*8) != 0 -> BLOCKED
+       probe4 FUN_020e76dc(map+DAT_020830a0, x, z)      != 0 -> BLOCKED
+       probe5 FUN_020dcea4(map+DAT_020830a4, ...)       NPC overlap; flag&0xe0
+                                                    -> BLOCKED / trigger SFX
+```
+
+`*DAT_02083098` = current map-context pointer (read 8x inside the gate).
+`FUN_02041f9c` (Ghidra `0x02041f9c`, runtime `0x0204179c`): projects the
+entity with `FUN_0205d428` (3x3 matrix, the known projection), adds the map
+origin `*(map+0xaf20)+0x20/+0x22` (s16), `>>3` -> **tile coordinates**.
+The gate probes in tile space; `FUN_02043524` scales tile*8 for the record
+AABB space (8 px/tile).
+
+### 13.4 The five probes (all decompiled)
+
+1. **`FUN_0203aed8` (Ghidra `0x0203aed8`, runtime `0x0203a6d8`) — TERRAIN
+   WALKABILITY BITMAP.** Reads the 2-bpp layer at `*(param_1+8)` (header:
+   `param_1[0]`=width, `param_1[1]`=height in tiles), indexes
+   `(z>>2)*width + (x>>2)`, extracts bits `((3-(x&3))*2)..+1` -> 0..3 per
+   **4x4-tile block**. Gate: value 0 = walkable, non-zero = BLOCKED.
+   8 callers (incl. the gate, `0x0201c494`, `0x0201f9c4`, `0x02020390`,
+   `0x020a6ca8`, `0x020a6fb4`, `0x020c8794`). **This is the primary
+   player-vs-terrain test.** Data source = the layer described by the map
+   struct at `map+0xaf1c` (likely the undecoded `.map` payload — HYPOTHESIS,
+   not yet verified against file bytes).
+2. **`FUN_0203be78` (Ghidra `0x0203be78`, runtime `0x0203b678`) — 3D-object
+   matcher.** Searches global tables `DAT_0203bf08` (ptrs), `DAT_0203bf0c`
+   (counts), `DAT_0203bf10` (record arrays) for a 2-byte tile pair match
+   (`x*3`, `z*3`); on hit, projects a camera ray via `FUN_02092b04` — if the
+   ray result is 1 or 2, BLOCKED. (Objects the player must not walk into.)
+3. **`FUN_02043524` (Ghidra `0x02043524`, runtime `0x02042d24`) — record-table
+   SOLID test.** Same 24-byte record layout as the interactable hit-test
+   `FUN_02043290`, but the containment test returns `*(char*)(rec+0x15) == -1`
+   — i.e. it blocks ONLY on records whose flag is `-1`. **NEGATIVE RESULT**:
+   all 550 records in 172/172 maps have flag 0 (543) or 1 (7); ZERO records
+   have flag `0xff`. So this probe is inert for this ROM's `.map` files
+   (verified with `tools/parse_map_collision.py --all` + flag histogram).
+   **Corrects §9/§12**: walls are NOT flag==-1 records either; the record
+   table remains interactables-only. (The flag==-1 branch exists in code but
+   no shipped map uses it.)
+4. **`FUN_020e76dc` (Ghidra `0x020e76dc`, runtime `0x020e6edc`) — POI/region
+   matcher.** Linear search of 16 records, stride 0x4e, comparing 16.16
+   fixed-point x/z (multiplied by `DAT_020e7750`) against record bytes +3/+5
+   (`*3` scaled). Non-null -> BLOCKED. (Probably event/region zones.)
+5. **`FUN_020dcea4` (Ghidra `0x020dcea4`, runtime `0x020dc6a4`) — NPC/monster
+   overlap.** Entity pool `DAT_020dcf64` (count `DAT_020dcf60`), each entry:
+   map-id u16 @ +2, record count u8 @ +6, 3-byte tile-coord records (stride
+   3). On overlap: if `*rec >> 5 == 0` -> pass; else switch `*rec & 3`:
+   cases 1/3 -> BLOCKED (return 2); case 0/2 -> trigger `FUN_02038c64`
+   (push/interact SFX) and pass. (Walking into NPCs bumps/blocks.)
+
+### 13.5 Outlier traps
+
+`FUN_020839f8` (Ghidra; runtime `0x020831f8`) — small helper writing
+`{x, 0, z}` (via `FUN_02041f50`/`FUN_02041f8c`) to a 12-byte output struct;
+fired once per session (map-load/respawn path). Not part of the per-frame
+movement; noted, not chased.
+
+### 13.6 Consistency checks
+
+- Slide velocity `0x5000` = 20480 = the exact per-frame walk step measured
+  in Phase 2f (axis), and diagonal 14480 = 20480/sqrt(2) normalized. ✓
+- Trap register `r0` = the stored world coordinate (6,963,200 X / 2,606,848
+  Z) = the anchor's world tuple. ✓
+- Trap LR `0x02082800` (runtime) resolves inside the gate's caller chain
+  (`FUN_02082eb4` region). ✓
+- Writer stores are 16 bytes apart in one function, matching two adjacent
+  `STR`s. ✓
+
+### 13.7 Remaining unknowns (next steps)
+
+1. **Decode the `map+0xaf1c` terrain-bitmap layer** — the actual walkability
+   data. Need the map struct loader (who writes `map+0xaf1c`) and the `.map`
+   payload section it points into. This is the last piece for a faithful
+   C-side collision implementation.
+2. Verify the 2-bpp semantics (which of values 1/2/3 block; probe1 returns
+   non-zero -> blocked, so all non-zero block — confirm against a decoded
+   layer).
+3. `FUN_02092b04` ray-projection semantics (probe2) — lower priority.
+4. Map struct base: `*DAT_02083098` (Ghidra `0x02083098`, BSS pointer) —
+   identify the writer (map-load path) to anchor the struct layout.

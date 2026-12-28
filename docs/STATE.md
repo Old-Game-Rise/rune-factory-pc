@@ -1394,6 +1394,175 @@ Report: `analysis/reports/asset_converters.md`. Tools: `tools/probe_j5_formats.p
     (RE'd 24-byte record table + AABB enter-edge callback) wired into
     `src/game/main.c`; builds clean (-Werror). Real .map loading + wall
     collision remain follow-ups (extracted/ + converted/ empty).
+- **Phase 2i DeSmuME GDB stub (2026-12-28, ENABLED — watchpoint strategy
+  unblocked)**: user installed DeSmuME (CLI, `--arm9gdb PORT`); source at
+  `~/desmume/desmume`. Verified live against the ROM (ROM copy in /tmp, real
+  .sav untouched): connect ✅, register reads ✅ (`$pc`=0x02000800 = exact
+  ARM9 entry → 'g' layout OK for r0-r15), memory reads ✅, **Z0 instruction
+  breakpoints ✅** (fired at 0x02000c68, `$pc` read in handler). Software
+  watchpoints (Z2/Z3/Z4) exist via memory-I/O interception
+  (`gdb_write32 → check_breaks_gdb`) — unlike melonDS (Phase 2g crash).
+  - **BUG FOUND + FIXED (user-approved)**: `make_stop_packet` emitted watchpoint
+    stops as `T06` (SIGABRT) instead of standard `T05` (SIGTRAP); GDB rejected
+    them (`SIGABRT not sent` → `Cannot execute this command while the target
+    is running`). Patched `gdbstub.cpp:667-668` ABRT→TRAP, incremental ninja
+    rebuild (backup `gdbstub.cpp.orig_t06`). SIGABRT error gone; Z0 unaffected.
+  - **Mechanism confirmed in source**: `meson.build:307` adds `-DGDB_STUB`
+    globally, so `MMU.h:1077-1082` routes CPU data reads/writes through
+    `cpu->mem_if` = the stub's watchpoint-checking interface (comment: "so the
+    GDB stub isn't broken"). JIT auto-off with stub on.
+  - **Synthetic Z2 probes inconclusive**: watchpoints on 0x0211b3d4 + 7 other
+    BSS globals (`tools/test_desmume_{watchpoint,bp,comb,multi}.py`) logged no
+    hits during boot/title — most likely those words are simply not written in
+    that window (test-address problem), not a mechanism failure; Z0 (same
+    stop-propagation path) works. Definitive test needs gameplay (ent X/Z are
+    written every frame while walking — Phase 2f).
+  - **Stub quirks**: no detach packet ('D') → runner kills the emulator instead;
+    exact-address watchpoint matching (size ignored) → ent words watched as
+    `*(int*)` u32 stores.
+  - **Trace prepared**: `tools/trace_desmume_ent_writer.py` +
+    `tools/run_desmume_ent_writer.sh` (port 3336, log
+    `analysis/reports/map_collision_trace7_desmume.log`). Phase A: Z0 anchor at
+    map-update 0x02020F88 captures ctx→ent=`*(ctx+0x28)`; Phase B: Z2 on ent+0
+    (X) / ent+8 (Z), logs pc/lr/sp/r0-r3 + stack code-like words per trap
+    (runtime and +0x800 Ghidra forms), auto-stops after MAX_HITS=6. Awaiting
+    user-run wall session.
+- **Phase 2j watchpoint crash diagnosis + stub fixes (2026-12-28)**: user ran
+    the trace; Phase A worked (ANCHOR READY ctx=0x02140b40 ent=0x02194308
+    world=(6963200,0,2606848) dirraw=0x0) but **gdb SIGSEGV'd** the moment the
+    first ent-write trap was delivered (rc=139, core dumped; no WATCH line).
+  - **Core analyzed** (pid 1138638, `coredumpctl gdb`): crash is *inside gdb*
+    at `mov 0x70(%rax),%rax` (vtable deref of a stale object) in gdb's
+    C++ stop-dispatch path (frames #5-#8 unsymbolized; #16-#21 libpython3.14
+    incl. PyEval_EvalCode). The DeSmuME watchpoint trap DID reach gdb —
+    watchpoints work; gdb choked on the stop reply. No gdb debug symbols
+    installed (`/usr/lib/debug/.build-id` empty) — did not install any.
+  - **Stub defects found in source** (`~/desmume/.../gdbstub.cpp`, backup
+    `gdbstub.cpp.bak_pre_watchfix`):
+    (a) `make_stop_packet` emitted the watch address **LSB-nibble-first**
+    (`0x02194308` → `80349120`) and no `thread:` field — spec-wrong, gdb
+    cannot correlate the stop with the watchpoint;
+    (b) `check_breaks_gdb` never set `found_break=1`, so after a match the
+    list walk continued and could stall/re-notify repeatedly, overwriting
+    `stop_type`/`stop_address` — inconsistent stop state.
+  - **Fixes applied + rebuilt** (ninja clean): (a) stop reply now
+    `T05{a,r}watch:thread:01;<addr MSB-first>;`; (b) `found_break = 1` after
+    the first match. Build note: no `-DDEVELOPER`, so the `stalled` flag does
+    NOT pause `armcpu_exec` — the CPU keeps running while gdb processes a
+    stop, so a hot address can queue many traps.
+  - **Trace hardened** (`tools/trace_desmume_ent_writer.py`): stop() handlers
+    are now minimal — log a marker FIRST, no `parse_and_eval`/memory reads
+    inside the handler; the first trap returns True (target stops), and the
+    pc/lr/sp/r0-r3 + ent snapshot + stack scan are dumped AFTER `continue`
+    returns, while the target is stopped. `TRAP_BUDGET` env (default 2) caps
+    traps so gdb is never asked to process a burst of stop replies.
+    Runner `tools/run_desmume_ent_writer.sh` passes TRAP_BUDGET.
+  - **Z0 regression smoke test**: passed (breakpoint set/continue cycle OK;
+    rc=124 was the batch-timeout exit, not a stub failure).
+  - **Status**: awaiting a fresh user wall session to capture the ent[0..2]
+    writer. On success: pc+0x800 → Ghidra function → decompile the writer →
+    identify the terrain-walkability test (completes L4 terrain piece).
+- **Phase 2k gdb watchpoint-creation crash ROOT-CAUSED (2026-12-28)**: user
+    re-ran; crash recurred at the *save-game load transition* (not a wall
+    press). Wire capture (`set debug remote 1`,
+    `tools/run_desmume_wire_capture.sh` + `trace_desmume_wire_capture.py`,
+    log `analysis/reports/map_collision_wire_capture.log{,.gdb}`) proved the
+    crash is **inside gdb while CREATING the watchpoint**, before any trap:
+    gdb sends `qSupported:...hwbreak+;swbreak+;multi-wp-addr+...`, the stub
+    replies EMPTY (unsupported); gdb still creates a *hardware* watchpoint
+    (`Hardware watchpoint 2: *(int*)0x02194308`), reads a couple of words,
+    then SIGSEGVs (NULL vtable deref) — no `Z2` packet was ever sent.
+  - **ROOT CAUSE**: gdb 18.1 bug — creating a hardware watchpoint on a remote
+    target that does not advertise `hwbreak` support leads to a NULL-deref in
+    gdb's watchpoint bookkeeping. The DeSmuME stub never answers `qSupported`.
+  - **FIX (verified)**: `set can-use-hw-watchpoints 0` forces software
+    watchpoints; the stub intercepts all CPU stores (GDB_STUB build) and
+    delivers Z2/Z3/Z4 traps. Synthetic test: watchpoint on `0x0211b3d4`
+    created + deleted cleanly, gdb rc=0 (no crash). Applied in
+    `tools/trace_desmume_ent_writer.py` (line ~45) and
+    `tools/run_desmume_ent_writer.sh` (`-ex 'set can-use-hw-watchpoints 0'`).
+    Watchpoint message changes from `Hardware watchpoint N` to `Watchpoint N`.
+  - **Status**: fix verified at watchpoint-creation level; awaiting a fresh
+    user wall session to capture the ent[0..2] writer for real.
+- **Phase 2l watchpoint crash ROOT-CAUSED: creation inside stop() handler
+  (2026-12-28)**: user re-ran; still crashed at the save-load transition.
+  Wire capture (`tools/run_desmume_wire_capture.sh`) with the qSupported fix
+  showed the stub now answers `qSupported` correctly
+  (`PacketSize=800;swbreak+;hwbreak+...`) but gdb STILL crashed at the same
+  instruction (`mov 0x70(%rax),%rax`, rax=0) right after `Watchpoint 2`
+  was created — so qSupported was not the trigger.
+  - **REPRODUCTION**: a synthetic test (anchor bp → continue → stop →
+    create watchpoint *inside the stop() handler*) reproduced the SIGSEGV
+    (rc=139); the same sequence with the watchpoint created *outside* the
+    handler (main flow, after continue returns) worked (rc=0). **Root cause:
+    gdb 18.1 SIGSEGVs when a watchpoint is created from inside a breakpoint
+    stop() handler** (NULL vtable deref in watchpoint bookkeeping).
+  - **FIX**: restructured `tools/trace_desmume_ent_writer.py` — the Anchor
+    stop() handler now only captures ctx/ent and returns True (stopping the
+    target); the EntWatch watchpoints are created from the MAIN flow after
+    `continue` returns, while the target is stopped and gdb is clean. Then
+    a second `continue` resumes. (Also kept: qSupported handler in the stub,
+    `found_break=1`, MSB-first stop address, `can-use-hw-watchpoints 0`.)
+  - **Status**: awaiting a fresh user wall session. If it still crashes, the
+    next lever is the stub's stop-reply/`m`-packet behaviour during watchpoint
+    value initialisation (gdb reads the watchpoint word twice before crashing).
+- **Phase 2m gdb crash ROOT-CAUSED + plain-bp rewrite (2026-12-28)**: user
+    re-ran; still crashed. Synthetic tests isolated TWO distinct gdb 18.1
+    crash triggers on this stub (both NULL vtable deref, rc=139):
+    (1) a Python breakpoint `stop()` handler **returning True**; and
+    (2) **creating a watchpoint inside a `stop()` handler**. A handler that
+    only logs and returns False is SAFE (388-hit test), and a **plain gdb
+    breakpoint** (no Python handler) stopping the target is SAFE.
+  - Also fixed: the stub's `qSupported` reply over-claimed (`QThreadEvents+`,
+    `multiprocess+`) causing "QThreadEvents conflicting enabled responses";
+    trimmed to `PacketSize=800;swbreak+;hwbreak+;xmlRegisters=arm`.
+  - **REWRITE** (`tools/trace_desmume_ent_writer.py`): Phase A now uses a
+    **plain Z0 breakpoint + main-flow polling loop** (continue → read ctx/ent
+    → re-arm if invalid) — no Python handler for the anchor. Phase B creates
+    the EntWatch watchpoints **from the main flow** (target stopped). EntWatch
+    handlers log pc/lr/sp/r0-r3 + ent snapshot + stack for the first
+    TRAP_BUDGET traps and **always return False** (never True, never touch
+    watchpoints). Run ends at the runner timeout; log flushed per line.
+    Runner gained a Ctrl-C `trap cleanup` so a manual stop is safe.
+  - **Synthetic sanity check PASSED**: plain-bp anchor polled once, captured
+    valid ent, created Watchpoint 2/3 from the main flow, no crash (rc=124 =
+    expected timeout on a title-screen emulator that never writes the ent).
+  - **Status**: awaiting a fresh user wall session. On success: map WATCH-CTX
+    pc → Ghidra (+0x800) → decompile the writer → terrain-walkability test.
+- **Phase 2n writer FOUND + collision chain RE'd (2026-12-29, SUCCESS)**:
+  wire capture (`set debug remote 1`, log
+  `analysis/reports/map_collision_wire_capture2.log.gdb`, parser
+  `tools/extract_wire_pcs.py` → `analysis/reports/wire_pc_extract.txt`)
+  captured **1,266 watchpoint traps** (633 X `0x02194308`, 633 Z
+  `0x02194310`) in ~22 s. Writer pcs: `0x0208217c`/`0x0208218c` (runtime;
+  Ghidra `0x0208297c`/`0x0208298c`) — the stub reports the post-store pc;
+  the actual stores are `0x02082978: str r0,[r5]` and `0x02082988:
+  str r0,[r5,#8]` in **`FUN_020828fc`** (Ghidra; runtime `0x020820fc`) =
+  unconditional integration `ent[0]+=ent[0x18]`, `ent[8]+=ent[0x20]`.
+  Trap regs: r5=ent, r10=r12=ctx, r0=stored world coord (6,963,200 X /
+  2,606,848 Z), lr→`FUN_02082eb4` chain. Outliers `0x0208321c`/`0x02083228`
+  = `FUN_020839f8` pos-writer helper (1 trap/session, load path).
+  - **Blocking chain (CONFIRMED, static)**: `FUN_02082d84` (world→tile via
+    `FUN_02041f9c`, clamp ±1) → `FUN_020830b0` (wall-slide resolver: gate
+    current probe, zero blocked-axis velocity, slide probes (x±1,z)/(x,z±1),
+    unblocked axis vel = ±**0x5000** = 20480 = the Phase 2f step) →
+    **`FUN_02082eb4` walkability gate** (0=pass/2=blocked) with 5 probes:
+    1. `FUN_0203aed8` **2-bpp terrain bitmap** (4×4-tile blocks, layer at
+       `map+0xaf1c`; non-zero → BLOCKED) — primary terrain test;
+    2. `FUN_0203be78` 3D-object matcher + ray projection `FUN_02092b04`;
+    3. `FUN_02043524` record-solid test — **NEGATIVE: blocks only on
+       flag==-1 records; 0/550 records in 172 maps have flag 0xff → inert**
+       (corrects §9/§12: walls are not in the record table either);
+    4. `FUN_020e76dc` POI/region matcher (16×0x4e, 16.16 fixed-point);
+    5. `FUN_020dcea4` NPC/monster overlap (pool `DAT_020dcf64`).
+    Map ctx = `*DAT_02083098` (8 reads in gate, **no resolved writer** —
+    set indirectly; follow-up).
+  - **Symbols**: 12 new rows in `docs/symbols.csv` (all `maybe_`, pending
+    user approval per rule 8). Report: `analysis/reports/map_collision_re.md`
+    §13.
+  - **Remaining**: decode the `map+0xaf1c` terrain-bitmap layer (last piece
+    for faithful C-side collision); identify the map-struct writer;
+    `FUN_02092b04` ray semantics (low priority).
 
 ## Next Steps (from .rules priorities)
 

@@ -1,0 +1,3 @@
+[  0.000s] attached; wire capture on (plain-bp anchor)
+[ 25.165s] ANCHOR READY ent=0x02194308 (polls=1)
+[ 25.166s] >>> watchpoints ARMED. Walk into a wall. Wire traffic logged by gdb.

@@ -460,6 +460,49 @@ while running on PC.
     melonDS tracing unreliable / froze emulator). See
     `analysis/reports/ent_writer_sweep.md` + STATE.md Phase 2h. Movement +
     interactable-trigger prototype delivered instead (Task L9).
+  - Note (2026-12-28, Phase 2i): watchpoint strategy unblocked on DeSmuME
+    (software Z2 watchpoints; T06→T05 stop-signal bug patched + rebuilt).
+    Trace scripts ready (`tools/trace_desmume_ent_writer.py`,
+    `tools/run_desmume_ent_writer.sh`); awaiting user wall session to isolate
+    the ent[0..2] writer. See STATE.md Phase 2i.
+    - Note (2026-12-28, Phase 2j): user wall run reached ANCHOR READY then gdb
+    SIGSEGV'd on the first ent-write trap (core analyzed: crash inside gdb's
+    stop-dispatch on the DeSmuME watchpoint stop reply). Stub fixed
+    (`gdbstub.cpp`, backup `gdbstub.cpp.bak_pre_watchfix`): MSB-first watch
+    address + `thread:01;` in the stop reply, and `check_breaks_gdb` now
+    stops the list walk after the first match. Trace handler hardened
+    (minimal stop(), TRAP_BUDGET=2, post-stop register dump). Rebuilt + Z0
+    smoke-tested. Awaiting a fresh user wall session. See STATE.md Phase 2j.
+  - Note (2026-12-28, Phase 2k): wire capture proved gdb crashes while
+    *creating* a hardware watchpoint (stub never answers qSupported/hwbreak);
+    NULL vtable deref before any Z2 trap. Fix: `set can-use-hw-watchpoints 0`
+    (forces software watchpoints, which the stub's Z2/Z3/Z4 interception
+    supports). Verified watchpoint create/delete OK, gdb rc=0. Applied to
+    trace + runner scripts. Awaiting fresh user wall session. See STATE.md 2k.
+  - Note (2026-12-28, Phase 2l): qSupported handler added to stub (verified
+    reply) but crash persisted. Reproduced: gdb 18.1 SIGSEGVs when a
+    watchpoint is created from inside a breakpoint stop() handler. Restructured
+    trace script: Anchor captures ent + returns True; watchpoints created from
+    main flow after continue returns. Awaiting fresh user wall session.
+    See STATE.md Phase 2l.
+  - Note (2026-12-28, Phase 2m): isolated TWO gdb 18.1 crash triggers on the
+    stub: (1) Python stop() handler returning True, (2) creating a watchpoint
+    inside a handler. Trimmed stub qSupported (fixed QThreadEvents conflict).
+    Rewrote trace: plain-bp anchor + main-flow polling loop, watchpoints
+    created from main flow, handlers log + always return False. Synthetic
+    sanity check passed (no crash). Awaiting fresh user wall session.
+    See STATE.md Phase 2m.
+  - Note (2026-12-29, Phase 2n): **WRITER FOUND**. Wire capture
+    (`map_collision_wire_capture2.log.gdb`, 1,266 traps) pinned the ent X/Z
+    stores to `FUN_020828fc` (Ghidra `0x02082978`/`0x02082988`: unconditional
+    `ent[0]+=ent[0x18]`, `ent[8]+=ent[0x20]`). Blocking chain fully RE'd:
+    `FUN_02082d84` → `FUN_020830b0` (slide resolver, vel ±0x5000) →
+    `FUN_02082eb4` walkability gate with 5 probes — primary = `FUN_0203aed8`
+    2-bpp terrain bitmap (layer `map+0xaf1c`, non-zero blocks). Record-solid
+    probe `FUN_02043524` verified INERT (no flag==-1 records in any of 172
+    maps). 12 symbols added; report `analysis/reports/map_collision_re.md`
+    §13. Remaining: decode the terrain-bitmap layer + map-struct writer.
+    See STATE.md Phase 2n.
 
 - [x] **Task L9**: Prototype movement + interactable triggers (defer collision).
   - `src/game/triggers.{h,c}`: reimplementation of the RE'd 24-byte interactable

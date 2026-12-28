@@ -289,15 +289,11 @@ static void scene_steady_handler_title(rf_game_context *ctx, int ramp_flag)
     if (ctx->frame_count % 60 == 0) {
         printf("DEBUG: Title state (frame %" PRIu64 ")\n", ctx->frame_count);
     }
-    
-    /* Exit condition: press START to go to map */
-    /* Use held state and track previous to detect edge */
-    static uint32_t prev_keys = 0;
-    uint32_t curr_keys = rf_pal_keys_held();
-    uint32_t newly_pressed = curr_keys & ~prev_keys;
-    prev_keys = curr_keys;
-    
-    if (newly_pressed & RF_KEY_START) {
+
+    /* Exit condition: START press edge. Uses the ported input scanner
+     * (ROM 0x02013e90 family) pressed_out snapshot, scanned once per frame
+     * by rf_game_tick — replaces the old ad-hoc prev_keys edge detection. */
+    if (rf_input_pressed(&ctx->input) & RF_KEY_START) {
         printf("DEBUG: START pressed in title, transitioning to map\n");
         ctx->scene_next = SCENE_STATE_MAP;
         ctx->ramp_target = 0;
@@ -311,26 +307,47 @@ static void scene_steady_handler_map(rf_game_context *ctx, int ramp_flag)
     if (ctx->frame_count % 60 == 0) {
         printf("DEBUG: Map state (frame %" PRIu64 ")\n", ctx->frame_count);
     }
-    
-    /* Exit condition: press SELECT to go to title */
-    /* Use held state and track previous to detect edge */
-    static uint32_t prev_keys = 0;
-    uint32_t curr_keys = rf_pal_keys_held();
-    uint32_t newly_pressed = curr_keys & ~prev_keys;
-    prev_keys = curr_keys;
-    
-    if (newly_pressed & RF_KEY_SELECT) {
+
+    /* Exit condition: SELECT press edge -> title (ported input). */
+    if (rf_input_pressed(&ctx->input) & RF_KEY_SELECT) {
         printf("DEBUG: SELECT pressed in map, transitioning to title\n");
         ctx->scene_next = SCENE_STATE_TITLE;
+        ctx->ramp_target = 0;
+    }
+
+    /* START -> menu (Task L5 menu-navigation demo). */
+    if (rf_input_pressed(&ctx->input) & RF_KEY_START) {
+        printf("DEBUG: START pressed in map, transitioning to menu\n");
+        ctx->scene_next = SCENE_STATE_MENU;
         ctx->ramp_target = 0;
     }
 }
 
 static void scene_steady_handler_menu(rf_game_context *ctx, int ramp_flag)
 {
-    (void)ctx; (void)ramp_flag;
-    /* FUN_0202c8e0: if !=0 → exit to map with ramp -16 */
-    /* Stub: no exit check */
+    (void)ramp_flag;
+    /* Menu navigation (Task L5). repeat_out carries the fresh press on the
+     * press frame and the held-direction mask (0xff0) on auto-repeat tick
+     * frames — ROM 0x02013f30. UP/DOWN move the cursor with auto-repeat;
+     * SELECT returns to the map. */
+    uint32_t nav = rf_input_repeat(&ctx->input);
+    static int prev_cursor = 0;
+
+    if (nav & RF_KEY_UP)   ctx->menu_cursor--;
+    if (nav & RF_KEY_DOWN) ctx->menu_cursor++;
+    if (ctx->menu_cursor < 0) ctx->menu_cursor = 0;
+    if (ctx->menu_cursor > 3) ctx->menu_cursor = 3;
+
+    if (ctx->menu_cursor != prev_cursor) {
+        printf("DEBUG: Menu cursor -> %d\n", ctx->menu_cursor);
+        prev_cursor = ctx->menu_cursor;
+    }
+
+    if (rf_input_pressed(&ctx->input) & RF_KEY_SELECT) {
+        printf("DEBUG: SELECT pressed in menu, transitioning to map\n");
+        ctx->scene_next = SCENE_STATE_MAP;
+        ctx->ramp_target = 0;
+    }
 }
 
 static void scene_steady_handler_battle(rf_game_context *ctx, int ramp_flag)

@@ -13,6 +13,11 @@ bool rf_game_init(rf_game_context *ctx)
     ctx->scene_next = 2;    /* Transition to map state */
     ctx->ramp_current = 0;
     ctx->ramp_target = 0;
+    ctx->menu_cursor = 0;
+    /* Auto-repeat thresholds from the ROM init call at 0x02025814
+     * (delay=0x18=24, rate=0x1e=30 frames at 60 Hz). */
+    rf_input_init(&ctx->input, RF_INPUT_REPEAT_DELAY_DEFAULT,
+                  RF_INPUT_REPEAT_RATE_DEFAULT);
     ctx->frame_count = 0;
     printf("DEBUG: Game context initialized, state=%d, next=%d\n", 
            ctx->scene_state, ctx->scene_next);
@@ -23,5 +28,9 @@ void rf_game_tick(rf_game_context *ctx)
 {
     if (!ctx) return;
     ctx->frame_count++;
+    /* Scan the keypad once per frame, mirroring the ROM frame tick at
+     * 0x020250b0 (scanner 0x02013e90). The PAL supplies the active-high
+     * held-key bitmask. */
+    rf_input_scan(&ctx->input, rf_pal_keys_held());
     rf_game_scene_step(ctx);
 }

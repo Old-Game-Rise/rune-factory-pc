@@ -1564,6 +1564,50 @@ Report: `analysis/reports/asset_converters.md`. Tools: `tools/probe_j5_formats.p
     for faithful C-side collision); identify the map-struct writer;
     `FUN_02092b04` ray semantics (low priority).
 
+### Task L5 (2026-12-29): Port input handling from ROM
+
+Report: `analysis/reports/input_port.md`. Method: capstone raw-byte
+disassembly (ground truth per .rules) via resyncing sweep from entry.
+**Ghidra 12.2 (REA) function boundaries in 0x02013e00..0x02014140 are
+misaligned** (resolved 0x02013e90 -> unrelated FUN_02013e88, 0x02013fb8 ->
+linked-list FUN_02013f88); Ghidra pseudocode NOT used for findings, recorded
+only as misalignment evidence.
+
+- **Keypad struct + 3 helpers CONFIRMED** (full disassembly): scanner
+  `0x02013e90` (KEY_INPUT 0x04000130 active-low | shared 0x027fffa8,
+  ^0x2fff -> active-high, &0x2fff; [r4+0x2c]!=0 -> reset path), edge
+  `0x02013fb8` (held/pressed/released accumulators + d-pad exclusion
+  LEFT<->RIGHT 0x20/0x10, UP<->DOWN 0x40/0x80; prev=[r0+4]), repeat
+  `0x02013f30` (counter, tick at ==delay/>=rate -> repeat_out=held&0xff0,
+  snapshots held_out/pressed_out, clears accumulators). Init `0x020140d8`
+  sets delay/rate, zeroes state, scans x2 (ROM quirk).
+- **Thresholds CONFIRMED**: init call `0x02025814` passes delay=0x18 (24),
+  rate=0x1e (30) frames. At 60 Hz: first repeat ~400 ms after press, then
+  every 6 frames (~100 ms); only d-pad+L/R (0xff0) repeat, buttons don't.
+- **Callers CONFIRMED** (resyncing BL sweep): scanner called once per frame
+  from frame tick `0x020250b0` (struct at ctx+0xa000+0xf0c); game reads
+  held_out +0x24 testing L(0x200)/R(0x100)/SELECT(0x4)/START(0x8) at
+  `0x020250ec..0x0202510c` (held-combo check) — confirms struct layout +
+  NDS key-bit map.
+- **Port**: `src/core/input.{h,c}` (rf_input_init/rf_input_scan, faithful
+  struct offsets). Wired: rf_game_context gains `input` + `menu_cursor`;
+  rf_game_init uses ROM thresholds; rf_game_tick scans once per frame
+  (mirrors 0x020250b0); scene machine title/map use pressed_out edges
+  (replace ad-hoc prev_keys), MENU handler drives menu_cursor from
+  repeat_out (auto-repeat demo); MAP+START->MENU, MENU+SELECT->MAP.
+- **Verification**: unit test `tools/test_input_port.c` (17/17 PASS: press/
+  held/repeat timing — first tick frame 25, period 6; buttons no-repeat;
+  directional exclusion; scan_gate reset). Scene integration test
+  `tools/test_scene_input.c` (9/9 PASS: map->menu->cursor->map, headless).
+  Full build clean (-Werror). Interactive xdotool key injection does NOT
+  reach SDL on this Wayland/XWayland host (verified with standalone SDL
+  keytest) — live keyboard verification pending a real keyboard; logic
+  verified headlessly instead.
+- symbols.csv: +5 rows (4 function maybe_ high, 1 data maybe_ low).
+- **HYPOTHESIS**: shared-work word 0x027fffa8 role (no writer found);
+  directional-exclusion gameplay intent; scan_gate +0x2c writer (none found
+  statically); double-scan-in-init hardware reason.
+
 ## Next Steps (from .rules priorities)
 
 1. ⚠️ Correct extraction: arm9/arm7 extracted (faithful); arm9 NOT compressed (compressed_static_end = 0); leading 0x800 bytes probably encrypted — see Decompression Verification

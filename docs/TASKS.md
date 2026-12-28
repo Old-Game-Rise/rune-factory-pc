@@ -514,11 +514,19 @@ while running on PC.
   - Note (2026-12-27): Done — builds clean. Real .map loading is a follow-up
     once ROM/extracted data is available (converted/ + extracted/ are empty).
 
-- [ ] **Task L5**: Port input handling from ROM.
+- [x] **Task L5**: Port input handling from ROM.
   - Decompile keypad scanner (0x02013e90) and edge detection (0x02013fb8).
   - Port auto-repeat logic (0x02013f30).
   - Wire into scene machine for menu/navigation input.
   - **Done when**: Input matches original game behavior, menus work.
+  - Note (2026-12-29): Done — scanner/edge/repeat/init fully disassembled
+    (capstone; Ghidra boundaries misaligned in this region), thresholds
+    delay=24/rate=30 confirmed from init call 0x02025814. Ported to
+    `src/core/input.{h,c}`, wired into frame tick + scene machine (title/map
+    pressed_out edges, MENU cursor from repeat_out). Unit test 17/17, scene
+    integration test 9/9, build clean. Report `analysis/reports/input_port.md`.
+    Live keyboard verification pending (xdotool keys don't reach SDL on this
+    Wayland host); logic verified headlessly.
 
 - [ ] **Task L6**: Port asset loading chain.
   - Replace hardcoded asset paths with FS-style loading.

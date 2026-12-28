@@ -20,6 +20,7 @@
 #include <stdint.h>
 
 #include "rf/pal.h"
+#include "input.h"
 
 #ifdef __cplusplus
 extern "C" {
@@ -37,6 +38,14 @@ typedef struct rf_game_context {
      * +0x12590 target, s16, +-1 step. Kept here as named fields. */
     int16_t ramp_current;
     int16_t ramp_target;
+
+    /* Ported keypad input state (ROM 0x02013e90 family; Task L5). The ROM
+     * keeps this at ctx+0xa000+0xf0c and scans it once per frame from the
+     * frame tick (0x020250b0). */
+    rf_key_state input;
+
+    /* Menu cursor index (Task L5 demo navigation in the MENU state). */
+    int menu_cursor;
 
     uint64_t frame_count;
 } rf_game_context;

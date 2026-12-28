@@ -92,7 +92,8 @@ int main(int argc, char **argv)
     printf("Task L3 Prototype: Scene machine + sprite overlay\n");
     printf("Controls:\n");
     printf("  Title state (blue): Press ENTER to go to Map\n");
-    printf("  Map state (camp_bg03): Arrow keys = move red sprite, BACKSPACE = go to Title\n");
+    printf("  Map state (camp_bg03): Arrow keys = move red sprite, BACKSPACE = Title, ENTER = Menu\n");
+    printf("  Menu state: UP/DOWN = cursor (auto-repeat), BACKSPACE = Map\n");
     printf("  ESC = quit\n");
     printf("Red square is the player sprite (16x16)\n");
 

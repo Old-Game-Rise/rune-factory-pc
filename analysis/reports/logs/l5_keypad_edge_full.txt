@@ -1,0 +1,84 @@
+0x02013fb8: ldr      r3, [r0]
+0x02013fbc: ldr      r1, [r0, #8]
+0x02013fc0: add      r2, r0, #8
+0x02013fc4: orr      r1, r1, r3
+0x02013fc8: str      r1, [r0, #8]
+0x02013fcc: ands     r1, r3, #0x20
+0x02013fd0: ldrne    r1, [r2]
+0x02013fd4: bicne    r1, r1, #0x10
+0x02013fd8: strne    r1, [r2]
+0x02013fdc: ands     r1, r3, #0x10
+0x02013fe0: ldrne    r1, [r0, #8]
+0x02013fe4: bicne    r1, r1, #0x20
+0x02013fe8: strne    r1, [r0, #8]
+0x02013fec: ands     r1, r3, #0x40
+0x02013ff0: ldrne    r1, [r0, #8]
+0x02013ff4: bicne    r1, r1, #0x80
+0x02013ff8: strne    r1, [r0, #8]
+0x02013ffc: ands     r1, r3, #0x80
+0x02014000: ldrne    r1, [r0, #8]
+0x02014004: bicne    r1, r1, #0x40
+0x02014008: strne    r1, [r0, #8]
+0x0201400c: ldr      r3, [r0]
+0x02014010: ldr      r2, [r0, #4]
+0x02014014: ldr      r1, [r0, #0xc]
+0x02014018: eor      r2, r2, r3
+0x0201401c: and      r3, r3, r2
+0x02014020: orr      r1, r1, r3
+0x02014024: str      r1, [r0, #0xc]
+0x02014028: add      r2, r0, #0xc
+0x0201402c: ands     r1, r3, #0x20
+0x02014030: ldrne    r1, [r2]
+0x02014034: bicne    r1, r1, #0x10
+0x02014038: strne    r1, [r2]
+0x0201403c: ands     r1, r3, #0x10
+0x02014040: ldrne    r1, [r0, #0xc]
+0x02014044: bicne    r1, r1, #0x20
+0x02014048: strne    r1, [r0, #0xc]
+0x0201404c: ands     r1, r3, #0x40
+0x02014050: ldrne    r1, [r0, #0xc]
+0x02014054: bicne    r1, r1, #0x80
+0x02014058: strne    r1, [r0, #0xc]
+0x0201405c: ands     r1, r3, #0x80
+0x02014060: ldrne    r1, [r0, #0xc]
+0x02014064: bicne    r1, r1, #0x40
+0x02014068: strne    r1, [r0, #0xc]
+0x0201406c: ldr      r3, [r0, #4]
+0x02014070: ldr      r2, [r0]
+0x02014074: ldr      r1, [r0, #0x10]
+0x02014078: eor      r2, r3, r2
+0x0201407c: and      r3, r3, r2
+0x02014080: orr      r1, r1, r3
+0x02014084: str      r1, [r0, #0x10]
+0x02014088: add      r2, r0, #0x10
+0x0201408c: ands     r1, r3, #0x20
+0x02014090: ldrne    r1, [r2]
+0x02014094: bicne    r1, r1, #0x10
+0x02014098: strne    r1, [r2]
+0x0201409c: ands     r1, r3, #0x10
+0x020140a0: ldrne    r1, [r0, #0x10]
+0x020140a4: bicne    r1, r1, #0x20
+0x020140a8: strne    r1, [r0, #0x10]
+0x020140ac: ands     r1, r3, #0x40
+0x020140b0: ldrne    r1, [r0, #0x10]
+0x020140b4: bicne    r1, r1, #0x80
+0x020140b8: strne    r1, [r0, #0x10]
+0x020140bc: ands     r1, r3, #0x80
+0x020140c0: ldrne    r1, [r0, #0x10]
+0x020140c4: bicne    r1, r1, #0x40
+0x020140c8: strne    r1, [r0, #0x10]
+0x020140cc: ldr      r1, [r0]
+0x020140d0: str      r1, [r0, #4]
+0x020140d4: bx       lr
+0x020140d8: push     {r4, lr}
+0x020140dc: mov      r4, r0
+0x020140e0: str      r1, [r4, #0x18]
+0x020140e4: str      r2, [r4, #0x1c]
+0x020140e8: mov      r2, #0
+0x020140ec: str      r2, [r4, #0x10]
+0x020140f0: ldr      r1, [r4, #0x10]
+0x020140f4: str      r1, [r4, #0xc]
+0x020140f8: ldr      r1, [r4, #0xc]
+0x020140fc: str      r1, [r4, #8]
+
+(82 instructions disassembled)

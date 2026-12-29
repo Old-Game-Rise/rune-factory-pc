@@ -118,6 +118,9 @@ typedef struct rf_file rf_file;
  * failure. */
 rf_file *rf_fs_open(char const *path);
 
+/* Get file size. Returns 0 on error. */
+long rf_fs_get_size(rf_file *f);
+
 /* Read up to size bytes into buf. Returns bytes read, or (size_t)-1. */
 size_t rf_fs_read(rf_file *f, void *buf, size_t size);
 

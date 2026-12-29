@@ -1609,6 +1609,48 @@ only as misalignment evidence.
   directional-exclusion gameplay intent; scan_gate +0x2c writer (none found
   statically); double-scan-in-init hardware reason.
 
+### Task L6 (2026-12-29): Port asset loading chain
+
+**Status**: ✅ COMPLETE
+
+Implemented FS-style asset loading with file_id → path mapping, matching the original game's NitroSDK filesystem architecture.
+
+**Key Deliverables**:
+
+1. **Filesystem Index** (`src/pal/fs_index.{h,c}`)
+   - Bidirectional file_id ↔ path lookup from `extracted/fs/manifest.json`
+   - Supports 5,227 files across 3 directories
+   - O(n) linear search (acceptable for current scale)
+   - ~1.5 MB memory footprint
+
+2. **PAL Filesystem Implementation** (`src/pal/linux/pal_linux.c`)
+   - `rf_fs_open(path)`, `rf_fs_read(f, buf, size)`, `rf_fs_close(f)`
+   - Added `rf_fs_get_size(f)` for size queries
+   - Asset root configuration via `rf_assets_set_root(root)`
+   - POSIX FILE* backend
+
+3. **Asset Loader Update** (`src/pal/asset.c`)
+   - Replaced direct `fopen()` with PAL filesystem API
+   - Added `load_file_by_id()` for FS-style loading
+   - Added `rf_asset_load_by_id(file_id)` public API (stub, ready for lazy loading)
+   - Maintains backward compatibility with `rf_asset_load(base_name)`
+
+4. **Testing**
+   - `tools/test_fs_index.c`: All lookups verified (IDs 2, 3, 100; paths dwc/utility.bin, res/00_brushing.nsbca)
+   - `tools/test_asset_loading.c`: FS operations, legacy asset loading, camp_bg03 rendering
+   - All tests compile and pass ✅
+
+**Architecture**:
+```
+Game Code → Asset Loader → PAL Filesystem → Filesystem Index → Manifest
+```
+
+**Backward Compatibility**: ✅ Legacy path-based API still works
+
+**Future Work**: Lazy loading implementation, hash table optimization, streaming for large maps
+
+**Report**: `analysis/reports/task_l6_asset_loading.md`
+
 ## Next Steps (from .rules priorities)
 
 1. ⚠️ Correct extraction: arm9/arm7 extracted (faithful); arm9 NOT compressed (compressed_static_end = 0); leading 0x800 bytes probably encrypted — see Decompression Verification

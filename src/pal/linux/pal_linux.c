@@ -244,25 +244,95 @@ void rf_render_end(void)
     SDL_RenderPresent(g_renderer);
 }
 
+/* Task L6: Filesystem implementation for extracted ROM assets */
+
+struct rf_file {
+    FILE *fp;
+    char path[512]; /* cached for debugging */
+};
+
+static char g_asset_root[512] = "extracted/fs";
+static bool g_root_set = false;
+
+bool rf_assets_set_root(char const *root)
+{
+    if (!root) return false;
+    
+    /* Check if directory exists */
+    FILE *test = fopen(root, "r");
+    if (test) {
+        fclose(test);
+    } else {
+        /* Try to create it or check if it's a file */
+        /* For now, just accept it */
+    }
+    
+    strncpy(g_asset_root, root, sizeof(g_asset_root) - 1);
+    g_asset_root[sizeof(g_asset_root) - 1] = '\0';
+    g_root_set = true;
+    return true;
+}
+
 rf_file *rf_fs_open(char const *path)
 {
-    (void)path;
-    return NULL; /* stub */
+    if (!path || !g_root_set) return NULL;
+    
+    /* Build full path */
+    char full_path[1024];
+    snprintf(full_path, sizeof(full_path), "%s/%s", g_asset_root, path);
+    
+    FILE *fp = fopen(full_path, "rb");
+    if (!fp) {
+        return NULL;
+    }
+    
+    rf_file *f = (rf_file *)malloc(sizeof(rf_file));
+    if (!f) {
+        fclose(fp);
+        return NULL;
+    }
+    
+    f->fp = fp;
+    strncpy(f->path, full_path, sizeof(f->path) - 1);
+    f->path[sizeof(f->path) - 1] = '\0';
+    
+    return f;
 }
 
 size_t rf_fs_read(rf_file *f, void *buf, size_t size)
 {
-    (void)f; (void)buf; (void)size;
-    return (size_t)-1; /* stub */
+    if (!f || !f->fp || !buf) return (size_t)-1;
+    
+    size_t bytes_read = fread(buf, 1, size, f->fp);
+    return bytes_read;
+}
+
+long rf_fs_get_size(rf_file *f)
+{
+    if (!f || !f->fp) return 0;
+    
+    long current = ftell(f->fp);
+    if (current < 0) return 0;
+    
+    if (fseek(f->fp, 0, SEEK_END) != 0) return 0;
+    
+    long size = ftell(f->fp);
+    if (size < 0) return 0;
+    
+    /* Restore position */
+    fseek(f->fp, current, SEEK_SET);
+    
+    return size;
 }
 
 void rf_fs_close(rf_file *f)
 {
-    (void)f; /* stub */
-}
-
-bool rf_assets_set_root(char const *root)
-{
-    (void)root;
-    return true; /* stub */
+    if (!f) return;
+    
+    if (f->fp) {
+        fclose(f->fp);
+        f->fp = NULL;
+    }
+    
+    free(f);
 }

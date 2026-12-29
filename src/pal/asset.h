@@ -23,6 +23,11 @@ typedef struct rf_asset_scene rf_asset_scene;
  * Returns NULL on failure. */
 rf_asset_scene *rf_asset_load(char const *base_name);
 
+/* Task L6: Load an asset scene by file_id from manifest.
+ * file_id: numeric ID from extracted/fs/manifest.json
+ * Returns NULL on failure (not yet implemented for converted assets). */
+rf_asset_scene *rf_asset_load_by_id(uint32_t file_id);
+
 /* Free a loaded asset scene. */
 void rf_asset_free(rf_asset_scene *scene);
 

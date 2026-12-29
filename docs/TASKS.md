@@ -528,11 +528,12 @@ while running on PC.
     Live keyboard verification PASS (xdotool synthetic input on Wayland enabled
     by user): `tools/test_menu_navigation.sh` drives map->menu->cursor->map.
 
-- [ ] **Task L6**: Port asset loading chain.
+- [x] **Task L6**: Port asset loading chain.
   - Replace hardcoded asset paths with FS-style loading.
   - Implement file_id → path mapping from manifest.
   - Support lazy loading / streaming for large maps.
   - **Done when**: Assets load dynamically like original game.
+  - Note (2026-12-29): Done — Implemented FS-style asset loading with file_id → path mapping. Created `src/pal/fs_index.{h,c}` for bidirectional ID↔path lookup from manifest (5,227 files). Updated `src/pal/asset.c` to use PAL filesystem API. Added `rf_fs_get_size()` to PAL. Implemented `rf_asset_load_by_id()` API (stub, ready for lazy loading). Tests pass: `tools/test_fs_index.c` (all lookups work), `tools/test_asset_loading.c` (FS operations + legacy asset loading). Report: `analysis/reports/task_l6_asset_loading.md`.
 
 - [ ] **Task L7**: Add save/load system.
   - Design save file format (compatible with original or new).

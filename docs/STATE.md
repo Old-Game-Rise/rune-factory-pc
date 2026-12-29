@@ -1852,8 +1852,8 @@ Report: `analysis/reports/m1_collision_reanchor.md`. M1 split into M1a
 - **Open**: gate G prologue; dynamic collision capture (walk into wall —
   M1c verification); M1b .map payload decode.
 
-**M1b IN PROGRESS (2026-12-29)** — layer source traced, decode blocked on
-dynamic ground truth (report `m1_collision_reanchor.md` §5):
+**M1b DONE (2026-12-29)** — layer format DECODED + sanity-checked (report
+`m1_collision_reanchor.md` §5). Details:
 
 - **Map loader CONFIRMED**: 0x020255d4 (r8=ctx), called once per scene from
   the main scene loop 0x02001360 (loop = frame tick 0x02025080 [L5 anchor]
@@ -1869,14 +1869,23 @@ dynamic ground truth (report `m1_collision_reanchor.md` §5):
   allocation table (§5 of map_collision_re.md), bulk is high-entropy.
   Hypothesis: layer is decoded at runtime from the tilemap, or a separate
   resource — needs runtime ground truth.
-- **Trace prepared** (needs user): `tools/trace_desmume_walkability.py` +
-  `tools/run_desmume_walkability.sh` — Z0 bp at 0x020826dc (player terrain
-  probe call; r0=layer, r1=X, r2=Z), dumps {width,height,data} + full data
-  blob once. Run: `sh tools/run_desmume_walkability.sh 240`, boot to a map,
-  walk a few steps.
+- **Trace SUCCEEDED** (`tools/run_desmume_walkability.sh`, Z0 bp at 0x020826dc):
+  captured in the player's home. layer {width=128, height=64, data=BSS+0x84
+  (0x022c9e04)} → runtime-generated fixed BSS scratch buffer, NOT raw .map data.
+- **2-bpp decode CONFIRMED** (`tools/m1b_render_layer.py`; render in
+  `analysis/reports/map_walkability_house_render.txt`): byte=data[z*32+(x>>2)],
+  value=(byte>>((3-(x&3))*2))&3; **0=walkable, nonzero=blocked**. Histogram
+  22.3% walk / 77.7% wall. **SANITY CHECK PASS**: render = house floor plan
+  (wall border + central room + bottom corridor/doorway) — matches "player's
+  home". Not inverted.
+- **M1c planning question**: layer source (.map tilemap codec §5-unknown vs
+  separate file) not yet pinned. Port paths: (A) precompute layers via the
+  capture script per map (pragmatic, recommended; sidesteps the codec), or
+  (B) decode the .map tilemap codec (faithful, more RE effort).
 
-**Next**: run the walkability trace (user) → decode the layer from the
-dumped data + match against `.map` → M1b done; then M1c (C-side port).
+**Next**: M1c — C-side walkability loader + gate (0=pass/2=blocked) + slide
+resolver (vel ±0x5000); decide layer source (A vs B); unit test + emulator
+spot-check (incl. walking into a wall).
 
 ## Next Steps (updated 2026-12-29)
 

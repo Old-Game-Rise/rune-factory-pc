@@ -317,15 +317,52 @@ BL callers of 0x0203a6d8: 0x0201bd88, 0x0201bf78, 0x0201c408, 0x0201f284..0x0201
 0x0203a6cc, 0x020826dc (the wrapper), 0x020a6590..0x020a69d0, 0x020c81b4.
 These read the layer to test walkability; none write width/height/data.
 
-### 5.4 Next step — dynamic trace (REQUIRED, needs user)
+### 5.4 DYNAMIC TRACE SUCCESS (2026-12-29) — layer format DECODED + VALIDATED
 
-Static analysis cannot pin the layer's runtime dimensions/data source without
-ground truth. Plan: adapt `tools/trace_desmume_ent_writer.py` (Z0 technique,
-proven) to breakpoint at the **probe wrapper 0x020826b4** (or the store site
-0x0202566c) and dump, on first hit: the layer struct {[r0]=width u16,
-[r0+2]=height u16, [r0+4]=data ptr} + first N data bytes. That yields the
-layer's real dimensions + content and settles source (a) vs (b). Requires the
-user to run DeSmuME + walk to a map (as for the M1a traps).
+`tools/run_desmume_walkability.sh` (Z0 bp at 0x020826dc, the wrapper's probe
+call) captured the layer while the user walked inside the **player's home**
+(a relatively big house). Log: `analysis/reports/map_walkability_layer.log`.
+
+**Captured ground truth (house map):**
+
+- layer struct @ 0x021a0900: **width=128, height=64** (tiles),
+  **data=0x022c9e04 = BSS+0x84** → a fixed statically-allocated scratch
+  buffer (BSS starts 0x022c9d80); the game keeps ONE active layer (current
+  map) at a time. Confirms the layer is **runtime-generated, not raw .map data**.
+- probe call site 0x020826dc hit with r1=68, r2=18 (tile coords), lr=0x020828cc
+  (return into resolver W 0x020828b0) → this is the wall-slide resolver's
+  walkability check, i.e. the live collision path.
+- data blob = 2048 bytes = height(64) × (width>>2 = 32) — matches the
+  confirmed indexing `data[z*(width>>2) + (x>>2)]`.
+
+**2-bpp decode CONFIRMED** (`tools/m1b_render_layer.py`, render saved to
+`analysis/reports/map_walkability_house_render.txt`):
+
+- byte = `data[z*32 + (x>>2)]`; 2-bit value per tile = `(byte >> ((3-(x&3))*2)) & 3`
+  (MSB-first pair order: x&3=0 → bits 7-6, x&3=3 → bits 1-0).
+- **value 0 = walkable ('.'), nonzero = blocked ('#')** — matches the probe
+  wrapper (0→pass, nonzero→blocked). 0x55 = all-4-subtiles-blocked (wall fill);
+  0x00 = all-walkable (floor); 0x40 = first subtile blocked (wall edge).
+- Histogram: **22.3% walkable / 77.7% blocked** — a house is mostly walls.
+- **SANITY CHECK PASS**: the render is an unmistakable house floor plan —
+  thick wall border, a large central walkable room (~cols 61-105, rows 13-49),
+  and a narrow 3-wide corridor/doorway at the bottom (cols ~81-83, rows 50-55).
+  Aligns with the user's "player's home" context. Decode is correct, not inverted.
+
+**Remaining M1b question (feeds M1c planning):** the layer is generated at
+runtime in BSS; its ultimate source (the `.map` tilemap codec — §5 unknown —
+or a separate file/attribute table) is NOT yet identified. Two port paths:
+
+- **(A) Precompute via capture** (pragmatic, recommended): run the walkability
+  trace per map, dump the 2-bpp blob, ship precomputed layer files. Sidesteps
+  the unknown `.map` codec entirely; capture script already exists. Gate 1
+  needs only a few maps; expand to all 172 later.
+- **(B) Decode `.map` tilemap** (faithful): reverse the high-entropy tilemap
+  codec + tile-attribute table to build the layer from `.map` bytes. Much more
+  RE effort (§5 codec still unknown).
+
+**M1b status**: layer format DECODED + sanity-checked on ≥1 map (house) →
+explicit done-when met. `.map`-source/codec question deferred to M1c planning.
 
 ## Next steps (M1 split)
 

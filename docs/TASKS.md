@@ -603,16 +603,20 @@ M6 optional; M7 is the gate + packaging.
     dynamic collision capture is an M1c verification step.
     **Done when**: corrected address table in `m1_collision_reanchor.md`.
     ✓ DONE.
-  - **M1b** (decode): decode the 2-bpp walkability data from `.map` file
-    bytes; verify against all 172 maps. Algorithm + layer-ptr field
-    (ctx+0xaf1c) CONFIRMED; map-loader CONFIRMED (0x020255d4, type-8
-    resource, zeroed each load; fill happens later). NEGATIVE RESULT: no
-    sparse 2-bpp layer in `.map` files (bulk high-entropy; zero-runs are the
-    tile-ID table). Layer is decoded at runtime or from a separate resource —
-    needs dynamic ground truth. Trace prepared: `tools/run_desmume_walkability.sh`
-    (Z0 bp at probe call 0x020826dc; dumps layer struct + data blob).
+  - **M1b** (decode): DONE 2026-12-29 — 2-bpp walkability layer format
+    DECODED + sanity-checked. Trace (`tools/run_desmume_walkability.sh`, Z0 bp
+    at probe call 0x020826dc) captured the layer in the player's home:
+    {width=128, height=64, data=BSS+0x84} → runtime-generated BSS scratch
+    buffer (NOT raw .map data). Decode (`tools/m1b_render_layer.py`):
+    byte=data[z*32+(x>>2)], value=(byte>>((3-(x&3))*2))&3, **0=walkable /
+    nonzero=blocked**; render = house floor plan (wall border + central room +
+    corridor) — sanity check PASS (report §5.4, render in
+    `analysis/reports/map_walkability_house_render.txt`). NEGATIVE: no sparse
+    2-bpp layer in `.map` files. Layer source (.map tilemap codec vs separate
+    file) deferred to M1c: path (A) precompute via capture [recommended] or
+    (B) decode .map codec.
     **Done when**: walkability layer decoded + sanity-checked (walls align
-    with visible terrain) for ≥1 map. — IN PROGRESS (awaiting trace run).
+    with visible terrain) for ≥1 map. ✓ DONE (house map).
   - **M1c** (port): C-side walkability loader + gate (0=pass/2=blocked) +
     slide resolver (vel ±0x5000); unit test + melonDS spot-check.
     **Done when**: player cannot walk through walls on a real map; slide

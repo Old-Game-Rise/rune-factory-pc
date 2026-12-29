@@ -1466,7 +1466,10 @@ Report: `analysis/reports/asset_converters.md`. Tools: `tools/probe_j5_formats.p
     re-ran; crash recurred at the *save-game load transition* (not a wall
     press). Wire capture (`set debug remote 1`,
     `tools/run_desmume_wire_capture.sh` + `trace_desmume_wire_capture.py`,
-    log `analysis/reports/map_collision_wire_capture.log{,.gdb}`) proved the
+    log `analysis/reports/map_collision_wire_capture.log{,.gdb}` — the
+    217 MB `.gdb` capture was deleted 2026-12-29 as superseded; findings are
+    preserved in this bullet, successful capture is
+    `map_collision_wire_capture2.log.gdb`) proved the
     crash is **inside gdb while CREATING the watchpoint**, before any trap:
     gdb sends `qSupported:...hwbreak+;swbreak+;multi-wp-addr+...`, the stub
     replies EMPTY (unsupported); gdb still creates a *hardware* watchpoint

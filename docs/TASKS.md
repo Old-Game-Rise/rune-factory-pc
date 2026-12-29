@@ -535,11 +535,12 @@ while running on PC.
   - **Done when**: Assets load dynamically like original game.
   - Note (2026-12-29): Done — Implemented FS-style asset loading with file_id → path mapping. Created `src/pal/fs_index.{h,c}` for bidirectional ID↔path lookup from manifest (5,227 files). Updated `src/pal/asset.c` to use PAL filesystem API. Added `rf_fs_get_size()` to PAL. Implemented `rf_asset_load_by_id()` API (stub, ready for lazy loading). Tests pass: `tools/test_fs_index.c` (all lookups work), `tools/test_asset_loading.c` (FS operations + legacy asset loading). Report: `analysis/reports/task_l6_asset_loading.md`.
 
-- [ ] **Task L7**: Add save/load system.
+- [x] **Task L7**: Add save/load system.
   - Design save file format (compatible with original or new).
   - Implement save/load for player state, map progress, inventory.
   - Wire into scene machine (save points, menu options).
   - **Done when**: Can save and restore game state.
+  - Note (2026-12-29): Done — Implemented complete save/load system with NEW binary format (magic + version + FNV-1a checksum). Created `src/game/savegame.{h,c}` with full validation (rejects corrupt/truncated/wrong-version files). Added menu action hook to core context, wired save/load/exit into MENU state (A press). Trigger latch persistence for map progress. Prototype inventory system (3 sample items). Tests: `tools/test_savegame.c` (21/21 PASS: round-trip, corrupt rejection, truncation, wrong version, missing file). Full build clean (-Werror). Report: `analysis/reports/task_l7_save_load.md`.
 
 - [ ] **Task L8**: Audio playback (optional/nice-to-have).
   - Identify audio format (SDAT/BRSAR/etc.).

@@ -64,3 +64,18 @@ size_t rf_triggers_count(void)
 {
     return g_count;
 }
+
+void rf_triggers_get_latches(uint8_t *out, size_t max)
+{
+    if (!out) return;
+    for (size_t i = 0; i < max; i++) {
+        out[i] = (i < g_count && g_inside[i]) ? 1 : 0;
+    }
+}
+
+void rf_triggers_set_latches(const uint8_t *in, size_t count)
+{
+    for (size_t i = 0; i < RF_TRIGGERS_MAX; i++) {
+        g_inside[i] = (in && i < count) ? (in[i] != 0) : false;
+    }
+}

@@ -348,6 +348,18 @@ static void scene_steady_handler_menu(rf_game_context *ctx, int ramp_flag)
         ctx->scene_next = SCENE_STATE_MAP;
         ctx->ramp_target = 0;
     }
+
+    /* Task L7: A press runs the menu action hook (save/load/exit). The app
+     * sets ctx->menu_action; item 3 (Exit) falls back to map here when no
+     * hook is installed. */
+    if (rf_input_pressed(&ctx->input) & RF_KEY_A) {
+        if (ctx->menu_action) {
+            ctx->menu_action(ctx, ctx->menu_cursor, ctx->menu_action_user);
+        } else if (ctx->menu_cursor == 3) {
+            ctx->scene_next = SCENE_STATE_MAP;
+            ctx->ramp_target = 0;
+        }
+    }
 }
 
 static void scene_steady_handler_battle(rf_game_context *ctx, int ramp_flag)

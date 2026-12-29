@@ -13,6 +13,10 @@
 #include "asset.h"
 #include "sprite.h"
 #include "triggers.h"
+#include "savegame.h"
+
+#include <sys/stat.h>
+#include <sys/types.h>
 
 #define RF_FRAME_PERIOD_NS (1000000000ull / 60) /* 60 Hz target */
 #define RF_WINDOW_WIDTH 256
@@ -24,6 +28,83 @@ static void rf_on_trigger(uint8_t evt, uint8_t id, void *user)
 {
     (void)user;
     printf("TRIGGER evt=%u id=%u\n", evt, id);
+}
+
+/* Task L7: persisted player/inventory state (prototype globals; the real
+ * game would keep these in the game-context subsystem blocks). */
+static int g_player_x = 120;
+static int g_player_y = 88;
+static rf_sprite *g_player;
+static uint32_t g_inventory_count = 3;
+static rf_save_item g_inventory[RF_SAVE_INVENTORY_MAX] = {
+    { .item_id = 1, .count = 5 },  /* turnip seeds */
+    { .item_id = 2, .count = 1 },  /* watering can */
+    { .item_id = 7, .count = 2 },  /* bread */
+};
+
+/* Task L7: menu action hook — item 0 = Save, 1 = Load, 3 = Exit to map.
+ * Item 2 (Options) is a stub. */
+static void rf_on_menu_action(rf_game_context *ctx, int item, void *user)
+{
+    (void)user;
+    switch (item) {
+    case 0: { /* Save */
+        rf_save_data d;
+        memset(&d, 0, sizeof(d));
+        d.scene_state = ctx->scene_state;
+        d.scene_next = ctx->scene_next;
+        d.ramp_current = ctx->ramp_current;
+        d.ramp_target = ctx->ramp_target;
+        d.menu_cursor = ctx->menu_cursor;
+        d.frame_count = ctx->frame_count;
+        d.player_x = g_player_x;
+        d.player_y = g_player_y;
+        d.map_id = 0; /* prototype: single map */
+        d.inventory_count = g_inventory_count;
+        memcpy(d.inventory, g_inventory,
+               g_inventory_count * sizeof(rf_save_item));
+        d.trigger_count = RF_TRIGGERS_MAX;
+        rf_triggers_get_latches(d.trigger_latches, RF_SAVE_LATCH_MAX);
+        if (rf_savegame_save(&d, RF_SAVEGAME_PATH_DEFAULT)) {
+            printf("SAVE: wrote %s\n", RF_SAVEGAME_PATH_DEFAULT);
+        } else {
+            printf("SAVE: failed to write %s\n", RF_SAVEGAME_PATH_DEFAULT);
+        }
+        break;
+    }
+    case 1: { /* Load */
+        rf_save_data d;
+        if (!rf_savegame_load(&d, RF_SAVEGAME_PATH_DEFAULT)) {
+            printf("LOAD: no valid save at %s\n", RF_SAVEGAME_PATH_DEFAULT);
+            break;
+        }
+        ctx->scene_state = d.scene_state;
+        ctx->scene_next = d.scene_next;
+        ctx->ramp_current = d.ramp_current;
+        ctx->ramp_target = d.ramp_target;
+        ctx->menu_cursor = d.menu_cursor;
+        ctx->frame_count = d.frame_count;
+        g_player_x = d.player_x;
+        g_player_y = d.player_y;
+        g_inventory_count = d.inventory_count;
+        memcpy(g_inventory, d.inventory,
+               g_inventory_count * sizeof(rf_save_item));
+        rf_triggers_set_latches(d.trigger_latches, d.trigger_count);
+        if (g_player) {
+            rf_sprite_move(g_player, g_player_x, g_player_y);
+        }
+        printf("LOAD: restored state (scene=%d, player=%d,%d, items=%u)\n",
+               d.scene_state, d.player_x, d.player_y, d.inventory_count);
+        break;
+    }
+    case 3: /* Exit to map */
+        ctx->scene_next = 2; /* SCENE_STATE_MAP */
+        ctx->ramp_target = 0;
+        break;
+    default:
+        printf("MENU: item %d (stub)\n", item);
+        break;
+    }
 }
 
 int main(int argc, char **argv)
@@ -43,6 +124,12 @@ int main(int argc, char **argv)
         rf_pal_shutdown();
         return 1;
     }
+
+    /* Task L7: wire the menu action hook (save/load/exit) and make sure the
+     * save directory exists. */
+    ctx.menu_action = rf_on_menu_action;
+    ctx.menu_action_user = NULL;
+    mkdir("saves", 0755); /* ignore error if it already exists */
 
     /* Load camp_bg03 asset set (256x192 map with actual colors) */
     rf_asset_scene *scene = rf_asset_load("/home/gigabyte/Projects/rune-factory-pc/converted/camp_bg03");
@@ -68,7 +155,7 @@ int main(int argc, char **argv)
     }
 
     /* Create player sprite (red 16x16 rectangle at center) */
-    rf_sprite *player = rf_sprite_create(120, 88, 16, 16, 255, 50, 50);
+    rf_sprite *player = rf_sprite_create(g_player_x, g_player_y, 16, 16, 255, 50, 50);
     if (!player) {
         fprintf(stderr, "rf: failed to create player sprite\n");
         free(render_buffer);
@@ -76,6 +163,7 @@ int main(int argc, char **argv)
         rf_pal_shutdown();
         return 1;
     }
+    g_player = player;
 
     /* Sample interactable trigger table (Task L4b). Mirrors the RE'd .map
      * record layout (triggers.h). Real .map loading is a follow-up once the
@@ -93,7 +181,8 @@ int main(int argc, char **argv)
     printf("Controls:\n");
     printf("  Title state (blue): Press ENTER to go to Map\n");
     printf("  Map state (camp_bg03): Arrow keys = move red sprite, BACKSPACE = Title, ENTER = Menu\n");
-    printf("  Menu state: UP/DOWN = cursor (auto-repeat), BACKSPACE = Map\n");
+    printf("  Menu state: UP/DOWN = cursor (auto-repeat), A = run item "
+           "(0=Save, 1=Load, 2=Options, 3=Exit), BACKSPACE = Map\n");
     printf("  ESC = quit\n");
     printf("Red square is the player sprite (16x16)\n");
 
@@ -123,6 +212,8 @@ int main(int argc, char **argv)
         if (sprite_y > RF_WINDOW_HEIGHT - 16) sprite_y = RF_WINDOW_HEIGHT - 16;
         
         rf_sprite_move(player, sprite_x, sprite_y);
+        g_player_x = sprite_x;
+        g_player_y = sprite_y;
 
         /* Test interactable triggers against the player rect (map state only).
          * Terrain collision is deferred (L4b). */

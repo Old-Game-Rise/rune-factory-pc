@@ -1651,6 +1651,63 @@ Game Code → Asset Loader → PAL Filesystem → Filesystem Index → Manifest
 
 **Report**: `analysis/reports/task_l6_asset_loading.md`
 
+### Task L7 (2026-12-29): Add save/load system
+
+**Status**: ✅ COMPLETE
+
+Implemented complete save/load system with NEW binary format, validation, and scene machine integration.
+
+**Key Deliverables**:
+
+1. **Save Format** (`src/game/savegame.{h,c}`)
+   - Binary, little-endian: magic 'RFSV' + version + payload_size + payload + FNV-1a-32 checksum
+   - NEW format (original DS card-save not RE'd; rationale in report)
+   - Full validation: magic, version, size consistency, checksum, bounds checks
+   - Rejects corrupt/truncated/wrong-version files
+
+2. **API**
+   - `rf_savegame_save(data, path)` — serialize + write
+   - `rf_savegame_load(data, path)` — read + validate + deserialize
+   - `rf_savegame_exists(path)` — check file existence
+   - Platform-independent (plain stdio I/O)
+
+3. **Scene Machine Integration**
+   - Added `menu_action` callback hook to `rf_game_context` (core.h)
+   - MENU state: A press invokes hook with cursor item (0=Save, 1=Load, 3=Exit)
+   - Core doesn't depend on game modules (clean layering)
+
+4. **State Persistence**
+   - Scene state: scene_state, scene_next, ramp counters, menu_cursor, frame_count
+   - Player state: player_x, player_y
+   - Map progress: map_id, trigger latches (256 entries via triggers.c API)
+   - Inventory (prototype): 3 sample items (turnip seeds, watering can, bread)
+
+5. **Testing**
+   - `tools/test_savegame.c`: 21/21 PASS
+   - Round-trip: save → load → compare all fields (15 checks)
+   - Corrupt file rejection (byte flip)
+   - Truncated file rejection
+   - Wrong version rejection
+   - Missing file handling
+   - Full build clean (-Werror)
+
+**Architecture**:
+```
+main.c (app) → savegame.c (module) → stdio I/O
+                ↑
+         rf_save_data struct
+```
+
+**Usage**: START → MENU → A on item 0 (Save) / 1 (Load) / 3 (Exit)
+
+**Save Location**: `saves/rf1_save.dat` (created on startup)
+
+**Backward Compatibility**: ✅ New system, no legacy save format to support
+
+**Future Work**: Real inventory system, multiple save slots, compression, cloud saves
+
+**Report**: `analysis/reports/task_l7_save_load.md`
+
 ## Next Steps (from .rules priorities)
 
 1. ⚠️ Correct extraction: arm9/arm7 extracted (faithful); arm9 NOT compressed (compressed_static_end = 0); leading 0x800 bytes probably encrypted — see Decompression Verification

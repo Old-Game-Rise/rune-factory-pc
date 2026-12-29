@@ -60,6 +60,11 @@ void rf_triggers_update(int px, int py, int pw, int ph);
 
 size_t rf_triggers_count(void);
 
+/* Task L7 (save/load): copy the per-record overlap latches (g_inside, as
+ * 0/1) into `out` (up to `max` entries, rest zeroed) and restore them. */
+void rf_triggers_get_latches(uint8_t *out, size_t max);
+void rf_triggers_set_latches(const uint8_t *in, size_t count);
+
 #ifdef __cplusplus
 } /* extern "C" */
 #endif

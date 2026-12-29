@@ -14,6 +14,8 @@ bool rf_game_init(rf_game_context *ctx)
     ctx->ramp_current = 0;
     ctx->ramp_target = 0;
     ctx->menu_cursor = 0;
+    ctx->menu_action = NULL;
+    ctx->menu_action_user = NULL;
     /* Auto-repeat thresholds from the ROM init call at 0x02025814
      * (delay=0x18=24, rate=0x1e=30 frames at 60 Hz). */
     rf_input_init(&ctx->input, RF_INPUT_REPEAT_DELAY_DEFAULT,

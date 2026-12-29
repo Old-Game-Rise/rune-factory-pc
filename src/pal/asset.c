@@ -40,6 +40,7 @@ struct rf_asset_scene {
 };
 
 /* Task L6: Load file using FS-style interface (file_id based) */
+__attribute__((unused))
 static char *load_file_by_id(uint32_t file_id, size_t *out_size)
 {
     char path[256];

@@ -47,6 +47,12 @@ typedef struct rf_game_context {
     /* Menu cursor index (Task L5 demo navigation in the MENU state). */
     int menu_cursor;
 
+    /* Menu action hook (Task L7): invoked on A press in the MENU state with
+     * the cursor item index. Set by the app (main.c) to wire save/load etc.
+     * without the core depending on game-side modules. */
+    void (*menu_action)(struct rf_game_context *ctx, int item, void *user);
+    void *menu_action_user;
+
     uint64_t frame_count;
 } rf_game_context;
 

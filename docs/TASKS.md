@@ -555,6 +555,101 @@ while running on PC.
     deferred** (111 sequencer files require full NDS sound hardware emulation).
     Report: `analysis/reports/audio_format.md`.
 
+## Phase M: Playable PC Port (roadmap to PORTING.md gate 1)
+
+Goal: a native PC build where the game boots to a navigable scene with real
+converted assets — 2D tilemap world, **3D character models** (player/NPCs are
+NSBMD meshes, not sprites — FS histogram: 804 .nsbmd + 579 .nsbca,
+`fs_survey.md`), walls, dialogue and music — meeting the gate-1 exit criteria
+in `docs/PORTING.md` §4. Persian (gate 2) and Android (gate 3) come after M7.
+
+Order matters: M0 is a hard prerequisite (data dirs gitignored/empty).
+M1–M3 are the "finish what's half-done" tier; M4–M5 gameplay depth;
+M6 optional; M7 is the gate + packaging.
+
+- [ ] **Task M0**: Restore data pipeline (ROM + extraction + conversion).
+  - User places the ROM at `roms/original/Rune_Factory_A_Fantasy_Harvest_Moon_(U)(Xenophobia)UNDUB.nds`
+    (SHA-256 `5593da44…68ec6`, enforced by `tools/extract_ds_binaries.py`).
+  - Run in order: `tools/extract_ds_binaries.py` → `tools/extract_overlays.py`
+    → `tools/extract_fs.py` → `tools/convert_nitro_assets.py` → `tools/convert_sdat.py`.
+  - Re-run validators: `tools/validate_task_c.py` (40 checks) and
+    `tools/verify_j5_converters.py` (28 checks); build + smoke test.
+  - **Done when**: `extracted/` + `converted/` populated, validators pass,
+    `build/src/game/rf` runs a real converted asset (10th_logo / camp_bg03).
+
+- [ ] **Task M1**: Decode terrain-bitmap layer + implement wall collision (finish L4).
+  - Identify the writer of `map+0xaf1c` (map-struct loader; anchor
+    `*DAT_02083098`, `map_collision_re.md` §13.7) via the J3 loader chain
+    (`0x02018654`).
+  - Decode the 2-bpp walkability layer from `.map` payload bytes (static check
+    across all 172 `.map` files; melonDS spot-check where static is ambiguous).
+  - Confirm 2-bpp semantics (which of values 1/2/3 block; probe1 non-zero = blocked).
+  - Port to C: walkability loader + `FUN_02082eb4` gate (0=pass/2=blocked) +
+    `FUN_020830b0` wall-slide resolver (vel ±0x5000 slide axis).
+  - **Done when**: player cannot walk through walls on a real map; slide
+    behavior matches ROM; unit test + melonDS spot check recorded.
+
+- [ ] **Task M2**: Real `.map` loading, interactables and warps.
+  - Replace the hardcoded trigger table (`src/game/triggers.c`) with parsed
+    24-byte interactable records (`tools/parse_map_collision.py`, 550 records/172 maps).
+  - Integrate M1 terrain collision with the player hitbox (AABB).
+  - Warp/door transitions between maps (map registry `0x020425f8`, 136 `.map` ids,
+    `fs_scene_integration.md`); camera follow/panning for large maps (K4 gap).
+  - **Done when**: walk a real village map with walls, doors/warps transition
+    between maps, camera follows the player.
+
+- [ ] **Task M3**: 3D character rendering — NSBMD/NSBCA converter + renderer.
+  - **Supersedes the L3 "NCER sprite" follow-up**: player/NPCs are 3D models.
+    (NCER cells remain available for UI/effects if needed.)
+  - Complete the J5-deferred NSBMD converter: vertex meshes (GXFIFO blobs),
+    bone matrices, materials, TEX0 textures, render command lists → JSON
+    (build on the J5 probe findings in `asset_converters.md`: Dict extra u16
+    fields, material offsets from model+8, `board.nsbmd` parses cleanly).
+  - NSBCA skeletal-animation converter (bone tracks; 579 files).
+  - 3D renderer: software rasterizer (recommended — matches the RGBA8
+    compositing path in `src/pal/asset.c`, no new deps) or SDL/OpenGL;
+    camera/projection matching the original view (investigate J2 3D dispatch
+    `0x0205b408`/`0x0205b6bc` + melonDS trace).
+  - Integration: spawn player + NPC 3D models as entities on the 2D map scene
+    (M2), drive animation from NSBCA tracks.
+  - **Done when**: player and ≥1 NPC render as animated 3D models walking on a
+    real map, with textures and palettes correct.
+
+- [ ] **Task M4**: Event system — RE then dialogue implementation.
+  - M4a (RE): locate the event-script interpreter in arm9/overlays (xrefs to
+    `txt/event.bin` loads via the J3 FS chain); decompile opcode dispatch;
+    verify record layout against the 588,548 B file + melonDS trace;
+    report `analysis/reports/event_script_re.md`.
+  - M4b (impl): event VM in `src/game/` (opcode execution, text windows,
+    control codes + `%0`/`%b` placeholders per `text_samples.md`); wire events
+    to M2 triggers and map transitions.
+  - **Done when**: ≥1 real in-game event plays (dialogue window, NPC movement,
+    control codes preserved).
+
+- [ ] **Task M5**: SSEQ sequencer — real BGM (finish L8 deferral).
+  - Parse SSEQ (111 files) + SBNK instruments; emulate NDS APU sound channels
+    (estimate 500–1000 LOC, `audio_format.md`); route through the existing
+    SDL2 backend (`src/pal/audio.c`).
+  - Wire per-area music to map transitions (M2).
+  - **Done when**: real area BGM plays; SFX still work.
+
+- [ ] **Task M6**: Dungeon scenes (OPTIONAL — DEFERRED-able).
+  - Only if dungeons are in scope for gate 1: 3D dungeon geometry + view,
+    reusing the M3 renderer/converter. Mark DEFERRED (like G2/G3) if out of
+    scope — do not block M7.
+  - **Done when**: ≥1 dungeon renders and is navigable, OR task marked DEFERRED
+    with rationale.
+
+- [ ] **Task M7**: Playable gate + packaging (PORTING.md §4 gate 1).
+  - Meet gate-1 exit criteria: boots to a navigable scene; stable frame loop;
+    keyboard input responsive; ≥1 real game scene with converted assets
+    (3D characters included).
+  - Document results in `analysis/reports/playable_gate.md`; revisit the
+    PORTING.md architecture decision (§4) with the user.
+  - Packaging: CMake install target, asset-bundle script, README (build/run).
+  - **Done when**: gate-1 criteria documented + met; `cmake --install` produces
+    a runnable build; architecture decision recorded in PORTING.md.
+
 ## Notes
 
 - Each task should be completed in isolation

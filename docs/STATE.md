@@ -1769,12 +1769,23 @@ main.c (app) → rf_audio_* (PAL) → SDL2 audio callback → mixer → device
 requires SSEQ sequencer (deferred). Current implementation plays converted SWAR
 samples as BGM (Bgm_MAIN_ARC_001.wav) — not ideal but demonstrates the pipeline.
 
-## Next Steps (from .rules priorities)
+## Next Steps (updated 2026-12-29)
 
-1. ⚠️ Correct extraction: arm9/arm7 extracted (faithful); arm9 NOT compressed (compressed_static_end = 0); leading 0x800 bytes probably encrypted — see Decompression Verification
-2. ⏳ Extract overlays (OVT + FAT ranges known) + file system (FAT layout known for ids 0/1); autoload list RESOLVED (Task C1: ITCM/DTCM destinations — `analysis/reports/autoload_table.md`)
-3. ⏳ Ghidra project setup with correct memory map
-4. ⏳ Identify SDK/libraries and compiler
-5. ⏳ Locate entry point, main loop, VBlank handler — entry (H1), main loop (H2), VBlank (H3: `0x020c04d0`, no-op), scene/state machine (H4: frame tick `0x02025080` + scene machine `0x02024024` on context `0x0211b3d4`) done
-6. ⏳ Document file formats — FS survey done (I1: `analysis/reports/fs_survey.md`);
-   next: Nintendo-format identification (I2), then compression (I3)
+All .rules priorities 1–5 are DONE: extraction (C1–C5, validated 40/40),
+Ghidra import + memory map (D/E), SDK identification (G1: NitroSDK), entry /
+main loop / VBlank / scene machine (H1–H4). Priority 6 (file formats) is
+partially done — FS / nitro-2D / compression / text / SDAT / map-collision
+documented; event.bin opcodes, NSBMD 3D, NFTR fonts and VX media remain
+(J5/I4 follow-ups).
+
+- **Data dirs are gitignored and currently EMPTY** (`roms/`, `extracted/`,
+  `converted/`): a fresh checkout must regenerate them via the tools/ scripts
+  before any runtime work (Phase M0).
+- Remaining RE gaps: `map+0xaf1c` terrain-bitmap layer decode (Phase 2n,
+  `map_collision_re.md` §13.7), event.bin opcode layout (HYPOTHESIS,
+  `text_samples.md`), NSBMD/NSBCA 3D models + animation (804/579 files,
+  `fs_survey.md`; converter deferred by J5), SSEQ sequencer (L8).
+- **Roadmap to a playable PC port: Phase M in `docs/TASKS.md` (M0–M7)**,
+  ending at the PORTING.md §4 gate-1 criteria + architecture decision.
+  Note: player/NPCs are **3D models (NSBMD)**, not 2D sprites — the L3
+  "NCER sprite" follow-up assumption is superseded by M3.

@@ -1,6 +1,7 @@
-add_library(rf_pal STATIC 
+add_library(rf_pal STATIC
     linux/pal_linux.c
     asset.c
+    audio.c
     sprite.c
     fs_index.c
 )

@@ -340,6 +340,11 @@ static void scene_steady_handler_menu(rf_game_context *ctx, int ramp_flag)
 
     if (ctx->menu_cursor != prev_cursor) {
         printf("DEBUG: Menu cursor -> %d\n", ctx->menu_cursor);
+        /* Task L8: notify the app so it can play a cursor SFX. */
+        if (ctx->menu_cursor_move) {
+            ctx->menu_cursor_move(prev_cursor, ctx->menu_cursor,
+                                  ctx->menu_cursor_move_user);
+        }
         prev_cursor = ctx->menu_cursor;
     }
 

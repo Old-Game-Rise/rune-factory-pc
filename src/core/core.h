@@ -53,6 +53,12 @@ typedef struct rf_game_context {
     void (*menu_action)(struct rf_game_context *ctx, int item, void *user);
     void *menu_action_user;
 
+    /* Menu cursor-move SFX hook (Task L8): invoked when the MENU cursor
+     * changes index. Set by the app to play a UI sound; core stays
+     * platform-independent. */
+    void (*menu_cursor_move)(int from_item, int to_item, void *user);
+    void *menu_cursor_move_user;
+
     uint64_t frame_count;
 } rf_game_context;
 

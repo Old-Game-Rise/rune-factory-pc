@@ -34,6 +34,15 @@ bool rf_pal_init(char *err, size_t err_size)
         return false;
     }
 
+    /* Task L8: audio is optional — the game keeps running with audio
+     * disabled if no device is available (e.g. headless CI). */
+    {
+        char aerr[128];
+        if (!rf_audio_init(aerr, sizeof(aerr))) {
+            printf("rf: audio disabled (%s)\n", aerr);
+        }
+    }
+
     g_window = SDL_CreateWindow(
         "Rune Factory PC Port",
         SDL_WINDOWPOS_CENTERED,
@@ -80,6 +89,7 @@ bool rf_pal_init(char *err, size_t err_size)
 
 void rf_pal_shutdown(void)
 {
+    rf_audio_shutdown();
     if (g_texture) {
         SDL_DestroyTexture(g_texture);
         g_texture = NULL;

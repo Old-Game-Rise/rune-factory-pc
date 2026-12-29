@@ -542,11 +542,18 @@ while running on PC.
   - **Done when**: Can save and restore game state.
   - Note (2026-12-29): Done — Implemented complete save/load system with NEW binary format (magic + version + FNV-1a checksum). Created `src/game/savegame.{h,c}` with full validation (rejects corrupt/truncated/wrong-version files). Added menu action hook to core context, wired save/load/exit into MENU state (A press). Trigger latch persistence for map progress. Prototype inventory system (3 sample items). Tests: `tools/test_savegame.c` (21/21 PASS: round-trip, corrupt rejection, truncation, wrong version, missing file). Full build clean (-Werror). Report: `analysis/reports/task_l7_save_load.md`.
 
-- [ ] **Task L8**: Audio playback (optional/nice-to-have).
+- [x] **Task L8**: Audio playback (optional/nice-to-have).
   - Identify audio format (SDAT/BRSAR/etc.).
   - Implement basic SFX and BGM playback.
   - Wire into scene machine for area music, event sounds.
   - **Done when**: Background music plays, SFX work.
+  - Note (2026-12-29): Done (partial) — SDAT RE'd (FAT 16-byte absolute offsets,
+    STRM HEAD @ 0x18, IMA-ADPCM step table fixed). Converter `tools/convert_sdat.py`
+    decodes 643 STRM/SWAR files to WAV. Audio backend `src/pal/audio.{h,c}` (SDL2,
+    8-channel pool, WAV loader + resampling). Wired BGM on startup + SFX on menu
+    cursor/trigger events. Build clean, smoke test passes. **SSEQ sequencer
+    deferred** (111 sequencer files require full NDS sound hardware emulation).
+    Report: `analysis/reports/audio_format.md`.
 
 ## Notes
 

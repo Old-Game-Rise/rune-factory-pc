@@ -23,11 +23,20 @@
 #define RF_WINDOW_HEIGHT 192
 #define RF_CAMERA_SPEED 2 /* pixels per frame */
 
+/* Task L8: menu cursor SFX — play a short UI sound on cursor move. */
+static void rf_on_menu_cursor_move(int from_item, int to_item, void *user)
+{
+    (void)from_item; (void)to_item; (void)user;
+    rf_audio_play_sfx("converted/audio/STRM_FISH_HIT.wav");
+}
+
 /* Interaction callback for the trigger table (Task L4b). */
 static void rf_on_trigger(uint8_t evt, uint8_t id, void *user)
 {
     (void)user;
     printf("TRIGGER evt=%u id=%u\n", evt, id);
+    /* Task L8: play a hit SFX when a trigger fires (event sounds). */
+    rf_audio_play_sfx("converted/audio/STRM_FISH_HIT.wav");
 }
 
 /* Task L7: persisted player/inventory state (prototype globals; the real
@@ -129,7 +138,24 @@ int main(int argc, char **argv)
      * save directory exists. */
     ctx.menu_action = rf_on_menu_action;
     ctx.menu_action_user = NULL;
+    ctx.menu_cursor_move = rf_on_menu_cursor_move;
+    ctx.menu_cursor_move_user = NULL;
     mkdir("saves", 0755); /* ignore error if it already exists */
+
+    /* Task L8: play the map-area BGM once audio is available. If no audio
+     * device exists the game keeps running silently. */
+    {
+        static char const *bgm_paths[] = {
+            "converted/audio/Bgm_MAIN_ARC_001.wav",
+            "converted/audio/Bgm_MAIN_ARC_000.wav",
+        };
+        for (size_t i = 0; i < sizeof(bgm_paths) / sizeof(bgm_paths[0]); i++) {
+            if (rf_audio_enabled() && rf_audio_play_bgm(bgm_paths[i])) {
+                printf("AUDIO: BGM playing (%s)\n", bgm_paths[i]);
+                break;
+            }
+        }
+    }
 
     /* Task L6/L7: Set asset root to project directory and use relative path */
     rf_assets_set_root(".");

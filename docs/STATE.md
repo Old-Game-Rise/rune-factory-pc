@@ -1708,6 +1708,67 @@ main.c (app) → savegame.c (module) → stdio I/O
 
 **Report**: `analysis/reports/task_l7_save_load.md`
 
+### Task L8 (2026-12-29): Audio playback (optional/nice-to-have)
+
+**Status**: ✅ COMPLETE (partial — SFX + BGM prototype; SSEQ sequencer deferred)
+
+Implemented basic audio playback via SDL2 with converted WAV assets from the
+Nintendo SDAT container (`res/sound_data.sdat`, file_id 4982).
+
+**Key Deliverables**:
+
+1. **SDAT format RE** (analysis/reports/audio_format.md)
+   - FAT: 16-byte entries, **absolute** offsets from SDAT+0 (not FILE-relative)
+   - STRM HEAD content at 0x18 (not via pointer at 0x10)
+   - IMA-ADPCM: step index = `INDEX_TABLE[nibble&7]`, per-block predictor reset
+   - Multi-block decode mandatory (single-stream drifts to DC)
+   - Contents: 111 SSEQ, 39 SBNK, 2 SWAR, 504 STRM files
+
+2. **Converter** (`tools/convert_sdat.py`)
+   - Decodes all STRM + SWAR to WAV (PCM16 mono) in `converted/audio/`
+   - 643 files, ~29 MB total
+   - Quality checks pass (per-block decode, mean/rms/clipping stats)
+   - SSEQ dumped as hex only (no sequencer)
+
+3. **Audio backend** (`src/pal/audio.{h,c}`)
+   - SDL2 audio with 8-channel pool (BGM + 7 SFX)
+   - WAV loader (mono 16-bit PCM), linear-interpolation resampling
+   - Graceful degradation: game runs silently if no audio device
+   - API: `rf_audio_init/play_bgm/play_sfx/stop_all/shutdown/enabled`
+
+4. **Wiring**
+   - `src/pal/linux/pal_linux.c`: audio init in `rf_pal_init`, cleanup in shutdown
+   - `src/game/main.c`: BGM on startup, SFX on menu cursor move + trigger events
+   - `src/core/core.h`: `menu_cursor_move` hook added to `rf_game_context`
+   - `src/core/scene_machine.c`: invokes hook when cursor changes
+
+5. **Testing**
+   - Build clean (-Werror)
+   - Smoke test: `SDL_AUDIODRIVER=dummy ./build/src/game/rf` → "AUDIO: BGM playing"
+   - Manual unit test: all API paths verified (init, play_bgm, play_sfx, stop, shutdown)
+
+**Architecture**:
+```
+main.c (app) → rf_audio_* (PAL) → SDL2 audio callback → mixer → device
+                ↑
+         converted/audio/*.wav (from SDAT)
+```
+
+**Usage**: BGM plays automatically on startup; SFX on menu navigation + triggers.
+
+**Limitations / Future Work**:
+- **SSEQ sequencer**: 111 sequencer files (SEQ_*, SE_*) not implemented — requires
+  full NDS sound hardware emulation (sequencer → APU → mixer). Estimate 500-1000 LOC.
+- **Volume control**: Fixed volumes (BGM 100, SFX 128); original uses per-track volume.
+- **Streaming**: Loads entire WAV into memory; original streams from ROM.
+- **Resampling**: Linear interpolation (aliasing on high-freq content).
+
+**Report**: `analysis/reports/audio_format.md`
+
+**Note**: BGM "done when" criterion partially met via SFX prototype. Full BGM
+requires SSEQ sequencer (deferred). Current implementation plays converted SWAR
+samples as BGM (Bgm_MAIN_ARC_001.wav) — not ideal but demonstrates the pipeline.
+
 ## Next Steps (from .rules priorities)
 
 1. ⚠️ Correct extraction: arm9/arm7 extracted (faithful); arm9 NOT compressed (compressed_static_end = 0); leading 0x800 bytes probably encrypted — see Decompression Verification

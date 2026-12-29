@@ -5,49 +5,33 @@
 # started with --arm9gdb). All addresses are RUNTIME (DeSmuME runs the raw
 # ROM; runtime = Ghidra - 0x800; logged in both forms).
 #
-# RAW Z2 WATCHPOINTS (Phase 2n — the working "watchpoint strategy"):
-# gdb's gdb.Breakpoint(BP_WATCHPOINT) abstraction is FUNDAMENTALLY
-# incompatible with the DeSmuME stub (verified exhaustively — STATE.md
-# Phase 2m): software watchpoints make gdb single-step instruction-by-
-# instruction (black loading screen); "hardware" watchpoints are never
-# programmed (no Z2 packet is ever sent). Instead the stub's OWN watchpoint
-# mechanism is driven directly with raw RSP packets, which gdb does not
-# manage:
-#   maintenance packet Z2,<addr>,4   -> stub inserts a write watchpoint
-#   maintenance packet z2,<addr>,4   -> stub removes it
-# The stub intercepts every CPU store (GDB_STUB build) and, on a match,
-# stalls + sends the stop reply  T05thread:01;watch:<addr MSB-first>;
-# (patched gdbstub.cpp; backups gdbstub.cpp.orig_t06 / .bak_pre_watchfix).
+# Phase 2n approach: gdb.Breakpoint(BP_WATCHPOINT) — the WORKING strategy.
+# Raw Z2 packets (maintenance packet) bypass gdb's stop-handling: the stub
+# sends T05 replies, gdb processes them internally but never returns control
+# to the Python script. gdb.Breakpoint integrates with the stop mechanism.
 #
 # CRITICAL gdb 18.1 crash facts (verified 2026-12-28, STATE.md Phase 2m):
 #  - gdb SIGSEGVs when a Python breakpoint stop() handler RETURNS TRUE.
 #  - gdb SIGSEGVs when a watchpoint is CREATED inside a stop() handler.
-#  - A plain gdb breakpoint (no Python handler) stopping the target is SAFE.
-#  => This script uses NO Python stop() handlers in Phase B at all (raw
-#     packets create no gdb watchpoint objects), and Phase A uses a plain
-#     gdb breakpoint. Neither crash trigger can fire.
+#  - A handler that only logs and returns False is SAFE (388-hit test).
+#  => This script uses EntWatch handlers that ALWAYS return False.
 #
 # Phase A: plain Z0 breakpoint at map-update FUN_02021788 entry (0x02020F88,
 #   r0 = ctx). Main-flow loop: continue -> read ctx/ent -> if ent invalid,
 #   re-arm and continue; if valid, stop polling.
-# Phase B: delete the anchor bp, insert raw Z2 write-watchpoints on ent+0x00
-#   (X) and ent+0x08 (Z). Trap loop: continue -> on each stop, log
-#   pc/lr/sp/r0-r3 + ent snapshot + stack scan. The first TRAP_BUDGET traps
-#   get full context; the run ends at the runner's timeout (log flushed per
-#   line) or after TRAP_BUDGET traps.
+# Phase B: delete the anchor bp, create EntWatch watchpoints on ent+0x00
+#   (X) and ent+0x08 (Z) from the MAIN flow. Each stop() logs the trap
+#   context and returns False. The script then calls continue once and
+#   relies on the runner's timeout to end the capture.
 #
 # DeSmuME stub facts (verified 2026-12-28):
 #  - NO detach packet ('D') -> do NOT call gdb detach; the runner kills the
 #    emulator after gdb exits.
-#  - Watchpoint stop replies require the T06->T05 patch + qSupported handler
-#    in gdbstub.cpp. Unpatched build => no watchpoint traps.
+#  - Watchpoint stop replies require the patched gdbstub.cpp (T06->T05 signal;
+#    backup gdbstub.cpp.orig_t06). Unpatched build => no watchpoint traps.
 #  - The CLI auto-disables JIT when the stub is on.
 #  - m-packet reads (and g-packet register reads) bypass watchpoints, so
 #    reading ent / registers after a trap will not re-trigger it.
-#  - Without -DDEVELOPER the CPU keeps running while gdb processes a stop;
-#    the stub's ctl_stub_state guard emits only ONE stop packet per trap
-#    cycle (extra writes are consumed but ignored), so re-`continue` after
-#    each trap re-arms cleanly.
 import gdb
 import time
 import os
@@ -161,6 +145,33 @@ def dump_trap(tag, extra=""):
     dump_call_chain(tag)
 
 
+class EntWatch(gdb.Breakpoint):
+    """Watchpoint on ent[0] (X) or ent[8] (Z). Logs the trap context and
+    returns False (NEVER True — crashes gdb 18.1). Created from the MAIN
+    flow (target stopped), never inside another stop() handler."""
+    def __init__(self, base, off, name):
+        super().__init__("*(int*)0x%08x" % (base + off),
+                         type=gdb.BP_WATCHPOINT, wp_class=gdb.WP_WRITE)
+        self.name = name
+        self.base = base
+        self.hits = 0
+
+    def stop(self):
+        self.hits += 1
+        total = sum(w.hits for w in _all_watches)
+        if total <= TRAP_BUDGET:
+            log("TRAP #%d (total %d/%d) %s addr=0x%08x"
+                % (total, total, MAX_HITS, self.name, self.base))
+            dump_trap("TRAP-CTX")
+        else:
+            # Quiet counting for later traps (stub traps every frame).
+            if total % 100 == 0:
+                log("TRAP count: %d/%d" % (total, MAX_HITS))
+        return False   # NEVER True (crashes gdb 18.1)
+
+
+_all_watches = []
+
 # ---- Phase A: plain-bp anchor + main-flow polling loop (NO Python handler) ----
 log("attached; plain-bp anchor Z0@%#010x; limit %.0fs; trap budget %d"
     % (MAP_UPDATE, LIMIT, TRAP_BUDGET))
@@ -208,101 +219,38 @@ try:
 except Exception as e:
     log("ANCHOR READY ent=%#010x (snapshot failed: %s)" % (ent, e))
 
-# ---- Phase B: raw Z2 watchpoints (stub-managed; gdb does NOT manage them) ----
+# ---- Phase B: EntWatch watchpoints from the MAIN flow (target stopped) ----
 try:
     gdb.execute("delete")            # remove the anchor bp
 except Exception:
     pass
 
-for off, name in ((0x00, "X"), (0x08, "Z")):
-    try:
-        gdb.execute("maintenance packet Z2,%08x,4" % (ent + off))
-        log("watchpoint %s armed at 0x%08x (raw Z2)" % (name, ent + off))
-    except Exception as e:
-        log("FAILED to arm watchpoint %s at 0x%08x: %s" % (name, ent + off, e))
-
-log(">>> watchpoints ARMED (raw Z2). WALK AROUND, THEN PRESS INTO A WALL "
-    "and hold. Traps log automatically; the run ends at the timeout.")
-
-# Diagnostic: read ent position every 5s to detect if the address changed
-# or if the player is moving. This helps distinguish "watchpoints not armed"
-# from "ent address changed during play".
-last_pos = None
-poll_interval = 5.0
-last_poll = time.time()
-
-# Trap loop: each `continue` blocks until the stub delivers a watchpoint
-# stop, then we dump the writer context from the main flow. No Python
-# stop() handlers exist, so neither gdb 18.1 crash trigger can fire.
+_all_watches.append(EntWatch(ent, 0x00, "X"))
+_all_watches.append(EntWatch(ent, 0x08, "Z"))
+log(">>> watchpoints ARMED (EntWatch). WALK AROUND, THEN PRESS INTO A WALL "
+    "and hold. Traps log automatically via stop() handlers; the run ends at "
+    "the timeout.")
 log("resuming target — CLICK THE DeSmuME WINDOW (focus!), walk and press "
     "into a wall; TRAP lines stream live to the log.")
 log("watching ent@%#010x — if position changes, watchpoints should fire."
-    % _ent[0])
-trap_count = 0
-while trap_count < TRAP_BUDGET and time.time() - START < LIMIT:
-    # Periodic ent-position poll (diagnostic).
-    now = time.time()
-    if now - last_poll >= poll_interval:
-        try:
-            blk = rd(_ent[0], 20)
-            pos = (u32(blk, 0), u32(blk, 4), u32(blk, 8))
-            if last_pos is None or pos != last_pos:
-                log("POLL ent world=%s%s"
-                    % (str(pos), " (CHANGED)" if last_pos and pos != last_pos else ""))
-                last_pos = pos
-            last_poll = now
-        except Exception:
-            pass
-    try:
-        gdb.execute("continue")
-    except Exception as e:
-        log("continue failed (stopping trap loop): %s" % e)
-        break
-    trap_count += 1
-    log("TRAP #%d/%d" % (trap_count, TRAP_BUDGET))
-    try:
-        dump_trap("TRAP-CTX")
-    except Exception as e:
-        log("  <dump failed: %s>" % e)
-    # M1a movement heartbeat: position after each trap. Comparing consecutive
-    # heartbeats (and vs ANCHOR READY) confirms the player is actually moving.
-    try:
-        blk = rd(_ent[0], 20)
-        log("  heartbeat ent world=(%d,%d,%d)"
-            % (u32(blk, 0), u32(blk, 4), u32(blk, 8)))
-    except Exception:
-        pass
+    % ent)
 
-# Diagnostic: if we exited the loop with 0 traps, read ent position one more
-# time to see if it changed from ANCHOR READY. If it changed but no traps
-# fired, the watchpoints may not be armed correctly.
-if trap_count == 0:
-    try:
-        blk = rd(_ent[0], 20)
-        log("DIAG: final ent world=(%d,%d,%d) — compare to ANCHOR READY."
-            % (u32(blk, 0), u32(blk, 4), u32(blk, 8)))
-        log("DIAG: if position changed but 0 traps, watchpoints may not be"
-            " armed or ent address changed during play.")
-    except Exception as e:
-        log("DIAG: final ent read failed: %s" % e)
-
-# M1a final movement diagnostic (only meaningful if the connection is alive;
-# if the user closed the emulator this read fails gracefully).
+# Continue once; the EntWatch stop() handlers will log each trap as it fires.
+# The runner's timeout (or user Ctrl-C) will end the capture.
 try:
-    blk = rd(_ent[0], 20)
-    log("FINAL ent world=(%d,%d,%d) traps=%d"
-        % (u32(blk, 0), u32(blk, 4), u32(blk, 8), trap_count))
+    gdb.execute("continue")
 except Exception as e:
-    log("FINAL read skipped (connection closed?): %s" % e)
+    log("continue failed (stopping): %s" % e)
 
-# Cleanup: remove the stub watchpoints via raw z2 packets (best-effort; the
-# runner kills the emulator anyway).
-for off in (0x00, 0x08):
-    try:
-        gdb.execute("maintenance packet z2,%08x,4" % (ent + off))
-    except Exception:
-        pass
-log("trap loop ended; traps=%d" % trap_count)
+# Diagnostic: log final hit counts and ent position.
+total_hits = sum(w.hits for w in _all_watches)
+log("FINAL: total traps=%d (X=%d, Z=%d)" % (total_hits, _all_watches[0].hits, _all_watches[1].hits))
+try:
+    blk = rd(ent, 20)
+    log("FINAL ent world=(%d,%d,%d)" % (u32(blk, 0), u32(blk, 4), u32(blk, 8)))
+except Exception as e:
+    log("FINAL ent read failed: %s" % e)
+
 log("NEXT: map each TRAP-CTX pc to Ghidra addr (pc+0x800), find the "
     "containing function, and inspect its terrain-walkability test.")
 _out.close()

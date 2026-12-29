@@ -253,6 +253,80 @@ function-boundary labels were wrong.
 4. ent+0x38 (bit0/bit6 tested in gate case 3) — entity flags; layout still
    HYPOTHESIS (§11.3).
 
+## Finding 5: M1b — walkability layer source (IN PROGRESS, 2026-12-29)
+
+Goal: locate + decode the 2-bpp walkability layer. Progress:
+
+### 5.1 CONFIRMED — the map loader + layer slot
+
+The map-init function **0x020255d4** (`push {r4..sl,lr}`, r8 = ctx) is called
+once per scene entry from the main scene loop at **0x02001360**. The loop
+(0x02001358..0x02001378):
+
+```
+0x02001358: ldr r0,[pool 0x0211b3d4]; ldr r0,[r0]   ; ctx = *scene_ctx_ptr
+0x02001360: bl 0x020255d4                          ; map init (once)
+0x02001368: ldr r0,[r4]; bl 0x02025080            ; maybe_frame_tick (L5 anchor)
+0x02001374: bl 0x020208bc                          ; scene/map update
+0x02001378: b 0x02001368                           ; frame loop
+```
+
+This CONFIRMS 0x02025080 = frame tick (matches L5) and anchors the scene loop.
+
+Map-init loads resources via the dispatcher **0x02013cf8** (key = id | cat<<24,
+tail-calls resource manager 0x02013958). Three relevant lookups (type, cat=0x12,
+id → ctx slot):
+
+| type | id | ctx slot (rel) | post-call | role (HYPOTHESIS) |
+|---|---|---|---|---|
+| 4 | 6 | +0xa000+0xf14 | `bl 0x202928c` | ? |
+| 0x2c4 (708) | 7 | +0xa000+0xf18 | `bl 0x20397e4`, `bl 0x2039784` | ? |
+| **8** | **8** | **+0xa000+0xf1c = ctx+0xaf1c** | `bl 0x203a754` (**zeroes header**) | **walkability layer** |
+
+The walkability-layer slot (ctx+0xaf1c) is **zero-initialized** (0x203a754 sets
+width=height=data=0) at every map load. The probe wrapper (0x020826b4) reads
+this slot and passes it to the 2-bpp probe (0x0203a6d8).
+
+### 5.2 NEGATIVE RESULT — no sparse 2-bpp layer in `.map` files
+
+`tools/m1b_find_walkability_layer.py` (new) scanned FARM_01_SPRING.map (786,608 B):
+
+- A walkability map is mostly-walkable (2-bit value 0 → mostly 0x00 bytes;
+  probe wrapper maps 0→pass, nonzero→blocked). Scanned for long zero-runs +
+  plausible (u16 w, u16 h) grid headers.
+- **58 zero-runs ≥64 B**, but they are the **u16 tile-ID allocation table**
+  (sequential u16 runs e.g. 0x0276..0x0279, 0x034c..0x0360, interleaved with
+  zeros) — the same table §5 of `map_collision_re.md` documented at the file
+  tail. The largest (12,102 B @ 0x0bc8fe, all-zero) is surrounded by tile-ID
+  data → padding within that table, NOT a walkability layer.
+- **No plausible (w,h) grid header** with sparse following data found.
+- Consistent with §5: the `.map` bulk is high-entropy (compressed/encoded
+  graphics); LZ10/zlib ruled out there.
+
+**Conclusion**: the walkability layer is NOT stored raw in the `.map` file. It
+is either (a) decoded at runtime from the `.map` tilemap (tiles with a "solid"
+attribute → blocked), or (b) loaded from a separate resource. The layer slot is
+zeroed at load and **filled later** (scene update 0x020208bc or a deferred
+decode) — the fill function is NOT inside map-init (verified: 0x020255d4..0x02025940
+only zeroes slots + inits ~10 resource objects).
+
+### 5.3 Probe callers (all collision CHECK sites, none fill the layer)
+
+BL callers of 0x0203a6d8: 0x0201bd88, 0x0201bf78, 0x0201c408, 0x0201f284..0x0201f9d4
+(cluster, each preceded by `ldr r12,[r0,#0xf1c]` = layer-slot read),
+0x0203a6cc, 0x020826dc (the wrapper), 0x020a6590..0x020a69d0, 0x020c81b4.
+These read the layer to test walkability; none write width/height/data.
+
+### 5.4 Next step — dynamic trace (REQUIRED, needs user)
+
+Static analysis cannot pin the layer's runtime dimensions/data source without
+ground truth. Plan: adapt `tools/trace_desmume_ent_writer.py` (Z0 technique,
+proven) to breakpoint at the **probe wrapper 0x020826b4** (or the store site
+0x0202566c) and dump, on first hit: the layer struct {[r0]=width u16,
+[r0+2]=height u16, [r0+4]=data ptr} + first N data bytes. That yields the
+layer's real dimensions + content and settles source (a) vs (b). Requires the
+user to run DeSmuME + walk to a map (as for the M1a traps).
+
 ## Next steps (M1 split)
 
 - **M1a** (re-anchor): DONE — corrected address table in §6 above.

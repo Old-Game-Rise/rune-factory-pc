@@ -1852,9 +1852,31 @@ Report: `analysis/reports/m1_collision_reanchor.md`. M1 split into M1a
 - **Open**: gate G prologue; dynamic collision capture (walk into wall —
   M1c verification); M1b .map payload decode.
 
-**Next**: M1b — decode the 2-bpp walkability layer from `.map` bytes using
-the confirmed probe algorithm + layer struct {u16 w, u16 h, u32 *data};
-find the map-loader that writes ctx+0xaf1c.
+**M1b IN PROGRESS (2026-12-29)** — layer source traced, decode blocked on
+dynamic ground truth (report `m1_collision_reanchor.md` §5):
+
+- **Map loader CONFIRMED**: 0x020255d4 (r8=ctx), called once per scene from
+  the main scene loop 0x02001360 (loop = frame tick 0x02025080 [L5 anchor]
+  + scene update 0x020208bc). Loads the walkability layer as a **type-8
+  resource** (cat 0x12, id 8) via dispatcher 0x02013cf8 → resource manager
+  0x02013958; stores ptr at ctx+0xa000+0xf1c = **ctx+0xaf1c**; then
+  `bl 0x203a754` ZEROES the layer header (width=height=data=0) each load.
+- **Fill is NOT in map-init** (verified 0x020255d4..0x02025940): the layer
+  slot is filled later (scene update / deferred decode). The 15 BL callers
+  of probe 0x0203a6d8 are all collision CHECK sites, none fill the layer.
+- **NEGATIVE RESULT**: no sparse 2-bpp layer region in `.map` files
+  (`tools/m1b_find_walkability_layer.py`); the zero-runs are the u16 tile-ID
+  allocation table (§5 of map_collision_re.md), bulk is high-entropy.
+  Hypothesis: layer is decoded at runtime from the tilemap, or a separate
+  resource — needs runtime ground truth.
+- **Trace prepared** (needs user): `tools/trace_desmume_walkability.py` +
+  `tools/run_desmume_walkability.sh` — Z0 bp at 0x020826dc (player terrain
+  probe call; r0=layer, r1=X, r2=Z), dumps {width,height,data} + full data
+  blob once. Run: `sh tools/run_desmume_walkability.sh 240`, boot to a map,
+  walk a few steps.
+
+**Next**: run the walkability trace (user) → decode the layer from the
+dumped data + match against `.map` → M1b done; then M1c (C-side port).
 
 ## Next Steps (updated 2026-12-29)
 

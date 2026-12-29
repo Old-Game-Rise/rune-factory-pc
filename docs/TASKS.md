@@ -585,16 +585,35 @@ M6 optional; M7 is the gate + packaging.
     camp_bg03 asset + BGM, stable 60Hz loop). See STATE.md Task M0.
 
 - [ ] **Task M1**: Decode terrain-bitmap layer + implement wall collision (finish L4).
-  - Identify the writer of `map+0xaf1c` (map-struct loader; anchor
-    `*DAT_02083098`, `map_collision_re.md` §13.7) via the J3 loader chain
-    (`0x02018654`).
-  - Decode the 2-bpp walkability layer from `.map` payload bytes (static check
-    across all 172 `.map` files; melonDS spot-check where static is ambiguous).
-  - Confirm 2-bpp semantics (which of values 1/2/3 block; probe1 non-zero = blocked).
-  - Port to C: walkability loader + `FUN_02082eb4` gate (0=pass/2=blocked) +
-    `FUN_020830b0` wall-slide resolver (vel ±0x5000 slide axis).
-  - **Done when**: player cannot walk through walls on a real map; slide
-    behavior matches ROM; unit test + melonDS spot check recorded.
+  - **SPLIT 2026-12-29** into M1a/M1b/M1c after discovering the §13 address
+    mapping in `map_collision_re.md` does not reproduce in the fresh Ghidra
+    analysis (see `analysis/reports/m1_collision_reanchor.md`). The report's
+    *semantics* (ent offsets, 2-bpp algorithm, slide vel) remain valid specs;
+    its *addresses* are partially wrong. Writer region + ent struct offsets
+    CONFIRMED via capstone; gate/resolver/bitmap addresses NOT.
+  - **M1a** (re-anchor): capstone-walk the call chain from the confirmed
+    writer region (0x02082800..0x02082a00; callees 0x020826b4, 0x02038464;
+    caller 0x020826a8) to locate the real gate/probe functions and the
+    map-struct field holding the walkability-layer pointer.
+    **Done when**: corrected address table in `m1_collision_reanchor.md`.
+  - **M1b** (decode): decode the 2-bpp walkability data from `.map` file
+    bytes; verify against all 172 maps.
+    **Done when**: walkability layer decoded + sanity-checked (walls align
+    with visible terrain) for ≥1 map.
+  - **M1c** (port): C-side walkability loader + gate (0=pass/2=blocked) +
+    slide resolver (vel ±0x5000); unit test + melonDS spot-check.
+    **Done when**: player cannot walk through walls on a real map; slide
+    behavior matches ROM.
+  - Original M1 steps (kept for reference):
+    - Identify the writer of `map+0xaf1c` (map-struct loader; anchor
+      `*DAT_02083098`, `map_collision_re.md` §13.7) via the J3 loader chain
+      (`0x02018654`).
+    - Decode the 2-bpp walkability layer from `.map` payload bytes (static check
+      across all 172 `.map` files; melonDS spot-check where static is ambiguous).
+    - Confirm 2-bpp semantics (which of values 1/2/3 block; probe1 non-zero = blocked).
+    - Port to C: walkability loader + `FUN_02082eb4` gate (0=pass/2=blocked) +
+      `FUN_020830b0` wall-slide resolver (vel ±0x5000 slide axis).
+  - Note (2026-12-29): M1a IN PROGRESS — see report + STATE.md.
 
 - [ ] **Task M2**: Real `.map` loading, interactables and warps.
   - Replace the hardcoded trigger table (`src/game/triggers.c`) with parsed

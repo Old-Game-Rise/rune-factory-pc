@@ -1808,6 +1808,33 @@ run: game inits, loads real `converted/camp_bg03` asset set, plays BGM
 output), exits only on timeout. Note: stdout is block-buffered when piped —
 use `stdbuf -oL` to see startup messages.
 
+### Task M1 (2026-12-29): Collision chain re-anchor — IN PROGRESS
+
+Report: `analysis/reports/m1_collision_reanchor.md`. M1 split into M1a
+(re-anchor) / M1b (decode) / M1c (port) after a blocking discovery:
+
+- **Ghidra project was lost** (build/ had only CMake output). Re-imported
+  arm9.bin fresh: 3,399 functions, auto-analysis clean (0 errors, 54 s).
+  Created anchor functions `maybe_scene_machine` @ 0x02024024 +
+  `maybe_frame_tick` @ 0x02025080 (Ghidra missed them; valid prologues;
+  frame tick matches L5 exactly).
+- **`map_collision_re.md` §13 addresses do NOT reproduce**: gate/resolver/
+  bitmap/record addresses resolve to unrelated helpers; `DAT_02083098`
+  contains ARM instructions, not a data pointer; semantic scans (0x5000,
+  0xaf1c displacement) empty. Root cause (HYPOTHESIS): the lost project had
+  different function boundaries (Ghidra discovery is analysis-order
+  dependent). Report *semantics* still valid; *addresses* partially wrong.
+- **Writer region CONFIRMED via capstone** (ground truth per .rules/L5
+  precedent): 0x02082800..0x02082a00 references ent+0x18/+0x20 (velocity)
+  and ent+0x10f (blocked flag), matching §13's writer description.
+  Callees: 0x020826b4, 0x02038464 (jump-table dispatcher); caller 0x020826a8.
+- **Seasonal diff negative result**: `tools/diff_map_seasons.py` — CITY_01
+  SPRING vs AUTUMN only ~10% bytes identical; cannot isolate walkability
+  layer this way. Approach abandoned.
+
+**Next**: M1a — capstone-walk the chain from the confirmed writer region to
+locate the real gate/probe + the map-struct walkability-layer pointer.
+
 ## Next Steps (updated 2026-12-29)
 
 All .rules priorities 1–5 are DONE: extraction (C1–C5, validated 40/40),

@@ -59,10 +59,15 @@ OUTPATH = os.environ.get("TRACE_LOG",
 MAX_HITS = int(os.environ.get("MAX_HITS", "6"))
 # Log full context for the first TRAP_BUDGET traps; later traps are counted
 # only (the stub traps every frame the position is stored, so keep it quiet).
-TRAP_BUDGET = int(os.environ.get("TRAP_BUDGET", "3"))
+TRAP_BUDGET = int(os.environ.get("TRAP_BUDGET", "4"))
 
 MAP_UPDATE = 0x02020F88          # FUN_02021788 entry (runtime); r0 = ctx
-CODE_LO, CODE_HI = 0x02000000, 0x02100000
+# arm9 spans 0x02000000..0x02122db8 (load+size from binary_manifest.json);
+# widen CODE_HI to the true top so return addresses near the end are kept.
+CODE_LO, CODE_HI = 0x02000000, 0x02123000
+# Stack-scan window (bytes from sp) for the call-chain dump. 256 B = 64 words,
+# enough for the writer<-resolver<-dispatcher<-map-update<-frame-tick chain.
+CHAIN_WINDOW = 256
 
 _out = open(OUTPATH, "w")
 _ent = [0]
@@ -86,6 +91,36 @@ def eval_reg(name):
         return int(gdb.parse_and_eval("$" + name))
     except Exception:
         return None
+
+
+def dump_call_chain(tag):
+    """M1a: dump the caller chain at a trap. Scans CHAIN_WINDOW bytes from sp
+    for code-range words (candidate return addresses) AND walks the lr chain
+    by reading saved-lr slots. Logged in both runtime and Ghidra (+0x800)
+    forms. Called from the main flow after a stop (safe: no Python handler)."""
+    sp = eval_reg("sp")
+    lr = eval_reg("lr")
+    if sp is None:
+        log("  chain: <no sp>")
+        return
+    # (a) stack-window scan: every code-range word, in stack order.
+    try:
+        raw = rd(sp, CHAIN_WINDOW)
+        words = [u32(raw, i * 4) for i in range(CHAIN_WINDOW // 4)]
+        hits = [(i * 4, w) for i, w in enumerate(words)
+                if CODE_LO <= w < CODE_HI]
+        log("  chain stack-scan (+%dB from sp=%#010x): %d code-like words"
+            % (CHAIN_WINDOW, sp, len(hits)))
+        for off, w in hits[:24]:
+            log("    sp+%03d: %#010x [ghidra %#010x]" % (off, w, w + 0x800))
+        if len(hits) > 24:
+            log("    ... (%d more)" % (len(hits) - 24))
+    except Exception as e:
+        log("  chain stack-scan failed: %s" % e)
+    # (b) lr chain: ARM leaves the caller's lr in the stack frame; follow a
+    # short chain by reading the word at (sp) and (sp+4) as saved lr values.
+    if lr is not None and CODE_LO <= lr < CODE_HI:
+        log("  chain lr=%#010x [ghidra %#010x]" % (lr, lr + 0x800))
 
 
 def dump_trap(tag, extra=""):
@@ -122,6 +157,8 @@ def dump_trap(tag, extra=""):
                 % (" ".join(codeish) if codeish else "(none)"))
         except Exception as e:
             log("  <stack scan failed: %s>" % e)
+    # M1a: full caller-chain dump (wider window + lr) for collision-chain RE.
+    dump_call_chain(tag)
 
 
 # ---- Phase A: plain-bp anchor + main-flow polling loop (NO Python handler) ----

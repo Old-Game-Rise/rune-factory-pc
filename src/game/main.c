@@ -131,8 +131,11 @@ int main(int argc, char **argv)
     ctx.menu_action_user = NULL;
     mkdir("saves", 0755); /* ignore error if it already exists */
 
+    /* Task L6/L7: Set asset root to project directory and use relative path */
+    rf_assets_set_root(".");
+    
     /* Load camp_bg03 asset set (256x192 map with actual colors) */
-    rf_asset_scene *scene = rf_asset_load("/home/gigabyte/Projects/rune-factory-pc/converted/camp_bg03");
+    rf_asset_scene *scene = rf_asset_load("converted/camp_bg03");
     if (!scene) {
         fprintf(stderr, "rf: failed to load camp_bg03 asset\n");
         rf_pal_shutdown();

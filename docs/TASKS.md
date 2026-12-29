@@ -591,13 +591,22 @@ M6 optional; M7 is the gate + packaging.
     *semantics* (ent offsets, 2-bpp algorithm, slide vel) remain valid specs;
     its *addresses* are partially wrong. Writer region + ent struct offsets
     CONFIRMED via capstone; gate/resolver/bitmap addresses NOT.
-  - **M1a** (re-anchor): capstone-walk the call chain from the confirmed
-    writer region (0x02082800..0x02082a00; callees 0x020826b4, 0x02038464;
-    caller 0x020826a8) to locate the real gate/probe functions and the
-    map-struct field holding the walkability-layer pointer.
+  - **M1a** (re-anchor): DONE 2026-12-29 — trap capture (Z0 breakpoint at
+    ent-writer 0x0208217c; 6 traps; ΔZ=0x5000 confirms slide velocity) +
+    full chain resolved via capstone: ent-writer 0x020820fc (movement caller
+    0x02031bb0), gate G body 0x02082700..0x02082894, probe wrapper 0x020826b4
+    reads ctx+0xaf1c, 2-bpp terrain probe 0x0203a6d8 (algo matches §13.4),
+    resolver W 0x020828b0 (sole caller 0x020826a8); all §13.4 probe runtime
+    addresses exact. Corrected address table in
+    `analysis/reports/m1_collision_reanchor.md` §6. Note: traps captured the
+    movement path only (user walked open ground, no wall collision);
+    dynamic collision capture is an M1c verification step.
     **Done when**: corrected address table in `m1_collision_reanchor.md`.
+    ✓ DONE.
   - **M1b** (decode): decode the 2-bpp walkability data from `.map` file
-    bytes; verify against all 172 maps.
+    bytes; verify against all 172 maps. Algorithm + layer-ptr field
+    (ctx+0xaf1c) CONFIRMED; remaining: find the .map payload section and the
+    map-loader that writes ctx+0xaf1c.
     **Done when**: walkability layer decoded + sanity-checked (walls align
     with visible terrain) for ≥1 map.
   - **M1c** (port): C-side walkability loader + gate (0=pass/2=blocked) +
@@ -613,7 +622,7 @@ M6 optional; M7 is the gate + packaging.
     - Confirm 2-bpp semantics (which of values 1/2/3 block; probe1 non-zero = blocked).
     - Port to C: walkability loader + `FUN_02082eb4` gate (0=pass/2=blocked) +
       `FUN_020830b0` wall-slide resolver (vel ±0x5000 slide axis).
-  - Note (2026-12-29): M1a IN PROGRESS — see report + STATE.md.
+  - Note (2026-12-29): M1a DONE — see report §6 + STATE.md. M1b next.
 
 - [ ] **Task M2**: Real `.map` loading, interactables and warps.
   - Replace the hardcoded trigger table (`src/game/triggers.c`) with parsed

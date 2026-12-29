@@ -1,7 +1,7 @@
 # Task M1 — Collision Chain Re-anchor Findings
 
-**Date**: 2026-12-29 · **Status**: IN PROGRESS — M1a (re-anchor) partially done,
-M1b/M1c blocked pending M1a completion.
+**Date**: 2026-12-29 · **Status**: M1a DONE (corrected address table in §6);
+M1b/M1c next.
 
 ## Summary
 
@@ -88,22 +88,190 @@ Confirmed via capstone (runtime addresses; file offset = runtime − 0x02000000)
 - Scene machine: 0x02024024 (maybe_scene_machine; case 2 reads param_1+0xaf14)
 - Frame tick: 0x02025080 (maybe_frame_tick; keypad + combo check confirmed)
 
+## Finding 4: Trap capture SUCCEEDED (2026-12-29, DeSmuME Z0 technique)
+
+After 6 failed attempts (watchpoints broken on this stub — see Pitfalls in
+STATE.md), a **plain instruction breakpoint (Z0)** at the ent-position writer
+worked on the first try: `TRAP_BUDGET=6 sh tools/run_desmume_ent_writer.sh 420`.
+User booted to the farm map and walked; **6 traps captured in ~2 s** (t=20.2 s).
+Full trace: `analysis/reports/map_collision_trace7_desmume.log` (99 lines).
+
+### 4.1 Trap evidence (all 6 traps identical pc/lr/sp)
+
+- **pc = 0x0208217c** (runtime) = 0x0208297c (Ghidra, flat +0x800) — inside
+  the ent-writer's position-integration sequence
+- **lr = 0x02082800** (runtime) = 0x02083000 (Ghidra) — return address into
+  the gate function (see §4.3)
+- sp = 0x00027e3748; ent = 0x02194308; world X constant 6,963,200; world Z
+  increased 20480 per trap: 2606848 → 2627328 → … → 2709248
+- **Δ Z = exactly 20480 = 0x5000 per trap** — confirms the §13 slide-velocity
+  semantics (the per-frame walk step); velocity X = 0 (user walked along Z)
+
+**Interpretation (user-confirmed)**: the user walked on open ground and did
+NOT collide with any solid object. The traps therefore capture the *movement*
+path (writer fires every frame the player moves), **not** the collision
+chain. The collision chain below is established statically; dynamic
+collision capture (walking into a wall) remains an M1c verification step.
+
+### 4.2 The ent-writer function (0x020820fc) — CONFIRMED
+
+Capstone ground truth (`tools/m1a_resolve_writer.py`):
+
+```
+0x020820fc: push {r4, r5, lr}        ; function entry (found via backward scan)
+0x02082104: mov r5, r0               ; r5 = ent
+0x02082108: ldr r0, [r5, #0x18]      ; velX
+0x02082118: ldr r1, [r5, #0x20]      ; velZ
+0x02082168: ldr r1, [r5]             ; ent X
+0x0208216c: ldr r0, [r5, #0x18]      ; velX
+0x02082174: add r0, r1, r0
+0x02082178: str r0, [r5]             ; ent X += velX   <- trap pc 0x0208217c is the NEXT insn
+0x0208217c: ldr r1, [r5, #8]         ; ent Z
+0x02082180: ldr r0, [r5, #0x20]      ; velZ
+0x02082184: add r0, r1, r0
+0x02082188: str r0, [r5, #8]         ; ent Z += velZ
+```
+
+Matches §13.2's writer description exactly (ent[0]+=ent[0x18], ent[8]+=ent[0x20]).
+
+**Real caller found via stack-scan correlation**: the trap's stack word at
+`sp+012: 0x02031bb4` is the return address of `bl #0x020820fc` at **0x02031bb0**
+(inside the map-update region 0x02031b80..0x02031bb4, which reads
+`[ctx+0xe000+0x6cc]` before calling). Other direct callers of 0x020820fc:
+0x02030af8, 0x02031278, 0x02031c3c, 0x02031c88, 0x02031cd8, 0x02033e18,
+0x02033f90, 0x0204128c, 0x0204150c, 0x02081ab0, 0x020913d0, 0x02091650,
+0x02093f08 (13 total; the 0x02031xxx cluster is the movement path).
+
+### 4.3 The gate function G (0x02082700..0x02082894) — CORRECTED probes
+
+The trap's lr=0x02082800 is the instruction immediately after
+`bl #0x020dc6a4` at **0x020827fc** — i.e. the trap fired while the gate was
+calling the NPC/overlap probe (probe 5 below). The full gate:
+
+| # | runtime addr | §13 label | corrected status |
+|---|---|---|---|
+| 1 | 0x0203b678 | probe2 3D-object matcher | MATCHES §13.4 (runtime addr exact) |
+| 2 | 0x0201d3c0 + 0x02092304 | (ray projection pair) | new detail: §13 probe1's inner chain |
+| 3 | 0x02042d24 | probe3 record-table SOLID | MATCHES §13.4 |
+| 4 | 0x020e6edc | probe4 POI/region matcher | MATCHES §13.4 |
+| 5 | 0x020dc6a4 | probe5 NPC/monster overlap | MATCHES §13.4; real function (full prologue `push {r4..fp,lr}`), NOT a thunk |
+| 6 | 0x02038464 | jump-table dispatcher | MATCHES §13 (`cmp r1,#4; addls pc,pc,r1,lsl #2`) |
+
+**NEW — the map-context pointer chain** (literal pool at 0x02082898):
+
+- Gate reads `[0x0211b3d4]` → scene/map **context pointer** (global at BSS
+  0x0211b3d4; the pool word 0x02082898 = 0x0211b3d4 is loaded by
+  `ldr r0,[pc,#0x190]`-style instructions throughout G and by the probe
+  wrapper 0x020826b4).
+- Probe wrapper **0x020826b4**: `ldr r2,[pool]` (=0x0211b3d4); `ldr r1,[r2]`
+  (ctx); `add r0, r1, #0xa000`; `ldr r0, [r0, #0xf1c]` → **layer pointer at
+  ctx+0xaf1c** — this is §13's `map+0xaf1c` field, CONFIRMED with the exact
+  instruction sequence. Then `bl #0x0203a6d8` (layer probe) with ent X/Z
+  (r5+0/r5+4); result mapped 0→0, nonzero→2 (blocked).
+- **0x0203a6d8 = the 2-bpp terrain walkability probe** (§13.4 probe1, runtime
+  addr exact): reads layer struct `{u16 width, u16 height, u32 *data}`;
+  clamps x/z; computes `data[(z>>2)*width + (x>>2)]`; extracts bits
+  `((3-(x&3))*2)..+1` → 0..3 per 4×4-tile block. Algorithm matches §13.4
+  verbatim. **This is the primary player-vs-terrain test and the M1b target.**
+
+Gate control flow (capstone-verified): probe1 via 0x0203b678 → if 0, fall to
+0x0208277c; else ray pair (0x0201d3c0/0x02092304) → `add r0,#0xff; and
+r0,#0xff; cmp r0,#1; movls r0,#2` → blocked. probe3/probe4 nonzero ⇒ return 2.
+probe5 (0x020dc6a4) result → 2-bit jump table `addls pc,pc,r0,lsl #2` at
+0x02082824; cases 1–3 → `mov r4,#2` (blocked); case 3 also tests
+`ldrh r1,[r6,#0x38]` bit0/bit6 → dispatcher 0x02038464 with r1=0.
+Literal pool 0x02082898..0x020828ac: {0x0211b3d4, 0xc32c, 0x11690, 0x101a4,
+0xafa6, 0xc321} — these are the §13 DAT_020830xx equivalents (offsets into
+the map struct: +0xc32c etc.; 0xafa6 ≈ the +0xaf1c region family).
+
+### 4.4 The resolver function W (0x020828b0) — CONFIRMED, single caller
+
+- Entry `push {r4..sl,lr}; sub sp,#0x20`; early-out via `bl #0x020826b4`
+  (the probe wrapper) at 0x020828c8 and again in a 2-iteration loop at
+  0x020829e0.
+- **blocked flag**: `ldrb r2,[sb,#0x10f]; orr r2,r2,#2; strb r2,[sb,#0x10f]`
+  (0x020828d8–0x020828e8) — ent+0x10f bit1 set = blocked.
+- velocity X `ldr r0,[sb,#0x18]` (0x0208292c), velocity Z `ldr r0,[sb,#0x20]`
+  (0x02082958); ±1 tile adjustments into stack slots sp+0x10/0x14 (X) and
+  sp+0x18/0x1c (Z); axis selector r7 ∈ {0,1,2,3}.
+- zeroes ent+0x18/ent+0x20 when the resolved probe value == 2
+  (0x020829f8–0x02082a14).
+- slide-axis jump table `addls pc,pc,r7,lsl #2` at 0x02082a34 (r7=0..3 →
+  0x02082a3c/40/44/48); slide cases build ±1-tile probe pairs from r8.
+- **Single caller**: `bl #0x020828b0` at **0x020826a8** (inside function
+  0x02082584 `push {r4,r5,lr}; sub sp,#0x1c` — the blocked-flag state
+  machine: reads/sets ent+0x10f bits 1/2, calls W with the slide pair).
+  No other direct callers found (static scan).
+
+## 6. Corrected address table (M1a deliverable)
+
+All runtime addresses; Ghidra = runtime + 0x800 (flat, verified). File offset
+= runtime − 0x02000000.
+
+| runtime | Ghidra | role | status |
+|---|---|---|---|
+| 0x020820fc | 0x0208287c | ent-writer (pos integration; trap pc 0x0208217c inside) | CONFIRMED (capstone + trap) |
+| 0x02031bb0 | 0x020323b0 | movement-path caller of writer (map-update region) | CONFIRMED (stack-scan correlation) |
+| 0x02082584 | 0x02082d84 | blocked-flag state machine; sole caller of resolver W | CONFIRMED |
+| 0x020826a8 | 0x020832a8 | `bl W` site | CONFIRMED |
+| 0x020826b4 | 0x02082eb4 | probe wrapper: reads ctx+0xaf1c layer ptr, calls 0x0203a6d8, maps 0/≠0 → 0/2 | CONFIRMED (capstone) |
+| 0x0203a6d8 | 0x0203aed8 | **2-bpp terrain walkability probe** (§13.4 probe1) | CONFIRMED (capstone; algo matches §13.4) |
+| 0x02082700..0x02082894 | +0x800 | gate function G (prologue not yet located; body verified) | CONFIRMED body; prologue OPEN |
+| 0x020827fc | 0x02082ffc | `bl 0x020dc6a4` (probe5); lr=0x02082800 = trap lr | CONFIRMED |
+| 0x0203b678 | 0x0203bf78 | probe2 3D-object matcher (§13.4) | MATCHES §13.4 |
+| 0x0201d3c0 / 0x02092304 | +0x800 | ray-projection pair (probe1 inner) | new |
+| 0x02042d24 | 0x02043524 | probe3 record-table SOLID (§13.4; inert in this ROM) | MATCHES §13.4 |
+| 0x020e6edc | 0x020e76dc | probe4 POI/region matcher (§13.4) | MATCHES §13.4 |
+| 0x020dc6a4 | 0x020dcea4 | probe5 NPC/monster overlap (§13.4); real function | MATCHES §13.4 |
+| 0x02038464 | 0x02038c64 | jump-table dispatcher (`cmp r1,#4`) | MATCHES §13 |
+| 0x020828b0 | 0x020830b0 | resolver W (wall-slide; ±0x5000 semantics) | CONFIRMED (capstone) |
+| 0x0211b3d4 | n/a (BSS) | scene/map context pointer (global) | CONFIRMED (literal pool) |
+| ctx+0xaf1c | n/a | walkability-layer pointer field (§13's `map+0xaf1c`) | CONFIRMED (0x020826b4 seq) |
+| ent+0x0/+0x8 | n/a | world X/Z (s32, 1/256 px units) | CONFIRMED (§11.1 + trap) |
+| ent+0x18/+0x20 | n/a | velocity X/Z | CONFIRMED |
+| ent+0x10f | n/a | blocked flags (bit1 set by W; bit2 state machine) | CONFIRMED |
+| 0x5000 | n/a | slide/walk velocity = 20480 | CONFIRMED (trap ΔZ) |
+
+**§13 address verdict**: §13.4's five probe runtime addresses are ALL exact
+matches. §13.3's *Ghidra* labels (FUN_02082d84 dispatcher, FUN_020830b0
+resolver, FUN_02082eb4 gate) map to the old project's function boundaries;
+in the fresh analysis the same code sits at 0x02082584/0x020828b0/0x02082700
+(region). The *semantics* of §13 are fully confirmed; only the Ghidra
+function-boundary labels were wrong.
+
+## Open items (carry into M1b/M1c)
+
+1. **Gate G prologue** not yet located (backward scan from 0x02082700 found
+   only mid-function code at 0x020823d4; the function likely starts earlier —
+   search backward past 0x020823d4, or find its callers via BL scan).
+2. **Dynamic collision capture** (user must walk INTO a wall) to confirm the
+   gate/resolver fire under blocking — M1c verification step.
+3. **M1b**: decode the 2-bpp layer from `.map` bytes using the confirmed
+   probe algorithm (0x0203a6d8) + layer struct {u16 w, u16 h, u32 *data};
+   the layer pointer lives at ctx+0xaf1c — find the map-loader that writes it
+   (scan for `str` to +0xaf1c region or the .map parser).
+4. ent+0x38 (bit0/bit6 tested in gate case 3) — entity flags; layout still
+   HYPOTHESIS (§11.3).
+
 ## Next steps (M1 split)
 
-- **M1a** (re-anchor, IN PROGRESS): capstone-walk the call chain from the
-  confirmed writer region (0x020826b4, 0x02038464, 0x020826a8) to locate the
-  real gate/probe functions and the map-struct field that holds the walkability
-  layer pointer. Deliverable: corrected address table in this report.
-- **M1b** (decode): once the layer pointer source is known, decode the 2-bpp
-  walkability data from .map file bytes; verify against 172 maps.
+- **M1a** (re-anchor): DONE — corrected address table in §6 above.
+- **M1b** (decode): decode the 2-bpp walkability data from .map file bytes;
+  verify against 172 maps. Algorithm confirmed (0x0203a6d8); layer-ptr field
+  confirmed (ctx+0xaf1c); remaining: find the .map payload section + loader.
 - **M1c** (port): C-side walkability loader + gate (0=pass/2=blocked) + slide
-  resolver (vel ±0x5000); unit test + melonDS spot-check.
+  resolver (vel ±0x5000); unit test + emulator spot-check (incl. walking into
+  a wall for dynamic confirmation).
 
 ## Tools created this session
 
 - `tools/diff_map_seasons.py` — seasonal .map diff (negative result)
 - `tools/m1_capstone_check.py` — capstone verification of §13 addresses
 - `tools/m1_trace_writer.py` — capstone caller/callee trace of writer region
+- `tools/m1a_resolve_writer.py` — trap-linkage resolution: writer/BLE
+  disassembly, thunk check, prologue scan, gate/resolver re-dump
+- `tools/run_desmume_ent_writer.sh` + `tools/trace_desmume_ent_writer.py` —
+  Z0 instruction-breakpoint trap capture (the working technique)
 - `analysis/scripts/m1_probe_gate.java`, `m1_dump_chain.java`,
   `m1_find_chain.java`, `m1_verify_anchors.java`, `m1_create_anchors.java`,
   `m1_region_scan.java`, `m1_trace_af.java`, `m1_dbg_ldr.java`,

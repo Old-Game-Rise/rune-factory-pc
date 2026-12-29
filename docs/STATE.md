@@ -1808,7 +1808,7 @@ run: game inits, loads real `converted/camp_bg03` asset set, plays BGM
 output), exits only on timeout. Note: stdout is block-buffered when piped —
 use `stdbuf -oL` to see startup messages.
 
-### Task M1 (2026-12-29): Collision chain re-anchor — IN PROGRESS
+### Task M1 (2026-12-29): Collision chain re-anchor — M1a DONE
 
 Report: `analysis/reports/m1_collision_reanchor.md`. M1 split into M1a
 (re-anchor) / M1b (decode) / M1c (port) after a blocking discovery:
@@ -1832,8 +1832,29 @@ Report: `analysis/reports/m1_collision_reanchor.md`. M1 split into M1a
   SPRING vs AUTUMN only ~10% bytes identical; cannot isolate walkability
   layer this way. Approach abandoned.
 
-**Next**: M1a — capstone-walk the chain from the confirmed writer region to
-locate the real gate/probe + the map-struct walkability-layer pointer.
+**M1a COMPLETE (2026-12-29)** — trap capture + full chain resolved:
+
+- **Trap capture SUCCEEDED** with a plain instruction breakpoint (Z0) at the
+  ent-writer (runtime 0x0208217c): 6 traps in ~2 s after user walked the farm
+  map. Trace: `analysis/reports/map_collision_trace7_desmume.log` (99 lines).
+  pc=0x0208217c, lr=0x02082800, ΔZ=20480=0x5000 per trap (confirms slide
+  velocity). User confirmed: walked on open ground, did NOT collide with
+  walls — traps capture the *movement* path, not the blocking chain.
+- **Corrected address table** in `m1_collision_reanchor.md` §6: ent-writer
+  0x020820fc (trap pc inside; movement caller 0x02031bb0 via stack-scan
+  correlation); gate G body 0x02082700..0x02082894 (prologue OPEN); probe
+  wrapper 0x020826b4 reads **ctx+0xaf1c** layer ptr (§13's map+0xaf1c
+  CONFIRMED); **2-bpp terrain probe 0x0203a6d8** algorithm matches §13.4
+  verbatim; resolver W 0x020828b0 (sole caller 0x020826a8); all five §13.4
+  probe runtime addresses are EXACT matches. Scene ctx ptr global 0x0211b3d4.
+- 12 new symbols in `docs/symbols.csv` (ent writer, gate, resolver, probes,
+  ctx ptr, dispatcher).
+- **Open**: gate G prologue; dynamic collision capture (walk into wall —
+  M1c verification); M1b .map payload decode.
+
+**Next**: M1b — decode the 2-bpp walkability layer from `.map` bytes using
+the confirmed probe algorithm + layer struct {u16 w, u16 h, u32 *data};
+find the map-loader that writes ctx+0xaf1c.
 
 ## Next Steps (updated 2026-12-29)
 

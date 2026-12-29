@@ -1,9 +1,99 @@
-[  0.000s] attached; plain-bp anchor Z0@0x02020f88; limit 60s; trap budget 2
-[  0.000s] >>> If you are NOT on a map yet: boot/continue to a map now (arrows = D-pad; window must have focus).
-[ 20.391s] ANCHOR READY ctx-valid ent=0x02194308 world=(6963200,0,2606848) dirraw=0x0 (polls=1)
-[ 20.391s] watchpoint X armed at 0x02194308 (raw Z2)
-[ 20.391s] watchpoint Z armed at 0x02194310 (raw Z2)
-[ 20.391s] >>> watchpoints ARMED (raw Z2). WALK AROUND, THEN PRESS INTO A WALL and hold. Traps log automatically; the run ends at the timeout.
-[ 42.665s] continue failed (stopping trap loop): Remote connection closed
-[ 42.665s] trap loop ended; traps=0
-[ 42.665s] NEXT: map each TRAP-CTX pc to Ghidra addr (pc+0x800), find the containing function, and inspect its terrain-walkability test.
+[  0.000s] attached; anchor Z0@0x02020f88; writer bp@0x0208217c; limit 420s; budget 6
+[  0.000s] >>> Boot to a MAP, then walk around. The writer bp will fire every frame
+[  0.000s] >>> the player moves. TRAP lines log the call chain live.
+[ 18.578s] ANCHOR READY ent=0x02194308 world=(6963200,0,2606848) (polls=1)
+[ 18.579s] >>> Writer breakpoint armed at 0x0208217c [ghidra 0x0208297c].
+[ 18.579s] >>> WALK AROUND. Each stop logs the call chain. Run ends at timeout.
+[ 20.223s] TRAP #1/6
+[ 20.223s]   pc=0x0208217c [ghidra 0x0208297c] lr=0x02082800 [ghidra 0x02083000] sp=0x00027e3748
+[ 20.223s]   chain stack-scan (+256B): 11 code-like words
+[ 20.223s]     sp+000: 0x0205d2a4 [ghidra 0x0205daa4]
+[ 20.223s]     sp+012: 0x02031bb4 [ghidra 0x020323b4]
+[ 20.223s]     sp+044: 0x0205cbd4 [ghidra 0x0205d3d4]
+[ 20.223s]     sp+096: 0x0205a074 [ghidra 0x0205a874]
+[ 20.223s]     sp+116: 0x0205ad5c [ghidra 0x0205b55c]
+[ 20.223s]     sp+140: 0x0205ca18 [ghidra 0x0205d218]
+[ 20.223s]     sp+156: 0x0210ecbc [ghidra 0x0210f4bc]
+[ 20.223s]     sp+164: 0x0205c2b4 [ghidra 0x0205cab4]
+[ 20.223s]     sp+188: 0x0205a400 [ghidra 0x0205ac00]
+[ 20.223s]     sp+204: 0x0205a574 [ghidra 0x0205ad74]
+[ 20.223s]     sp+220: 0x0205a6bc [ghidra 0x0205aebc]
+[ 20.223s]   ent world=(6963200,0,2606848)
+[ 20.250s] TRAP #2/6
+[ 20.251s]   pc=0x0208217c [ghidra 0x0208297c] lr=0x02082800 [ghidra 0x02083000] sp=0x00027e3748
+[ 20.251s]   chain stack-scan (+256B): 11 code-like words
+[ 20.251s]     sp+000: 0x0205d2a4 [ghidra 0x0205daa4]
+[ 20.251s]     sp+012: 0x02031bb4 [ghidra 0x020323b4]
+[ 20.251s]     sp+044: 0x0205cbd4 [ghidra 0x0205d3d4]
+[ 20.251s]     sp+096: 0x0205a074 [ghidra 0x0205a874]
+[ 20.251s]     sp+116: 0x0205ad5c [ghidra 0x0205b55c]
+[ 20.251s]     sp+140: 0x0205ca18 [ghidra 0x0205d218]
+[ 20.251s]     sp+156: 0x0210ecbc [ghidra 0x0210f4bc]
+[ 20.251s]     sp+164: 0x0205c2b4 [ghidra 0x0205cab4]
+[ 20.251s]     sp+188: 0x0205a400 [ghidra 0x0205ac00]
+[ 20.251s]     sp+204: 0x0205a574 [ghidra 0x0205ad74]
+[ 20.251s]     sp+220: 0x0205a6bc [ghidra 0x0205aebc]
+[ 20.251s]   ent world=(6963200,0,2627328)
+[ 20.279s] TRAP #3/6
+[ 20.279s]   pc=0x0208217c [ghidra 0x0208297c] lr=0x02082800 [ghidra 0x02083000] sp=0x00027e3748
+[ 20.279s]   chain stack-scan (+256B): 11 code-like words
+[ 20.279s]     sp+000: 0x0205d2a4 [ghidra 0x0205daa4]
+[ 20.279s]     sp+012: 0x02031bb4 [ghidra 0x020323b4]
+[ 20.279s]     sp+044: 0x0205cbd4 [ghidra 0x0205d3d4]
+[ 20.279s]     sp+096: 0x0205a074 [ghidra 0x0205a874]
+[ 20.280s]     sp+116: 0x0205ad5c [ghidra 0x0205b55c]
+[ 20.280s]     sp+140: 0x0205ca18 [ghidra 0x0205d218]
+[ 20.280s]     sp+156: 0x0210ecbc [ghidra 0x0210f4bc]
+[ 20.280s]     sp+164: 0x0205c2b4 [ghidra 0x0205cab4]
+[ 20.280s]     sp+188: 0x0205a400 [ghidra 0x0205ac00]
+[ 20.280s]     sp+204: 0x0205a574 [ghidra 0x0205ad74]
+[ 20.280s]     sp+220: 0x0205a6bc [ghidra 0x0205aebc]
+[ 20.280s]   ent world=(6963200,0,2647808)
+[ 20.305s] TRAP #4/6
+[ 20.305s]   pc=0x0208217c [ghidra 0x0208297c] lr=0x02082800 [ghidra 0x02083000] sp=0x00027e3748
+[ 20.305s]   chain stack-scan (+256B): 11 code-like words
+[ 20.305s]     sp+000: 0x0205d2a4 [ghidra 0x0205daa4]
+[ 20.305s]     sp+012: 0x02031bb4 [ghidra 0x020323b4]
+[ 20.305s]     sp+044: 0x0205cbd4 [ghidra 0x0205d3d4]
+[ 20.305s]     sp+096: 0x0205a074 [ghidra 0x0205a874]
+[ 20.305s]     sp+116: 0x0205ad5c [ghidra 0x0205b55c]
+[ 20.305s]     sp+140: 0x0205ca18 [ghidra 0x0205d218]
+[ 20.305s]     sp+156: 0x0210ecbc [ghidra 0x0210f4bc]
+[ 20.305s]     sp+164: 0x0205c2b4 [ghidra 0x0205cab4]
+[ 20.305s]     sp+188: 0x0205a400 [ghidra 0x0205ac00]
+[ 20.305s]     sp+204: 0x0205a574 [ghidra 0x0205ad74]
+[ 20.305s]     sp+220: 0x0205a6bc [ghidra 0x0205aebc]
+[ 20.305s]   ent world=(6963200,0,2668288)
+[ 20.331s] TRAP #5/6
+[ 20.331s]   pc=0x0208217c [ghidra 0x0208297c] lr=0x02082800 [ghidra 0x02083000] sp=0x00027e3748
+[ 20.332s]   chain stack-scan (+256B): 11 code-like words
+[ 20.332s]     sp+000: 0x0205d2a4 [ghidra 0x0205daa4]
+[ 20.332s]     sp+012: 0x02031bb4 [ghidra 0x020323b4]
+[ 20.332s]     sp+044: 0x0205cbd4 [ghidra 0x0205d3d4]
+[ 20.332s]     sp+096: 0x0205a074 [ghidra 0x0205a874]
+[ 20.332s]     sp+116: 0x0205ad5c [ghidra 0x0205b55c]
+[ 20.332s]     sp+140: 0x0205ca18 [ghidra 0x0205d218]
+[ 20.332s]     sp+156: 0x0210ecbc [ghidra 0x0210f4bc]
+[ 20.332s]     sp+164: 0x0205c2b4 [ghidra 0x0205cab4]
+[ 20.332s]     sp+188: 0x0205a400 [ghidra 0x0205ac00]
+[ 20.332s]     sp+204: 0x0205a574 [ghidra 0x0205ad74]
+[ 20.332s]     sp+220: 0x0205a6bc [ghidra 0x0205aebc]
+[ 20.332s]   ent world=(6963200,0,2688768)
+[ 20.359s] TRAP #6/6
+[ 20.359s]   pc=0x0208217c [ghidra 0x0208297c] lr=0x02082800 [ghidra 0x02083000] sp=0x00027e3748
+[ 20.359s]   chain stack-scan (+256B): 11 code-like words
+[ 20.359s]     sp+000: 0x0205d2a4 [ghidra 0x0205daa4]
+[ 20.359s]     sp+012: 0x02031bb4 [ghidra 0x020323b4]
+[ 20.359s]     sp+044: 0x0205cbd4 [ghidra 0x0205d3d4]
+[ 20.359s]     sp+096: 0x0205a074 [ghidra 0x0205a874]
+[ 20.359s]     sp+116: 0x0205ad5c [ghidra 0x0205b55c]
+[ 20.359s]     sp+140: 0x0205ca18 [ghidra 0x0205d218]
+[ 20.359s]     sp+156: 0x0210ecbc [ghidra 0x0210f4bc]
+[ 20.359s]     sp+164: 0x0205c2b4 [ghidra 0x0205cab4]
+[ 20.359s]     sp+188: 0x0205a400 [ghidra 0x0205ac00]
+[ 20.359s]     sp+204: 0x0205a574 [ghidra 0x0205ad74]
+[ 20.359s]     sp+220: 0x0205a6bc [ghidra 0x0205aebc]
+[ 20.359s]   ent world=(6963200,0,2709248)
+[ 20.359s] FINAL: traps=6
+[ 20.359s] NEXT: map each TRAP pc/lr/stack to Ghidra addr (pc+0x800), find the
+[ 20.359s]       containing functions, and inspect the terrain-walkability test.

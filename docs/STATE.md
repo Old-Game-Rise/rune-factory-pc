@@ -1772,6 +1772,42 @@ main.c (app) → rf_audio_* (PAL) → SDL2 audio callback → mixer → device
 requires SSEQ sequencer (deferred). Current implementation plays converted SWAR
 samples as BGM (Bgm_MAIN_ARC_001.wav) — not ideal but demonstrates the pipeline.
 
+### Task M0 (2026-12-29): Restore data pipeline
+
+**Status**: ✅ COMPLETE
+
+Regenerated all gitignored data dirs from the ROM (which was present at
+`roms/original/Rune_Factory_A_Fantasy_Harvest_Moon_(U)(Xenophobia)UNDUB.nds`,
+SHA-256 `5593da44…68ec6` matched by `tools/extract_ds_binaries.py`).
+
+**Pipeline run (in order)**:
+1. `tools/extract_ds_binaries.py` → arm9.bin (1,191,352 B, sha `b4c3ad2c…`)
+   + arm7.bin (166,336 B, sha `50437f37…`) + `extracted/binary_manifest.json`.
+2. `tools/extract_overlays.py` → overlay_0.bin (572,640 B) + overlay_1.bin
+   (32 B) + manifest.
+3. `tools/extract_fs.py` → 5,227 files, 109,272,715 B total +
+   `extracted/fs/manifest.json`.
+4. `tools/convert_nitro_assets.py` → 3,529 converted, 1,699 skipped, 0 errors.
+5. `tools/convert_sdat.py` → 506 STRM + 2 SWAR → `converted/audio/*.wav`.
+
+**Validation**:
+- `tools/validate_task_c.py`: **40/40 PASS** (all 5,227 files sizes+hashes
+  match ROM; total bytes match).
+- `tools/verify_j5_converters.py`: **28/28 PASS** — after fixing a
+  validator-only bug: `verify_nscr()` read screen data at file offset 0x14,
+  but per GBATEK (`dsfiles2dvideo.md` NRCS chunk) map data is at NRCS+0x14
+  with NRCS at file 0x10 → **0x24**. The converter has used 0x24 since the K2
+  fix; only the validator was stale. Evidence: 10th_logo.NSCR NRCS chunk size
+  1556 = 0x10 header + 1536 screen data ((256/8)*(192/8)*2), exactly filling
+  the 1572 B file; data at 0x24 is uniform 0x4000 (tile 0, palette 2 —
+  plausible for a logo screen).
+
+**Build + smoke test**: CMake build clean (-Werror). `SDL_VIDEODRIVER=dummy`
+run: game inits, loads real `converted/camp_bg03` asset set, plays BGM
+(`converted/audio/Bgm_MAIN_ARC_001.wav`), stable 60 Hz loop (frame debug
+output), exits only on timeout. Note: stdout is block-buffered when piped —
+use `stdbuf -oL` to see startup messages.
+
 ## Next Steps (updated 2026-12-29)
 
 All .rules priorities 1–5 are DONE: extraction (C1–C5, validated 40/40),

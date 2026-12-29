@@ -567,7 +567,7 @@ Order matters: M0 is a hard prerequisite (data dirs gitignored/empty).
 M1–M3 are the "finish what's half-done" tier; M4–M5 gameplay depth;
 M6 optional; M7 is the gate + packaging.
 
-- [ ] **Task M0**: Restore data pipeline (ROM + extraction + conversion).
+- [x] **Task M0**: Restore data pipeline (ROM + extraction + conversion).
   - User places the ROM at `roms/original/Rune_Factory_A_Fantasy_Harvest_Moon_(U)(Xenophobia)UNDUB.nds`
     (SHA-256 `5593da44…68ec6`, enforced by `tools/extract_ds_binaries.py`).
   - Run in order: `tools/extract_ds_binaries.py` → `tools/extract_overlays.py`
@@ -576,6 +576,13 @@ M6 optional; M7 is the gate + packaging.
     `tools/verify_j5_converters.py` (28 checks); build + smoke test.
   - **Done when**: `extracted/` + `converted/` populated, validators pass,
     `build/src/game/rf` runs a real converted asset (10th_logo / camp_bg03).
+  - Note (2026-12-29): Done — ROM hash matched; arm9/arm7 + 2 overlays +
+    5,227 FS files extracted; 3,529 assets converted (0 errors) + 506 STRM
+    audio; `validate_task_c.py` 40/40 PASS; `verify_j5_converters.py` 28/28
+    PASS after fixing a validator-only NSCR offset bug (validator read screen
+    data at 0x14; correct is 0x24 = NRCS@0x10+0x14 per GBATEK — converter was
+    already correct since K2). Build clean (-Werror); smoke test PASS (real
+    camp_bg03 asset + BGM, stable 60Hz loop). See STATE.md Task M0.
 
 - [ ] **Task M1**: Decode terrain-bitmap layer + implement wall collision (finish L4).
   - Identify the writer of `map+0xaf1c` (map-struct loader; anchor

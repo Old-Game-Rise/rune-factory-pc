@@ -161,7 +161,10 @@ def verify_nscr(src_path, json_path):
     check("NSCR grid cols", len(out["grid"][0]) == tiles_wide)
     
     # Spot-check first few entries
-    sd_start = 0x14
+    # Screen data is at NRCS+0x14; NRCS chunk starts at file offset 0x10,
+    # so map data begins at file offset 0x24 (GBATEK dsfiles2dvideo.md).
+    # (0x14 was the pre-K2-fix bug — converter reads 0x24.)
+    sd_start = 0x24
     for i in range(min(8, screen_data_size // 2)):
         src_val = struct.unpack_from("<H", data, sd_start + i * 2)[0]
         y, x = divmod(i, tiles_wide)

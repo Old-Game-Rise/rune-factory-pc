@@ -224,11 +224,35 @@ for off, name in ((0x00, "X"), (0x08, "Z")):
 log(">>> watchpoints ARMED (raw Z2). WALK AROUND, THEN PRESS INTO A WALL "
     "and hold. Traps log automatically; the run ends at the timeout.")
 
+# Diagnostic: read ent position every 5s to detect if the address changed
+# or if the player is moving. This helps distinguish "watchpoints not armed"
+# from "ent address changed during play".
+last_pos = None
+poll_interval = 5.0
+last_poll = time.time()
+
 # Trap loop: each `continue` blocks until the stub delivers a watchpoint
 # stop, then we dump the writer context from the main flow. No Python
 # stop() handlers exist, so neither gdb 18.1 crash trigger can fire.
+log("resuming target — CLICK THE DeSmuME WINDOW (focus!), walk and press "
+    "into a wall; TRAP lines stream live to the log.")
+log("watching ent@%#010x — if position changes, watchpoints should fire."
+    % _ent[0])
 trap_count = 0
 while trap_count < TRAP_BUDGET and time.time() - START < LIMIT:
+    # Periodic ent-position poll (diagnostic).
+    now = time.time()
+    if now - last_poll >= poll_interval:
+        try:
+            blk = rd(_ent[0], 20)
+            pos = (u32(blk, 0), u32(blk, 4), u32(blk, 8))
+            if last_pos is None or pos != last_pos:
+                log("POLL ent world=%s%s"
+                    % (str(pos), " (CHANGED)" if last_pos and pos != last_pos else ""))
+                last_pos = pos
+            last_poll = now
+        except Exception:
+            pass
     try:
         gdb.execute("continue")
     except Exception as e:
@@ -240,6 +264,36 @@ while trap_count < TRAP_BUDGET and time.time() - START < LIMIT:
         dump_trap("TRAP-CTX")
     except Exception as e:
         log("  <dump failed: %s>" % e)
+    # M1a movement heartbeat: position after each trap. Comparing consecutive
+    # heartbeats (and vs ANCHOR READY) confirms the player is actually moving.
+    try:
+        blk = rd(_ent[0], 20)
+        log("  heartbeat ent world=(%d,%d,%d)"
+            % (u32(blk, 0), u32(blk, 4), u32(blk, 8)))
+    except Exception:
+        pass
+
+# Diagnostic: if we exited the loop with 0 traps, read ent position one more
+# time to see if it changed from ANCHOR READY. If it changed but no traps
+# fired, the watchpoints may not be armed correctly.
+if trap_count == 0:
+    try:
+        blk = rd(_ent[0], 20)
+        log("DIAG: final ent world=(%d,%d,%d) — compare to ANCHOR READY."
+            % (u32(blk, 0), u32(blk, 4), u32(blk, 8)))
+        log("DIAG: if position changed but 0 traps, watchpoints may not be"
+            " armed or ent address changed during play.")
+    except Exception as e:
+        log("DIAG: final ent read failed: %s" % e)
+
+# M1a final movement diagnostic (only meaningful if the connection is alive;
+# if the user closed the emulator this read fails gracefully).
+try:
+    blk = rd(_ent[0], 20)
+    log("FINAL ent world=(%d,%d,%d) traps=%d"
+        % (u32(blk, 0), u32(blk, 4), u32(blk, 8), trap_count))
+except Exception as e:
+    log("FINAL read skipped (connection closed?): %s" % e)
 
 # Cleanup: remove the stub watchpoints via raw z2 packets (best-effort; the
 # runner kills the emulator anyway).

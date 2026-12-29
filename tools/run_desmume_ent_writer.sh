@@ -65,6 +65,7 @@ TRACE_LIMIT="$LIMIT" TRACE_LOG="$TRACE_LOG" MAX_HITS="$MAX_HITS" \
     -ex 'set pagination off' \
     -ex 'set confirm off' \
     -ex 'set can-use-hw-watchpoints 0' \
+    -ex 'set debug remote 1' \
     -ex 'set architecture arm' \
     -ex "target remote localhost:$PORT" \
     -ex 'source tools/trace_desmume_ent_writer.py' \

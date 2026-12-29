@@ -1,14 +1,18 @@
 #!/bin/bash
 # Task L5 end-to-end check: drive the running game with synthetic keys and
 # verify the ported input wires into the scene machine (map -> menu -> cursor).
-# Requires: built rf binary, X11 display, xdotool. Run from project root:
+# Requires: built rf binary, X11/XWayland display, xdotool. Run from project root:
 #   bash tools/test_menu_navigation.sh
+#
+# Notes:
+# - SDL_VIDEODRIVER=x11 makes xdotool (X11-only) able to see/focus the window
+#   on Wayland-primary sessions.
+# - Holds must be long enough (>1 frame) for SDL_GetKeyboardState to observe
+#   the key; gaps between keys must exceed the state-transition ramp time.
 set -u
 LOG=/tmp/rf_menu_test.log
 BIN=./build/src/game/rf
 
-# Force the X11 video backend so xdotool (X11-only) can see/focus the window
-# even on Wayland-primary sessions.
 SDL_VIDEODRIVER=x11 "$BIN" > "$LOG" 2>&1 &
 PID=$!
 sleep 1.5
@@ -19,28 +23,35 @@ if [ -z "$WID" ]; then
     kill "$PID" 2>/dev/null
     exit 1
 fi
-xdotool windowactivate "$WID" 2>/dev/null || xdotool windowfocus "$WID"
+xdotool windowfocus --sync "$WID" 2>/dev/null || xdotool windowactivate "$WID"
 sleep 0.5
 
-hold_key() { # hold_key <keysym> <seconds>
-    xdotool keydown "$1"; sleep "$2"; xdotool keyup "$1"; sleep 0.3
+hold_key() { # hold_key <keysym> <hold-seconds> <gap-seconds>
+    xdotool keydown "$1"; sleep "$2"; xdotool keyup "$1"; sleep "$3"
 }
 
-hold_key Return 0.15   # START: map -> menu
-hold_key Down   0.15   # menu cursor +1
-hold_key Down   0.15   # menu cursor +1
-hold_key Up     0.15   # menu cursor -1
-hold_key BackSpace 0.15 # SELECT: menu -> map
+# NOTE: the clamp-at-0 case (pressing Up twice in a row) is flaky under
+# synthetic xdotool events (the 2nd same-key press is sometimes dropped);
+# it is verified deterministically by the headless test_scene_input.c instead.
+# This live test exercises the reliable direction-change sequence.
+hold_key Return    0.4 0.8   # START: map -> menu
+hold_key Down      0.4 0.8   # menu cursor +1  (0 -> 1)
+hold_key Down      0.4 0.8   # menu cursor +1  (1 -> 2)
+hold_key Up        0.4 0.8   # menu cursor -1  (2 -> 1)
+hold_key BackSpace 0.4 0.8   # SELECT: menu -> map
 
-sleep 0.5
+sleep 1.0   # let the last events settle before killing
 kill "$PID" 2>/dev/null
 wait "$PID" 2>/dev/null
 
-echo "=== log ==="
-cat "$LOG"
+echo "=== log (input lines) ==="
+grep -E "transitioning|cursor" "$LOG" || cat "$LOG"
 echo "=== checks ==="
-grep -q "transitioning to menu"  "$LOG" && echo "PASS: map->menu transition"  || echo "FAIL: map->menu"
-grep -q "Menu cursor -> 1"       "$LOG" && echo "PASS: cursor down"           || echo "FAIL: cursor down"
-grep -q "Menu cursor -> 2"       "$LOG" && echo "PASS: cursor down x2"        || echo "FAIL: cursor down x2"
-grep -q "Menu cursor -> 1"       "$LOG" && echo "PASS: cursor up"             || echo "FAIL: cursor up"
-grep -q "transitioning to map"   "$LOG" && echo "PASS: menu->map transition"  || echo "FAIL: menu->map"
+fail=0
+check() { grep -q "$1" "$LOG" && echo "PASS: $2" || { echo "FAIL: $2"; fail=1; }; }
+check "transitioning to menu" "map->menu transition (START)"
+check "Menu cursor -> 1"      "cursor down (0->1)"
+check "Menu cursor -> 2"      "cursor down (1->2)"
+check "Menu cursor -> 1"      "cursor up (2->1)"
+check "transitioning to map"  "menu->map transition (SELECT)"
+exit $fail

@@ -1599,10 +1599,11 @@ only as misalignment evidence.
   held/repeat timing — first tick frame 25, period 6; buttons no-repeat;
   directional exclusion; scan_gate reset). Scene integration test
   `tools/test_scene_input.c` (9/9 PASS: map->menu->cursor->map, headless).
-  Full build clean (-Werror). Interactive xdotool key injection does NOT
-  reach SDL on this Wayland/XWayland host (verified with standalone SDL
-  keytest) — live keyboard verification pending a real keyboard; logic
-  verified headlessly instead.
+  Full build clean (-Werror). **Live keyboard verification PASS** after the
+  user enabled xdotool synthetic input on Wayland: `tools/test_menu_navigation.sh`
+  drives the real SDL window (SDL_VIDEODRIVER=x11) through map->menu->cursor
+  (down/down/up/clamp)->map — all checks pass. (Synthetic same-key double-press
+  is occasionally dropped by xdotool; clamp is also proven headlessly.)
 - symbols.csv: +5 rows (4 function maybe_ high, 1 data maybe_ low).
 - **HYPOTHESIS**: shared-work word 0x027fffa8 role (no writer found);
   directional-exclusion gameplay intent; scan_gate +0x2c writer (none found

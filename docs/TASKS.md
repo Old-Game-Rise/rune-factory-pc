@@ -525,8 +525,8 @@ while running on PC.
     `src/core/input.{h,c}`, wired into frame tick + scene machine (title/map
     pressed_out edges, MENU cursor from repeat_out). Unit test 17/17, scene
     integration test 9/9, build clean. Report `analysis/reports/input_port.md`.
-    Live keyboard verification pending (xdotool keys don't reach SDL on this
-    Wayland host); logic verified headlessly.
+    Live keyboard verification PASS (xdotool synthetic input on Wayland enabled
+    by user): `tools/test_menu_navigation.sh` drives map->menu->cursor->map.
 
 - [ ] **Task L6**: Port asset loading chain.
   - Replace hardcoded asset paths with FS-style loading.

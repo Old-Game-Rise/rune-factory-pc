@@ -16,6 +16,8 @@
 #include "savegame.h"
 #include "walkability.h"
 #include "collision.h"
+#include "map_loader.h"
+#include "map_render.h"
 
 #include <sys/stat.h>
 #include <sys/types.h>
@@ -41,55 +43,10 @@ static void rf_on_trigger(uint8_t evt, uint8_t id, void *user)
     rf_audio_play_sfx("converted/audio/STRM_FISH_HIT.wav");
 }
 
-/* Task M1c: terrain walkability layer (the house map FARM_ROOM01A) + the
- * collision resolver. Loaded once; NULL when the data dir is absent. */
-static rf_walkability *g_walk;
-static rf_collision_ent g_ent = { .x = 82, .z = 55, .vx = 0, .vz = -1 };
+/* Task M2: loaded map (walkability + records). NULL when data is absent. */
+static rf_map *g_map;
+static rf_collision_ent g_ent = { .x = 10, .z = 10, .vx = 0, .vz = 0 }; /* passable start tile */
 #define RF_TILE_PX 8 /* 1 tile = 8 screen px (record AABB granularity, §13.4) */
-
-/* Task M1c: overlay the walkability layer as a semi-transparent tint so the
- * collision geometry is visible: blocked tiles red, passable tiles green.
- * Renders in map state on top of the camp_bg03 backdrop (the house layer is
- * 128x64 tiles = 1024x512 px, larger than the 256x192 window; the camera
- * offset selects the visible region). */
-static void rf_render_walkability(uint8_t *buffer, size_t width, size_t height,
-                                  int camera_x, int camera_y)
-{
-    if (!g_walk || !buffer) {
-        return;
-    }
-    int lw = rf_walkability_width(g_walk);
-    int lh = rf_walkability_height(g_walk);
-    (void)lw; (void)lh; /* dims available for future camera clamping */
-    int tx0 = camera_x / RF_TILE_PX;
-    int ty0 = camera_y / RF_TILE_PX;
-    int tx1 = tx0 + (int)(width / RF_TILE_PX) + 1;
-    int ty1 = ty0 + (int)(height / RF_TILE_PX) + 1;
-    for (int ty = ty0; ty < ty1; ty++) {
-        for (int tx = tx0; tx < tx1; tx++) {
-            int pass = rf_walkability_probe(g_walk, tx, ty) == RF_WALK_PASS;
-            uint8_t r = pass ? 0 : 200;
-            uint8_t g = pass ? 200 : 0;
-            uint8_t b = 0;
-            int sx = tx * RF_TILE_PX - camera_x;
-            int sy = ty * RF_TILE_PX - camera_y;
-            for (int py = 0; py < RF_TILE_PX; py++) {
-                for (int px = 0; px < RF_TILE_PX; px++) {
-                    int bx = sx + px;
-                    int by = sy + py;
-                    if (bx < 0 || bx >= (int)width ||
-                        by < 0 || by >= (int)height) {
-                        continue;
-                    }
-                    size_t off = ((size_t)by * width + bx) * 4;
-                    buffer[off + 0] = (buffer[off + 0] + r) / 2;
-                    buffer[off + 1] = (buffer[off + 1] + g) / 2;
-                    buffer[off + 2] = (buffer[off + 2] + b) / 2;
-                }
-            }
-        }
-    }
-}
 
 /* Task L7: persisted player/inventory state (prototype globals; the real
  * game would keep these in the game-context subsystem blocks). */
@@ -258,14 +215,29 @@ int main(int argc, char **argv)
     rf_triggers_set(sample_triggers, sizeof(sample_triggers) / sizeof(sample_triggers[0]),
                     rf_on_trigger, NULL);
 
-    /* Task M1c: load the real walkability layer (house map). Optional: the
-     * game still runs without the extracted data (collision disabled). */
-    g_walk = rf_walkability_load("extracted/fs/res/FARM_ROOM01A.map");
-    if (g_walk) {
-        printf("M1c: walkability layer loaded (%dx%d tiles)\n",
-               rf_walkability_width(g_walk), rf_walkability_height(g_walk));
-    } else {
-        printf("M1c: no walkability layer (extracted/ missing?) — collision off\n");
+    /* Task M2: load a real map (FARM_01_SPRING) with walkability + records.
+     * Falls back to the house map if the farm map is missing. */
+    const char *map_paths[] = {
+        "extracted/fs/res/FARM_01_SPRING.map",
+        "extracted/fs/res/FARM_ROOM01A.map",
+    };
+    for (size_t i = 0; i < sizeof(map_paths) / sizeof(map_paths[0]); i++) {
+        g_map = rf_map_load(map_paths[i]);
+        if (g_map) {
+            printf("M2: loaded map %s (%dx%d tiles, %zu records)\n",
+                   map_paths[i], rf_map_width(g_map), rf_map_height(g_map),
+                   g_map->record_count);
+            break;
+        }
+    }
+    if (!g_map) {
+        printf("M2: no map data (extracted/ missing?) — collision/render off\n");
+    }
+
+    /* Task M2: wire the real trigger records from the map. */
+    if (g_map && g_map->record_count > 0) {
+        rf_triggers_set(g_map->records, g_map->record_count, rf_on_trigger, NULL);
+        printf("M2: %zu interactable records loaded\n", g_map->record_count);
     }
 
     printf("Task L3 Prototype: Scene machine + sprite overlay\n");
@@ -287,13 +259,13 @@ int main(int argc, char **argv)
         /* Handle camera movement and sprite movement */
         uint32_t keys = rf_pal_keys_held();
         
-        /* Move player sprite with arrow keys. Task M1c: when the walkability
-         * layer is loaded, movement goes through the collision resolver in
-         * tile space (1 tile = 8 px); otherwise the old px clamp applies. */
+        /* Move player sprite with arrow keys. Task M2: when a map is loaded,
+         * movement goes through the collision resolver in tile space (1 tile = 8 px);
+         * otherwise the old px clamp applies. */
         int sprite_x, sprite_y;
         rf_sprite_get_pos(player, &sprite_x, &sprite_y);
 
-        if (g_walk && ctx.scene_state == 2) {
+        if (g_map && ctx.scene_state == 2) {
             /* Build the desired velocity from held keys (±1 tile/frame). */
             g_ent.vx = 0;
             g_ent.vz = 0;
@@ -301,11 +273,21 @@ int main(int argc, char **argv)
             if (keys & RF_KEY_DOWN)  g_ent.vz += 1;
             if (keys & RF_KEY_LEFT)  g_ent.vx -= 1;
             if (keys & RF_KEY_RIGHT) g_ent.vx += 1;
-            rf_collision_resolve(&g_ent, g_walk);
+            rf_collision_resolve(&g_ent, g_map->walk);
             sprite_x = g_ent.x * RF_TILE_PX;
             sprite_y = g_ent.z * RF_TILE_PX;
             g_player_x = sprite_x;
             g_player_y = sprite_y;
+
+            /* Task M2: camera follows the player (centered, clamped to map). */
+            int map_px_w = rf_map_width(g_map) * RF_TILE_PX;
+            int map_px_h = rf_map_height(g_map) * RF_TILE_PX;
+            camera_x = sprite_x - RF_WINDOW_WIDTH / 2;
+            camera_y = sprite_y - RF_WINDOW_HEIGHT / 2;
+            if (camera_x < 0) camera_x = 0;
+            if (camera_y < 0) camera_y = 0;
+            if (camera_x > map_px_w - RF_WINDOW_WIDTH) camera_x = map_px_w - RF_WINDOW_WIDTH;
+            if (camera_y > map_px_h - RF_WINDOW_HEIGHT) camera_y = map_px_h - RF_WINDOW_HEIGHT;
         } else {
             if (keys & RF_KEY_UP)    sprite_y -= RF_CAMERA_SPEED;
             if (keys & RF_KEY_DOWN)  sprite_y += RF_CAMERA_SPEED;
@@ -355,11 +337,14 @@ int main(int argc, char **argv)
             rf_render_update_texture(title_buffer, RF_WINDOW_WIDTH, RF_WINDOW_HEIGHT);
             free(title_buffer);
         } else if (ctx.scene_state == 2) {
-            /* Map state: render camp_bg03 */
-            if (rf_asset_render(scene, render_buffer, RF_WINDOW_WIDTH, RF_WINDOW_HEIGHT, camera_x, camera_y)) {
-                /* Task M1c: tint the walkability layer over the backdrop. */
-                rf_render_walkability(render_buffer, RF_WINDOW_WIDTH,
-                                      RF_WINDOW_HEIGHT, camera_x, camera_y);
+            /* Map state: Task M2 — render the real map (walkability grid).
+             * Falls back to camp_bg03 if no map data. */
+            if (g_map) {
+                if (rf_map_render(g_map, render_buffer, RF_WINDOW_WIDTH,
+                                  RF_WINDOW_HEIGHT, camera_x, camera_y)) {
+                    rf_render_update_texture(render_buffer, RF_WINDOW_WIDTH, RF_WINDOW_HEIGHT);
+                }
+            } else if (rf_asset_render(scene, render_buffer, RF_WINDOW_WIDTH, RF_WINDOW_HEIGHT, camera_x, camera_y)) {
                 rf_render_update_texture(render_buffer, RF_WINDOW_WIDTH, RF_WINDOW_HEIGHT);
             }
         } else {
@@ -391,7 +376,7 @@ int main(int argc, char **argv)
     free(render_buffer);
     rf_sprite_destroy(player);
     rf_asset_free(scene);
-    rf_walkability_free(g_walk);
+    rf_map_free(g_map);
     rf_pal_shutdown();
     return 0;
 }

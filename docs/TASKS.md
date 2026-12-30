@@ -711,6 +711,28 @@ M6 optional; M7 is the gate + packaging.
     texture + palette sampling, camera/projection matching the original view
     (investigate J2 3D dispatch `0x0205b408`/`0x0205b6bc`). **Done when**: a
     static NSBMD model renders with correct textures on the PC window.
+    **SPLIT 2026-12-30** into M3d-1..M3d-6 (scope > 15 tool calls; finish
+    M3d-1 first).
+    - **M3d-1** (loader): DONE 2026-12-30 — binary sidecar `tools/pack_nsbmd.py`
+      (NSBMD JSON → `converted/models/*.rfm`, fixed-layout LE; 804/804 pack,
+      0 errors) + C loader `src/game/model_loader.{h,c}` (packed structs +
+      `_Static_assert`, `-Werror` clean). Decision: binary sidecar over
+      JSON-in-C (cjson linked but unused; runtime free of JSON/base64).
+      Round-trip validated: **full corpus 12309 checks, 0 failures**
+      (`tools/test_m3d_loader.py`). Report `analysis/reports/nsbmd_runtime.md`.
+      **Done when**: board + RAGNA pack and the C loader reproduces JSON
+      counts/vertices ✓.
+    - **M3d-2** (math): 4×4 matrix stack, perspective/ortho projection,
+      viewport transform; row/column convention resolved by test-render.
+    - **M3d-3** (skinning): per-frame bone matrices from NSBMD bones (static
+      pose first; NSBCA tracks in M3e); single-weight verts (no InvBind).
+    - **M3d-4** (rasterizer): tris/quads with texture + palette sampling,
+      POLYGON_ATTR culling/alpha, z-buffer or painter's order; write into the
+      existing `render_buffer` (RGBA8, 256×192).
+    - **M3d-5** (camera): match the original view; investigate J2 3D dispatch
+      `0x0205b408`/`0x0205b6bc` (Ghidra) + DeSmuME trace if needed.
+    - **M3d-6** (integration): debug scene state in `src/game/main.c` to
+      display a static model (`board`, then `RAGNA`); screenshot/verify.
   - **M3e** (integration): spawn player + NPC 3D models as entities on the M2
     map scene; drive animation from NSBCA tracks. **Done when**: player and ≥1
     NPC render as animated 3D models walking on a real map.

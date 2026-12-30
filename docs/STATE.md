@@ -2094,6 +2094,31 @@ Output: `converted/nsbca/*.json` (579 files, gitignored).
 - **Open for M3d**: bone-matrix assembly (trans×rot×scale per frame → NSBMD
   BoneMatrices), row/column convention, frame stepping/loop, clip↔model mapping.
 
+### Task M3d-1 (2026-12-30): NSBMD runtime loader (binary sidecar) — DONE
+
+Report: `analysis/reports/nsbmd_runtime.md`. M3d (3D renderer) split into
+M3d-1..M3d-6 in `docs/TASKS.md` (scope > 15 tool calls); M3d-1 = loader.
+
+- **Decision: binary sidecar over JSON-in-C.** cjson is linked-but-unused in
+  `rf_pal` (pre-existing); the chosen path keeps the game runtime free of a
+  JSON parser + base64 decoder and is round-trip validated. Pipeline:
+  `.nsbmd` → `convert_nsbmd.py` → JSON (M3b) → `pack_nsbmd.py` → `.rfm`.
+- **RFM1 format** (LE, absolute offsets, 4-B aligned; spec in
+  `tools/pack_nsbmd.py` docstring): header 52 B + string table + model(64)/
+  texture(24)/palette(12) record arrays + data blob (bones 76 / materials 36 /
+  meshes 16 / vlists 12 / verts 36 / RGBA8 pixels / RGB888 colors). Vertex-
+  list records contiguous per mesh; verts follow all records. Material
+  tex/pal = string indices (loader resolves by scan).
+- **Tools**: `tools/pack_nsbmd.py` (JSON→.rfm; **804/804 pack, 0 errors**
+  via `--all`), `tools/test_m3d_loader.py` (round-trip validator), C loader
+  `src/game/model_loader.{h,c}` (added to build; packed structs +
+  `_Static_assert` sizes; `-Werror` clean).
+- **Validation**: full corpus round-trip **12309 checks, 0 failures**
+  (counts/bbox/bones/materials/meshes/every vertex/texture pixel-sum/palette
+  sum vs JSON). Spot: board/RAGNA/BOSS00 + 40-model random sample (607/0).
+- **Next**: M3d-2 math, M3d-3 skinning, M3d-4 rasterizer, M3d-5 camera,
+  M3d-6 integration; NSBCA sidecar/loader is M3e scope.
+
 ## Next Steps (updated 2026-12-30)
 
 All .rules priorities 1–5 are DONE: extraction (C1–C5, validated 40/40),
@@ -2105,9 +2130,10 @@ documented; event.bin opcodes, NSBMD 3D, NFTR fonts and VX media remain
 
 **Phase M progress**: M0 DONE (data pipeline), M1a/b/c DONE (collision re-anchor +
 port), M2 DONE (real maps + warps + camera), M3a DONE (NSBMD format RE/probe),
-M3b DONE (NSBMD → JSON converter, corpus-verified), **M3c DONE** (NSBCA → JSON
-converter, 579/579). **Next: M3d** — 3D software renderer (bone skinning +
-GXFIFO meshes + textures + camera), then M3e (integration).
+M3b DONE (NSBMD → JSON converter, corpus-verified), M3c DONE (NSBCA → JSON
+converter, 579/579), **M3d-1 DONE** (NSBMD runtime loader: binary sidecar +
+C loader, full-corpus round-trip 12309/0). **Next: M3d-2..M3d-6** — 3D
+software renderer (math, skinning, rasterizer, camera, integration), then M3e.
 
 - **Data dirs are gitignored and currently EMPTY** (`roms/`, `extracted/`,
   `converted/`): a fresh checkout must regenerate them via the tools/ scripts

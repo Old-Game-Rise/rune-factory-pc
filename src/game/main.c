@@ -18,6 +18,8 @@
 #include "collision.h"
 #include "map_loader.h"
 #include "map_render.h"
+#include "model_loader.h"
+#include "model_render.h"
 
 #include <sys/stat.h>
 #include <sys/types.h>
@@ -285,6 +287,21 @@ int main(int argc, char **argv)
         return 1;
     }
 
+    /* Task M3d-6: debug 3D model overlay. Loaded lazily on first toggle so a
+     * missing/invalid .rfm never blocks the normal game. zbuffer parallels the
+     * render buffer (float per pixel). */
+    rf_model_file *g_model = NULL;
+    float *model_zbuf = (float *)malloc(RF_WINDOW_WIDTH * RF_WINDOW_HEIGHT *
+                                        sizeof(float));
+    if (!model_zbuf) {
+        fprintf(stderr, "rf: failed to allocate model zbuffer\n");
+        free(render_buffer);
+        rf_asset_free(scene);
+        rf_pal_shutdown();
+        return 1;
+    }
+    int model_loaded = 0;
+
     /* Create player sprite (red 16x16 rectangle at center) */
     rf_sprite *player = rf_sprite_create(g_player_x, g_player_y, 16, 16, 255, 50, 50);
     if (!player) {
@@ -344,7 +361,25 @@ int main(int argc, char **argv)
 
         /* Handle camera movement and sprite movement */
         uint32_t keys = rf_pal_keys_held();
-        
+
+        /* Task M3d-6: toggle the debug 3D model overlay with the R key. */
+        if (rf_pal_keys_pressed() & RF_KEY_R) {
+            if (!model_loaded) {
+                char err[128];
+                g_model = rf_model_file_load("converted/models/RAGNA.rfm",
+                                             err, sizeof(err));
+                if (g_model) {
+                    model_loaded = 1;
+                    printf("M3d-6: loaded RAGNA.rfm (press R to toggle)\n");
+                } else {
+                    printf("M3d-6: model load failed: %s\n", err);
+                }
+            } else {
+                rf_model_file_free(g_model);
+                g_model = NULL;
+                model_loaded = 0;
+            }
+        }
         /* Move player sprite with arrow keys. Task M2: when a map is loaded,
          * movement goes through the collision resolver in tile space (1 tile = 8 px);
          * otherwise the old px clamp applies. */
@@ -438,6 +473,19 @@ int main(int argc, char **argv)
             } else if (rf_asset_render(scene, render_buffer, RF_WINDOW_WIDTH, RF_WINDOW_HEIGHT, camera_x, camera_y)) {
                 rf_render_update_texture(render_buffer, RF_WINDOW_WIDTH, RF_WINDOW_HEIGHT);
             }
+            /* Task M3d-6: debug 3D model overlay (R to toggle). Renders into
+             * the same render_buffer after the map, so the model appears on
+             * top of the 2D scene. */
+            if (model_loaded && g_model) {
+                rf_camera cam = rf_camera_frame_model(g_model, 0,
+                                                      RF_WINDOW_WIDTH,
+                                                      RF_WINDOW_HEIGHT,
+                                                      NULL, NULL);
+                rf_model_render(g_model, 0, render_buffer, RF_WINDOW_WIDTH,
+                                RF_WINDOW_HEIGHT, model_zbuf, NULL, &cam);
+                rf_render_update_texture(render_buffer, RF_WINDOW_WIDTH,
+                                         RF_WINDOW_HEIGHT);
+            }
         } else {
             /* Other states: show gray */
             uint8_t *gray_buffer = (uint8_t *)malloc(RF_WINDOW_WIDTH * RF_WINDOW_HEIGHT * 4);
@@ -465,6 +513,10 @@ int main(int argc, char **argv)
     }
 
     free(render_buffer);
+    free(model_zbuf);
+    if (g_model) {
+        rf_model_file_free(g_model);
+    }
     rf_sprite_destroy(player);
     rf_asset_free(scene);
     rf_map_free(g_map);

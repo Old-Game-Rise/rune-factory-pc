@@ -109,3 +109,111 @@ checks, 0 failures).
 - RAGNA palette has 248 colors but fmt 4 allows 256 — indices ≥248 map to
   black via the converter's bounds-check (carried over from M3b; refine if
   those texels matter).
+---
+
+# NSBMD software renderer — Tasks M3d-2..M3d-5
+
+**Date**: 2026-12-31 · **Status**: M3d-2 (math), M3d-3 (skinning decision),
+M3d-4 (rasterizer), M3d-5 (camera) implemented; M3d-6 (integration) pending.
+
+## M3d-2 math (`src/game/model_math.{h,c}`)
+
+Column-major 4×4 (`m[c*4+r]`, v'=M·v), row-major 3×3 lift (no transpose),
+translate/scale/rot_x/y/z, `rf_mat4_mul`, `rf_mat4_xform_point/dir`,
+`rf_mat4_perspective/ortho/look_at`, `rf_viewport` (y-flip, depth→[0,1]).
+Unit test `tools/test_m3d_math.py` ALL PASS.
+
+**Clip-space convention (resolved by test-render, 2026-12-31):** for a
+column-major matrix, `clip[r] = m[0*4+r]*x + m[1*4+r]*y + m[2*4+r]*z +
+m[3*4+r]` — i.e. row `r` of M dotted with `[p,1]`. The w component is row 3.
+(An earlier draft indexed `m[r*4+...]`, which is column `r`, not row `r`;
+that produced a transposed transform and collapsed every vertex to the
+origin. Verified against `rf_mat4_xform_point` and a translate-only matrix.)
+
+## M3d-3 skinning decision
+
+The corpus-verified GXFIFO decode (M3b) found **no per-vertex bone indices or
+weights** in the mesh data, and the model vertices are empirically in a single
+coherent space (vertex extents form a box = 2× the parsed bbox on all axes;
+bone translations do not offset them). Per the M3d plan ("a simpler path may
+suffice; document which"), the **static bind-pose render uses a rigid world
+transform** (one matrix for all vertices). Per-bone skinning (needed for M3e
+animation) would require parsing the RenderCommandList and a per-vertex bone
+assignment that is not present in the mesh — **deferred to M3e**.
+`rf_bone_matrix()` (T·R·S from an NSBMD bone record) is provided for that
+future path; pivot-mode/disabled bones yield identity R (pivot_ab semantics
+remain an open HYPOTHESIS).
+
+## M3d-4 rasterizer (`src/game/model_render.c`)
+
+Edge-function rasterizer (`raster_tri`): per-pixel barycentrics via three edge
+functions, z-test against a float z-buffer (cleared to 1.0), texture sampling
+in **texel units** with wrap (`floor` + modulo), and vertex-color modulation
+(NDS mode 0: `texel * vertex_color / 255`). Primitive decomposition per GBATEK
+`ds3dpolygondefinitionsbyvertices.md`:
+
+- prim 0 Separate triangles: 3 verts each.
+- prim 1 Separate quads: 4 verts each → split (a,b,c)+(a,c,d).
+- prim 2 Triangle strip: N = n−2 triangles; every second triangle is CW
+  (alternate winding).
+- prim 3 Quad strip: N = (n−2)/2 quads; 4+(N−1)*2 verts; quad q uses verts
+  (2q, 2q+1, 2q+3, 2q+2) — the "up-down" arrangement (verified: board prim3
+  renders as connected bands, not bowties).
+
+**Backface culling (resolved by test-render):** the screen-space signed area
+is **not** a reliable front/back test — the decoded vertex winding is not
+consistently CCW-front (board front-facing triangles have negative screen
+area; RAGNA front/back screen-area signs overlap). Culling instead uses the
+**world-space face normal dotted with the view direction** (`tri_visible`):
+front = normal points toward the camera (dot > 0). POLYGON_ATTR bit6 (back
+surface, 0=hide) / bit7 (front surface, 0=hide) select which side to drop.
+
+**Material selection:** the renderer picks the **first material that has a
+texture** (falling back to mats[0]). RAGNA's mats[0] is a textureless
+`dummy_material`, so a naive mats[0] choice rendered the player untextured
+(white). Proper per-mesh/per-primitive material assignment needs
+RenderCommandList parsing — M3e scope.
+
+**Viewport bug found + fixed:** `xform_vertex` originally passed the texture
+dimensions (`tex_w`/`tex_h`) to `rf_viewport` as the screen size, scaling all
+screen coords into the texture's pixel grid (64×64 for RAGNA) instead of the
+256×192 frame buffer. Fixed to pass the frame `width`/`height`.
+
+## M3d-5 camera (`rf_camera_frame_model`)
+
+Default 3/4 view: vertex AABB across all meshes → center + max half-extent
+radius; eye offset along normalized (0.45, 0.40, 1.0) at distance
+`radius / tan(fovy/2) * 1.6`; up +Y; fovy 45; near 0.1 / far 1000. Frames the
+model for diagnostics. **Matching the original in-game view** would need the
+J2 3D dispatch `0x0205b408`/`0x0205b6bc` (Ghidra) + a DeSmuME trace — kept as
+an open follow-up (TASKS.md M3d-5); the tunable camera is sufficient for M3d.
+
+## Validation
+
+`tools/test_m3d_render.py` builds a headless harness (gcc, `-Wall -Wextra
+-Werror`, links `model_{loader,math,render}.c` + `-lm`), loads `board.rfm` and
+`RAGNA.rfm`, frames + renders 256×192 with a float z-buffer, and writes 24-bit
+BMPs (`analysis/reports/m3d_render_<name>[_yaw90].bmp`). Results:
+
+- **board**: 35 tris drawn, 494 px, 11 unique colors (textured signpost;
+  horizontal bands coherent at full res).
+- **RAGNA**: 95 tris drawn, 287 px, 26 unique colors (textured player; thin
+  geometry, sparse at 256×192 with back-face culling).
+
+Single-vertex-list isolation test (mesh0 list0, 7-vert strip) renders a solid
+coherent triangle fan, confirming the rasterizer + projection are correct; the
+sparse full-model output is genuine thin geometry, not a pipeline bug.
+
+Math (`test_m3d_math.py`) and loader (`test_m3d_loader.py`, 45 checks) both
+still pass after the renderer changes.
+
+## Open items
+
+- **M3d-6** integration: debug scene in `src/game/main.c` (render a static
+  model into the existing `render_buffer` via `rf_render_update_texture`;
+  allocate a `float zbuffer[256*192]` alongside).
+- M3e: per-bone skinning (RenderCommandList + bone assignment), NSBCA animation.
+- Exact in-game camera match (J2 3D dispatch + DeSmuME trace).
+- Vertex-color scaling inconsistency (M3b stores 5-bit 0–31 unscaled on COLOR
+  commands but defaults 255; models with COLOR would render dark) — revisit if
+  it shows up.

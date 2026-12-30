@@ -28,3 +28,5 @@ __pycache__/
 
 # Reference specs — raw third-party material, not for git
 docs/reference/raw/
+# M3d test-render outputs (regenerate with tools/test_m3d_render.py)
+analysis/reports/m3d_render_*

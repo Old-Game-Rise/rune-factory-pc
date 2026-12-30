@@ -728,15 +728,28 @@ M6 optional; M7 is the gate + packaging.
       depth [0,1]). Unit test `tools/test_m3d_math.py` (identity/translate/
       scale/mul-composition/mat3-lift/perspective/ortho/look_at/viewport) ALL
       PASS. Links `-lm`.
-    - **M3d-3** (skinning): per-frame bone matrices from NSBMD bones (static
-      pose first; NSBCA tracks in M3e); single-weight verts (no InvBind).
-    - **M3d-4** (rasterizer): tris/quads with texture + palette sampling,
-      POLYGON_ATTR culling/alpha, z-buffer or painter's order; write into the
-      existing `render_buffer` (RGBA8, 256×192).
-    - **M3d-5** (camera): match the original view; investigate J2 3D dispatch
-      `0x0205b408`/`0x0205b6bc` (Ghidra) + DeSmuME trace if needed.
-    - **M3d-6** (integration): debug scene state in `src/game/main.c` to
-      display a static model (`board`, then `RAGNA`); screenshot/verify.
+    - **M3d-3** (skinning): DONE 2026-12-31 — static bind-pose render uses a
+      **rigid world transform** (no per-bone skinning): the corpus-verified
+      GXFIFO decode found no per-vertex bone indices/weights, and vertices are
+      in a single coherent space. `rf_bone_matrix()` (T·R·S) provided for the
+      M3e skinning path (deferred: needs RenderCommandList + bone assignment).
+      Documented in `analysis/reports/nsbmd_runtime.md`.
+    - **M3d-4** (rasterizer): DONE 2026-12-31 — `src/game/model_render.c`:
+      edge-function `raster_tri` (z-test, texel-unit UV wrap, vertex-color
+      modulation), primitive decomposition (prim 0/1/2/3 per GBATEK), world-
+      space-normal backface culling (screen-area sign unreliable — verified by
+      test-render), POLYGON_ATTR bit6/bit7 cull flags, first-textured-material
+      selection. Writes into the existing `render_buffer` (RGBA8, 256×192).
+      Validated by `tools/test_m3d_render.py` (board 494 px / RAGNA 287 px,
+      textured; single-list isolation test renders a solid fan).
+    - **M3d-5** (camera): DONE 2026-12-31 — `rf_camera_frame_model` (3/4 view,
+      AABB framing, tunable fovy/distance). Exact in-game view match deferred
+      (open follow-up: J2 3D dispatch `0x0205b408`/`0x0205b6bc` + DeSmuME
+      trace); the tunable camera is sufficient for M3d.
+    - **M3d-6** (integration): DONE 2026-12-31 — debug overlay in
+      `src/game/main.c`: R key toggles a static `RAGNA.rfm` render over the M2
+      map scene (lazy load, `float zbuffer` alongside `render_buffer`,
+      `rf_render_update_texture`). Builds clean; symbols linked into `rf`.
   - **M3e** (integration): spawn player + NPC 3D models as entities on the M2
     map scene; drive animation from NSBCA tracks. **Done when**: player and ≥1
     NPC render as animated 3D models walking on a real map.

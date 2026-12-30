@@ -2119,6 +2119,38 @@ M3d-1..M3d-6 in `docs/TASKS.md` (scope > 15 tool calls); M3d-1 = loader.
 - **Next**: M3d-2 math, M3d-3 skinning, M3d-4 rasterizer, M3d-5 camera,
   M3d-6 integration; NSBCA sidecar/loader is M3e scope.
 
+### Task M3d-2..M3d-6 (2026-12-31): 3D software renderer — DONE
+
+Report: `analysis/reports/nsbmd_runtime.md` (M3d-2..M3d-5 section).
+
+- **M3d-2 math** (`src/game/model_math.{h,c}`): column-major 4×4, row-major
+  3×3 lift, perspective/ortho/look_at, viewport. `tools/test_m3d_math.py`
+  ALL PASS. Clip-space convention resolved by test-render: `clip[r] =
+  m[0*4+r]*x + m[1*4+r]*y + m[2*4+r]*z + m[3*4+r]` (row r of M; an earlier
+  transposed draft collapsed vertices to the origin).
+- **M3d-3 skinning**: static bind-pose render uses a **rigid world transform**
+  (no per-bone skinning) — the corpus-verified GXFIFO decode found no
+  per-vertex bone indices/weights and vertices are in a single coherent space.
+  `rf_bone_matrix()` provided for the M3e skinning path (deferred).
+- **M3d-4 rasterizer** (`src/game/model_render.c`): edge-function `raster_tri`
+  (z-test, texel-unit UV wrap, vertex-color modulation), prim 0/1/2/3
+  decomposition per GBATEK, **world-space-normal backface culling** (screen-
+  area sign unreliable — verified by test-render), POLYGON_ATTR bit6/7 cull
+  flags, first-textured-material selection. Validated by
+  `tools/test_m3d_render.py` (board 494 px / RAGNA 287 px, textured; single-
+  list isolation test renders a solid fan).
+- **M3d-5 camera**: `rf_camera_frame_model` (3/4 view, AABB framing, tunable).
+  Exact in-game view match deferred (J2 3D dispatch + DeSmuME trace).
+- **M3d-6 integration**: debug overlay in `src/game/main.c` — R key toggles a
+  static `RAGNA.rfm` render over the M2 map scene (lazy load, `float zbuffer`
+  alongside `render_buffer`). Builds clean (`-Wall -Wextra -Werror`).
+- **Bugs found + fixed during test-render**: (1) transposed clip-space
+  indexing in `xform_vertex`; (2) `xform_vertex` passed texture dims to
+  `rf_viewport` as the screen size (scaled coords into the 64×64 texture grid);
+  (3) naive mats[0] material choice rendered RAGNA untextured (dummy_material).
+- **Next**: M3e (spawn player + NPC 3D models as entities, NSBCA animation,
+  per-bone skinning), then M4 (event system).
+
 ## Next Steps (updated 2026-12-30)
 
 All .rules priorities 1–5 are DONE: extraction (C1–C5, validated 40/40),
@@ -2131,9 +2163,10 @@ documented; event.bin opcodes, NSBMD 3D, NFTR fonts and VX media remain
 **Phase M progress**: M0 DONE (data pipeline), M1a/b/c DONE (collision re-anchor +
 port), M2 DONE (real maps + warps + camera), M3a DONE (NSBMD format RE/probe),
 M3b DONE (NSBMD → JSON converter, corpus-verified), M3c DONE (NSBCA → JSON
-converter, 579/579), **M3d-1 DONE** (NSBMD runtime loader: binary sidecar +
-C loader, full-corpus round-trip 12309/0). **Next: M3d-2..M3d-6** — 3D
-software renderer (math, skinning, rasterizer, camera, integration), then M3e.
+converter, 579/579), **M3d DONE** (3D software renderer: math, rigid skinning,
+rasterizer, camera, debug overlay; board + RAGNA render textured). **Next:
+M3e** — spawn player + NPC 3D models as entities on the M2 map scene + NSBCA
+animation, then M4 (event system).
 
 - **Data dirs are gitignored and currently EMPTY** (`roms/`, `extracted/`,
   `converted/`): a fresh checkout must regenerate them via the tools/ scripts

@@ -722,8 +722,12 @@ M6 optional; M7 is the gate + packaging.
       (`tools/test_m3d_loader.py`). Report `analysis/reports/nsbmd_runtime.md`.
       **Done when**: board + RAGNA pack and the C loader reproduces JSON
       counts/vertices ✓.
-    - **M3d-2** (math): 4×4 matrix stack, perspective/ortho projection,
-      viewport transform; row/column convention resolved by test-render.
+    - **M3d-2** (math): DONE 2026-12-30 — `src/game/model_math.{h,c}`: column-
+      major 4×4 (v'=M·v), row-major 3×3 lift (HYPOTHESIS: confirm by test-
+      render), translate/scale/rot, perspective/ortho/look_at, viewport (y-flip,
+      depth [0,1]). Unit test `tools/test_m3d_math.py` (identity/translate/
+      scale/mul-composition/mat3-lift/perspective/ortho/look_at/viewport) ALL
+      PASS. Links `-lm`.
     - **M3d-3** (skinning): per-frame bone matrices from NSBMD bones (static
       pose first; NSBCA tracks in M3e); single-weight verts (no InvBind).
     - **M3d-4** (rasterizer): tris/quads with texture + palette sampling,

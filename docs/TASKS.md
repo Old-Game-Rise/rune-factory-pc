@@ -618,9 +618,14 @@ M6 optional; M7 is the gate + packaging.
     **Done when**: walkability layer decoded + sanity-checked (walls align
     with visible terrain) for ≥1 map. ✓ DONE (house map).
   - **M1c** (port): C-side walkability loader + gate (0=pass/2=blocked) +
-    slide resolver (vel ±0x5000); unit test + melonDS spot-check.
+    slide resolver (vel ±0x5000); unit test + emulator spot-check.
     **Done when**: player cannot walk through walls on a real map; slide
     behavior matches ROM.
+    IN PROGRESS 2026-12-30 — loader + resolver ported (`src/game/walkability.c`,
+    `src/game/collision.c`), unit test PASS 15/15 (`tools/test_m1c_collision.py`
+    against the real FARM_ROOM01A house layer: dims, floor plan, gate value 2,
+    wall block, axis zero, slide-west). Integrated into `main.c` (tile-space
+    movement, 1 tile = 8 px). Remaining: emulator spot-check (walk into a wall).
   - Original M1 steps (kept for reference):
     - Identify the writer of `map+0xaf1c` (map-struct loader; anchor
       `*DAT_02083098`, `map_collision_re.md` §13.7) via the J3 loader chain

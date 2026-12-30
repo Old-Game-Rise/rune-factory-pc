@@ -14,6 +14,8 @@
 #include "sprite.h"
 #include "triggers.h"
 #include "savegame.h"
+#include "walkability.h"
+#include "collision.h"
 
 #include <sys/stat.h>
 #include <sys/types.h>
@@ -38,6 +40,12 @@ static void rf_on_trigger(uint8_t evt, uint8_t id, void *user)
     /* Task L8: play a hit SFX when a trigger fires (event sounds). */
     rf_audio_play_sfx("converted/audio/STRM_FISH_HIT.wav");
 }
+
+/* Task M1c: terrain walkability layer (the house map FARM_ROOM01A) + the
+ * collision resolver. Loaded once; NULL when the data dir is absent. */
+static rf_walkability *g_walk;
+static rf_collision_ent g_ent = { .x = 82, .z = 55, .vx = 0, .vz = -1 };
+#define RF_TILE_PX 8 /* 1 tile = 8 screen px (record AABB granularity, §13.4) */
 
 /* Task L7: persisted player/inventory state (prototype globals; the real
  * game would keep these in the game-context subsystem blocks). */
@@ -206,6 +214,16 @@ int main(int argc, char **argv)
     rf_triggers_set(sample_triggers, sizeof(sample_triggers) / sizeof(sample_triggers[0]),
                     rf_on_trigger, NULL);
 
+    /* Task M1c: load the real walkability layer (house map). Optional: the
+     * game still runs without the extracted data (collision disabled). */
+    g_walk = rf_walkability_load("extracted/fs/res/FARM_ROOM01A.map");
+    if (g_walk) {
+        printf("M1c: walkability layer loaded (%dx%d tiles)\n",
+               rf_walkability_width(g_walk), rf_walkability_height(g_walk));
+    } else {
+        printf("M1c: no walkability layer (extracted/ missing?) — collision off\n");
+    }
+
     printf("Task L3 Prototype: Scene machine + sprite overlay\n");
     printf("Controls:\n");
     printf("  Title state (blue): Press ENTER to go to Map\n");
@@ -225,24 +243,42 @@ int main(int argc, char **argv)
         /* Handle camera movement and sprite movement */
         uint32_t keys = rf_pal_keys_held();
         
-        /* Move player sprite with arrow keys */
+        /* Move player sprite with arrow keys. Task M1c: when the walkability
+         * layer is loaded, movement goes through the collision resolver in
+         * tile space (1 tile = 8 px); otherwise the old px clamp applies. */
         int sprite_x, sprite_y;
         rf_sprite_get_pos(player, &sprite_x, &sprite_y);
-        
-        if (keys & RF_KEY_UP)    sprite_y -= RF_CAMERA_SPEED;
-        if (keys & RF_KEY_DOWN)  sprite_y += RF_CAMERA_SPEED;
-        if (keys & RF_KEY_LEFT)  sprite_x -= RF_CAMERA_SPEED;
-        if (keys & RF_KEY_RIGHT) sprite_x += RF_CAMERA_SPEED;
-        
-        /* Clamp sprite to window bounds */
-        if (sprite_x < 0) sprite_x = 0;
-        if (sprite_y < 0) sprite_y = 0;
-        if (sprite_x > RF_WINDOW_WIDTH - 16) sprite_x = RF_WINDOW_WIDTH - 16;
-        if (sprite_y > RF_WINDOW_HEIGHT - 16) sprite_y = RF_WINDOW_HEIGHT - 16;
-        
+
+        if (g_walk && ctx.scene_state == 2) {
+            /* Build the desired velocity from held keys (±1 tile/frame). */
+            g_ent.vx = 0;
+            g_ent.vz = 0;
+            if (keys & RF_KEY_UP)    g_ent.vz -= 1;
+            if (keys & RF_KEY_DOWN)  g_ent.vz += 1;
+            if (keys & RF_KEY_LEFT)  g_ent.vx -= 1;
+            if (keys & RF_KEY_RIGHT) g_ent.vx += 1;
+            rf_collision_resolve(&g_ent, g_walk);
+            sprite_x = g_ent.x * RF_TILE_PX;
+            sprite_y = g_ent.z * RF_TILE_PX;
+            g_player_x = sprite_x;
+            g_player_y = sprite_y;
+        } else {
+            if (keys & RF_KEY_UP)    sprite_y -= RF_CAMERA_SPEED;
+            if (keys & RF_KEY_DOWN)  sprite_y += RF_CAMERA_SPEED;
+            if (keys & RF_KEY_LEFT)  sprite_x -= RF_CAMERA_SPEED;
+            if (keys & RF_KEY_RIGHT) sprite_x += RF_CAMERA_SPEED;
+
+            /* Clamp sprite to window bounds */
+            if (sprite_x < 0) sprite_x = 0;
+            if (sprite_y < 0) sprite_y = 0;
+            if (sprite_x > RF_WINDOW_WIDTH - 16) sprite_x = RF_WINDOW_WIDTH - 16;
+            if (sprite_y > RF_WINDOW_HEIGHT - 16) sprite_y = RF_WINDOW_HEIGHT - 16;
+
+            g_player_x = sprite_x;
+            g_player_y = sprite_y;
+        }
+
         rf_sprite_move(player, sprite_x, sprite_y);
-        g_player_x = sprite_x;
-        g_player_y = sprite_y;
 
         /* Test interactable triggers against the player rect (map state only).
          * Terrain collision is deferred (L4b). */
@@ -308,6 +344,7 @@ int main(int argc, char **argv)
     free(render_buffer);
     rf_sprite_destroy(player);
     rf_asset_free(scene);
+    rf_walkability_free(g_walk);
     rf_pal_shutdown();
     return 0;
 }

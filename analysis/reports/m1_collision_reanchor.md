@@ -364,6 +364,46 @@ or a separate file/attribute table) is NOT yet identified. Two port paths:
 **M1b status**: layer format DECODED + sanity-checked on ≥1 map (house) →
 explicit done-when met. `.map`-source/codec question deferred to M1c planning.
 
+### 5.5 PATH B SUCCESS (2026-12-30) — layer decoded from `.map` bytes, 172/172
+
+The walkability layer is stored **RAW (uncompressed)** in the `.map` file.
+Decisive evidence + formula:
+
+- **Exact match**: the captured house layer (2048 B) appears verbatim in
+  `FARM_ROOM01A.map` @ **0x84** (`tools/m1b_search_map_for_layer.py`).
+- **Structure** (`tools/m1b_locate_layer_any.py` + header diff): the layer
+  header `{u16 width, u16 height}` sits at **`u32@0x04 + 0x10`** — K3's
+  "field_04, purpose unknown" (header offset 0x04) is the section pointer.
+  Verified on 4 maps by hand (FARM_ROOM01A 0x70→0x80, FARM_01 0x148→0x158,
+  CITY_01 0x148→0x158, DUNG_A01 0x13c→0x14c; all +0x10).
+- **172/172 VERIFIED** (`tools/m1b_verify_layer_formula.py`): for every map,
+  `layer_off = u32@0x04 + 0x10`; `{u16 w, u16 h}` there; data = `(w>>2)*h`
+  bytes with low distinct-byte count (2-bpp signature). 0 problem maps.
+  Widths 32–276, heights 24–120; seasonal variants share identical offsets/dims.
+- **Format** (identical to the runtime struct): header `{u16 width, u16 height}`
+  then raw 2-bpp data; `byte = data[z*(w>>2) + (x>>2)]`,
+  `value = (byte >> ((3-(x&3))*2)) & 3`, **0 = walkable, nonzero = blocked**.
+  Farm histogram: 63.8% value-0 (open), 24.7% v1, 11.1% v3, 0.3% v2 — all
+  nonzero block (the wrapper maps any nonzero → 2).
+- **Sanity**: house render = floor plan (§5.4); farm render = open fields +
+  buildings + bordered edges (`analysis/reports/map_walkability_farm01_render.txt`).
+
+**Path B verdict: SUCCESS.** The collision walkability data for ALL 172 maps is
+decodable directly from `.map` bytes — faithful, complete, no emulator capture,
+no accessibility problem. (The `.map` graphics-tilemap codec remains unknown,
+but it is NOT needed for collision; the port renders via converted assets — M2/M3.)
+
+**M1c input (the complete C-side spec):**
+```
+.map file:
+  u32 @ 0x04            = section offset S
+  @ S+0x10:  u16 width, u16 height
+             u8  data[(w>>2)*h]      ; 2-bpp, MSB-first pairs
+walkability(x,z): byte = data[z*(w>>2) + (x>>2)]
+                  v = (byte >> ((3-(x&3))*2)) & 3
+                  return v==0 ? 0 (pass) : 2 (blocked)
+```
+
 ## Next steps (M1 split)
 
 - **M1a** (re-anchor): DONE — corrected address table in §6 above.

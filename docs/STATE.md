@@ -1887,6 +1887,26 @@ Report: `analysis/reports/m1_collision_reanchor.md`. M1 split into M1a
 resolver (vel ±0x5000); decide layer source (A vs B); unit test + emulator
 spot-check (incl. walking into a wall).
 
+### Task M1c (2026-12-30): C-side collision port — IN PROGRESS
+
+- **Loader + resolver ported**: `src/game/walkability.{h,c}` (the u32@0x04+0x10
+  formula, 2-bpp probe, clamp-to-bounds like ROM 0x0203a6d8) and
+  `src/game/collision.{h,c}` (gate + resolver W semantics: next-tile probe,
+  per-axis velocity zeroing, ±1-tile slide, vy=0; tile-space, 1 tile = 8 px).
+- **Unit test PASS 15/15** (`tools/test_m1c_collision.py`): compiles the ported
+  C against the REAL `FARM_ROOM01A.map` house layer — dims 128x64, floor plan
+  (room interior passable, border blocked), gate returns exactly 2, corridor
+  walk, wall block + velocity zero + position frozen, slide-west along a wall.
+- **Integrated into `main.c`**: map-state movement now runs through the
+  resolver in tile space when the layer loads (graceful fallback to the old
+  px clamp when `extracted/` is absent). Build clean (-Werror); dummy-video
+  smoke test loads the layer (128x64) and runs.
+- **Units resolved**: §11.1 walk step ±20480 world units/frame + the ±1-tile
+  delta clamp (0x02082660..90) + 8-px tiles ⇒ 1 tile = 0x5000 world units;
+  the world is camera-scaled ~10:1 vs screen px. Port uses tile space directly.
+- **Remaining**: emulator spot-check (walk into a wall in DeSmuME-comparable
+  conditions) — the M1c done-when.
+
 ## Next Steps (updated 2026-12-29)
 
 All .rules priorities 1–5 are DONE: extraction (C1–C5, validated 40/40),

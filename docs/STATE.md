@@ -1912,6 +1912,35 @@ spot-check (incl. walking into a wall).
   static `.map` data (unit test) and the runtime ROM (spot-check). Next: M2
   (real `.map` loading: tilemap render, warps, camera).
 
+### Task M2-evt (2026-12-30): evt field (+0x0e) trace — DONE (static)
+
+Report: `analysis/reports/evt_field_trace.md`. Re-anchored the record
+hit-test + transition chain in the current Ghidra session (base 0x02000000;
+the L4 report's addresses are stale — cross-ref table in report §6).
+
+- **Chain CONFIRMED by decompilation**: `FUN_02020f88` (map-state update) →
+  `FUN_02042a90` (hit-test, returns record ptr) → latches `ctx+6=1` and stores
+  `rec+0xe`→`ctx+0xc391` (evt), `rec+0xf`→`ctx+0xc392` (id). Next frame,
+  `FUN_02021b34` (interaction state machine, 4 states on `ctx+6`) dispatches
+  to `FUN_02021f98` (transition executor), which calls `FUN_02018654`
+  (FS map-load chain) with `DAT_02022b34` (target map) and places the player
+  via `FUN_020435e8` (record-table indexer, `i*0x18+ptr`).
+- **evt semantics**: `evt` (`+0x0e`) is the **transition/interaction type**;
+  `id` (`+0x0f`) selects which record in the destination map supplies the
+  **spawn position** (`+0x10`/`+0x12` px) and **facing** (`+0x14`, 8-way).
+  `evt` 1..3 are remapped through a scene/region byte (`*(DAT_02021ad0)+9`)
+  — the special interaction classes. `0x83`/`0xff` are no-interaction
+  sentinels (hit-test). evt=2 is farm-specific (5 records); HYPOTHESIS
+  (medium): house-door / house-upgrade transition. NOT verified that evt=2
+  loads FARM_ROOM01A — target map comes from `DAT_02022b34`, writer unknown.
+- **Record layout corrected**: 24-byte records carry 3 fields the L4 report
+  missed — `+0x10`/`+0x12` (spawn px) and `+0x14` (facing). 560/550 records
+  have nonzero spawn data. Farm rec0 spawn tile (39,32) verified PASSABLE on
+  the 160×84 walkability layer.
+- **Open**: writer of `DAT_02022b34` (target map) — next step to confirm the
+  evt→map mapping; then revise `main.c` warp (currently a HYPOTHESIS
+  placeholder) and port `+0x10/+0x12/+0x14` into `map_loader.c`.
+
 ## Next Steps (updated 2026-12-29)
 
 All .rules priorities 1–5 are DONE: extraction (C1–C5, validated 40/40),

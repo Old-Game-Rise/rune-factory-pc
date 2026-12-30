@@ -75,8 +75,11 @@ rf_map *rf_map_load(const char *path)
         uint16_t y = (uint16_t)(buf[off + 8] | (buf[off + 9] << 8));
         uint16_t w = (uint16_t)(buf[off + 10] | (buf[off + 11] << 8));
         uint16_t h = (uint16_t)(buf[off + 12] | (buf[off + 13] << 8));
-        uint8_t evt = buf[off + 0x0e];  /* HYPOTHESIS: interaction id */
-        uint8_t id = buf[off + 0x0f];   /* HYPOTHESIS */
+        uint8_t evt = buf[off + 0x0e];  /* transition/interaction type (evt_field_trace.md) */
+        uint8_t id = buf[off + 0x0f];   /* spawn-record selector */
+        uint16_t spawn_px = (uint16_t)(buf[off + 0x10] | (buf[off + 0x11] << 8));
+        uint16_t spawn_py = (uint16_t)(buf[off + 0x12] | (buf[off + 0x13] << 8));
+        uint8_t facing = buf[off + 0x14]; /* 8-way direction index */
         uint8_t flag = buf[off + 0x15];
 
         /* Skip records with flag == -1 (blocked/ignored per L4). */
@@ -91,6 +94,9 @@ rf_map *rf_map_load(const char *path)
         map->records[count].h = h;
         map->records[count].evt = evt;
         map->records[count].id = id;
+        map->records[count].spawn_px = spawn_px;
+        map->records[count].spawn_py = spawn_py;
+        map->records[count].facing = facing;
         map->records[count].touched = 0;
         count++;
     }

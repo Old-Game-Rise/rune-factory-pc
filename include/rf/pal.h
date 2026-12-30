@@ -86,6 +86,12 @@ void rf_pal_update_input(void);
 /* Returns true if the user has requested to quit (window close or ESC key). */
 bool rf_pal_should_quit(void);
 
+/* Task M2 (test-only): inject a held-key bitmask, overriding the physical
+ * keyboard until called again with 0. Headless tests use this because
+ * synthetic SDL events do not reach SDL_GetKeyboardState on this host
+ * (see tools/test_scene_input.c). Not used by game code. */
+void rf_pal_test_set_keys(uint32_t mask);
+
 /* ------------------------------------------------------------------ */
 /* Rendering — replaces the NDS 2D/3D dispatch found in J2            */
 /* (GPU FIFO 0x04000400, DISPCNT/BG config ~0x02011700). The skeleton */

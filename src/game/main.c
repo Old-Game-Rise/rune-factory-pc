@@ -26,6 +26,22 @@
 #define RF_WINDOW_WIDTH 256
 #define RF_WINDOW_HEIGHT 192
 #define RF_CAMERA_SPEED 2 /* pixels per frame */
+#define RF_TILE_PX 8 /* 1 tile = 8 screen px (record AABB granularity, §13.4) */
+
+/* Task M2: loaded map (walkability + records). NULL when data is absent. */
+static rf_map *g_map;
+static rf_collision_ent g_ent = { .x = 10, .z = 10, .vx = 0, .vz = 0 }; /* passable start tile */
+
+/* Task M2: path of the currently loaded map (for diagnostics on warp). */
+static const char *g_map_path;
+
+/* Clamp a tile coordinate into [0, max-1] (spawn-tile safety). */
+static int rf_clamp_tile(int v, int max)
+{
+    if (v < 0) return 0;
+    if (v > max - 1) return max - 1;
+    return v;
+}
 
 /* Task L8: menu cursor SFX — play a short UI sound on cursor move. */
 static void rf_on_menu_cursor_move(int from_item, int to_item, void *user)
@@ -34,19 +50,63 @@ static void rf_on_menu_cursor_move(int from_item, int to_item, void *user)
     rf_audio_play_sfx("converted/audio/STRM_FISH_HIT.wav");
 }
 
-/* Interaction callback for the trigger table (Task L4b). */
+/* Interaction callback for the trigger table (Task L4b + M2 warps). */
 static void rf_on_trigger(uint8_t evt, uint8_t id, void *user)
 {
     (void)user;
     printf("TRIGGER evt=%u id=%u\n", evt, id);
     /* Task L8: play a hit SFX when a trigger fires (event sounds). */
     rf_audio_play_sfx("converted/audio/STRM_FISH_HIT.wav");
-}
 
-/* Task M2: loaded map (walkability + records). NULL when data is absent. */
-static rf_map *g_map;
-static rf_collision_ent g_ent = { .x = 10, .z = 10, .vx = 0, .vz = 0 }; /* passable start tile */
-#define RF_TILE_PX 8 /* 1 tile = 8 screen px (record AABB granularity, §13.4) */
+    /* Task M2: warp transitions. evt=2 -> load the house map (FARM_ROOM01A).
+     * evt semantics traced 2026-12-30 (analysis/reports/evt_field_trace.md):
+     * evt = transition/interaction type; id selects the spawn record in the
+     * DESTINATION map (spawn_px/spawn_py/facing). evt=2 is farm-specific and
+     * is HYPOTHESIS (medium) the house-door / house-upgrade transition; the
+     * target map is NOT confirmed (writer of DAT_02022b34 unknown), so this
+     * warp target is a HYPOTHESIS placeholder, not verified.
+     * Evidence: FARM_01_SPRING rec0 (type=1, tiles (37,25)-(40,29), evt=2,
+     * id=0) is the only evt=2 warp record; FARM_ROOM01A has no return warp
+     * record (its rec0 carries evt=0x00), so this transition is one-way by
+     * data design. */
+    if (evt == 2) {
+        printf("M2: warp evt=2 -> loading FARM_ROOM01A.map\n");
+        rf_map *new_map = rf_map_load("extracted/fs/res/FARM_ROOM01A.map");
+        if (new_map) {
+            rf_map_free(g_map);
+            g_map = new_map;
+            g_map_path = "extracted/fs/res/FARM_ROOM01A.map";
+            /* Spawn placement (evt_field_trace.md §2.2): the ROM indexes the
+             * destination map's record table by the trigger's id and reads
+             * spawn_px/spawn_py (/8 -> tile) + facing. Mirror that here; fall
+             * back to a passable tile when the record has no spawn data. */
+            int sx = 89, sz = 53; /* fallback: passable house-corridor tile */
+            for (size_t i = 0; i < g_map->record_count; i++) {
+                if (g_map->records[i].id == id &&
+                    g_map->records[i].spawn_px && g_map->records[i].spawn_py) {
+                    sx = (int)(g_map->records[i].spawn_px / 8);
+                    sz = (int)(g_map->records[i].spawn_py / 8);
+                    break;
+                }
+            }
+            g_ent.x = rf_clamp_tile(sx, rf_map_width(g_map));
+            g_ent.z = rf_clamp_tile(sz, rf_map_height(g_map));
+            g_ent.vx = 0;
+            g_ent.vz = 0;
+            /* Re-wire triggers for the new map (rf_triggers_set also resets
+             * the overlap latches, so the farm warp re-fires on re-entry). */
+            if (g_map->record_count > 0) {
+                rf_triggers_set(g_map->records, g_map->record_count,
+                                rf_on_trigger, NULL);
+            }
+            printf("M2: warped to FARM_ROOM01A (%dx%d tiles, %zu records, spawn %d,%d)\n",
+                   rf_map_width(g_map), rf_map_height(g_map),
+                   g_map->record_count, g_ent.x, g_ent.z);
+        } else {
+            printf("M2: warp failed (FARM_ROOM01A.map not found)\n");
+        }
+    }
+}
 
 /* Task L7: persisted player/inventory state (prototype globals; the real
  * game would keep these in the game-context subsystem blocks). */
@@ -224,6 +284,7 @@ int main(int argc, char **argv)
     for (size_t i = 0; i < sizeof(map_paths) / sizeof(map_paths[0]); i++) {
         g_map = rf_map_load(map_paths[i]);
         if (g_map) {
+            g_map_path = map_paths[i];
             printf("M2: loaded map %s (%dx%d tiles, %zu records)\n",
                    map_paths[i], rf_map_width(g_map), rf_map_height(g_map),
                    g_map->record_count);

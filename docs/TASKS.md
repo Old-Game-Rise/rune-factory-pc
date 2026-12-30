@@ -639,6 +639,15 @@ M6 optional; M7 is the gate + packaging.
   - Note (2026-12-29): M1a DONE — see report §6 + STATE.md. M1b next.
 
 - [ ] **Task M2**: Real `.map` loading, interactables and warps.
+  - **M2-evt subtask DONE 2026-12-30**: evt field (+0x0e) traced. Report
+    `analysis/reports/evt_field_trace.md`. Hit-test `FUN_02042a90`, map-state
+    update `FUN_02020f88`, interaction state machine `FUN_02021b34`, transition
+    executor `FUN_02021f98` (calls FS map-load chain `FUN_02018654` with target
+    map `DAT_02022b34`). evt = transition/interaction type; id (`+0x0f`) selects
+    the spawn record (`+0x10`/`+0x12` px position, `+0x14` facing). Record
+    layout corrected (3 fields L4 missed). evt=2 = farm-specific house-door/
+    upgrade transition (HYPOTHESIS). OPEN: writer of `DAT_02022b34` (target map)
+    unconfirmed — do NOT treat the `main.c` evt==2→FARM_ROOM01A warp as verified.
   - Replace the hardcoded trigger table (`src/game/triggers.c`) with parsed
     24-byte interactable records (`tools/parse_map_collision.py`, 550 records/172 maps).
   - Integrate M1 terrain collision with the player hitbox (AABB).

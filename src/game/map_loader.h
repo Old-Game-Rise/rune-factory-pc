@@ -10,15 +10,19 @@
  *              u8  data[(w>>2)*h]        (2-bpp walkability data)
  *   @ 0x36:    record array (24-byte stride, self-validating index byte)
  *
- * Record layout (L4, parse_map_collision.py):
+ * Record layout (L4, parse_map_collision.py; +0x10..+0x14 added by the
+ * evt-field trace 2026-12-30, analysis/reports/evt_field_trace.md):
  *   +0x00  index u8 (self-validating marker)
  *   +0x01  type  u8
  *   +0x06  x     u16 (pixel-space AABB)
  *   +0x08  y     u16
  *   +0x0a  w     u16
  *   +0x0c  h     u16
- *   +0x0e  evt?  u8 (HYPOTHESIS: interaction id)
- *   +0x0f  id?   u8 (HYPOTHESIS)
+ *   +0x0e  evt   u8 (transition/interaction type; 0x83/0xff = none)
+ *   +0x0f  id    u8 (spawn-record selector)
+ *   +0x10  spawn_px u16 (px, /8 -> tile)
+ *   +0x12  spawn_py u16 (px, /8 -> tile)
+ *   +0x14  facing  u8 (8-way direction index 0..7)
  *   +0x15  flag  u8 (0 = register, 1 = active, -1 = blocked/ignored)
  */
 #ifndef RF_MAP_LOADER_H

@@ -33,13 +33,19 @@ extern "C" {
 
 #define RF_TRIGGERS_MAX 256
 
-/* One interactable record (mirrors the 24-byte .map record fields). */
+/* One interactable record (mirrors the 24-byte .map record fields).
+ * evt/id semantics traced 2026-12-30 (analysis/reports/evt_field_trace.md):
+ *   evt = transition/interaction type; id selects the spawn record in the
+ *   destination map (spawn_px/spawn_py/facing). 0x83/0xff = no-interaction. */
 typedef struct rf_trigger {
     uint8_t  type;    /* +0x01 */
     uint16_t x, y;    /* +0x06, +0x08 */
     uint16_t w, h;    /* +0x0a, +0x0c */
-    uint8_t  evt;     /* +0x0e interaction id (0 = no interaction) */
-    uint8_t  id;      /* +0x0f */
+    uint8_t  evt;     /* +0x0e transition/interaction type (0x83/0xff = none) */
+    uint8_t  id;      /* +0x0f spawn-record selector */
+    uint16_t spawn_px; /* +0x10 spawn x (px, /8 -> tile) */
+    uint16_t spawn_py; /* +0x12 spawn y (px, /8 -> tile) */
+    uint8_t  facing;  /* +0x14 8-way direction index 0..7 */
     uint8_t  touched; /* +0x15 runtime latch (set on contact) */
 } rf_trigger;
 

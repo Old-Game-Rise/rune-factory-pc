@@ -19,6 +19,11 @@ static uint32_t g_key_state;      /* currently held */
 static uint32_t g_key_pressed;    /* transitioned to held since last frame */
 static uint32_t g_key_released;   /* transitioned to released since last frame */
 static uint32_t g_prev_key_state; /* previous frame's held state */
+/* Task M2: test-only key injection. Synthetic SDL events do not reach
+ * SDL_GetKeyboardState on this host (see tools/test_scene_input.c), so
+ * headless tests inject the held-key mask directly. Never set by game code. */
+static uint32_t g_test_key_mask;
+static bool g_test_key_active;
 
 bool rf_pal_init(char *err, size_t err_size)
 {
@@ -185,6 +190,15 @@ void rf_pal_update_input(void)
     /* Update the key state based on SDL's internal keyboard state */
     const uint8_t *sdl_keys = SDL_GetKeyboardState(NULL);
     new_key_state = 0;
+
+    /* Task M2: test injection overrides the physical keyboard state. */
+    if (g_test_key_active) {
+        new_key_state = g_test_key_mask;
+        g_key_pressed = new_key_state & ~g_prev_key_state;
+        g_key_released = g_prev_key_state & ~new_key_state;
+        g_key_state = new_key_state;
+        return;
+    }
     
     /* Check all mapped keys */
     if (sdl_keys[SDL_SCANCODE_X]) new_key_state |= RF_KEY_A;
@@ -202,6 +216,15 @@ void rf_pal_update_input(void)
     g_key_pressed = new_key_state & ~g_prev_key_state;
     g_key_released = g_prev_key_state & ~new_key_state;
     g_key_state = new_key_state;
+}
+
+/* Task M2 (test-only): inject a held-key bitmask, overriding the physical
+ * keyboard until rf_pal_test_set_keys(0) clears the override. Used by the
+ * headless M2 warp test; not part of the game-facing API. */
+void rf_pal_test_set_keys(uint32_t mask)
+{
+    g_test_key_active = (mask != 0);
+    g_test_key_mask = mask;
 }
 
 /* Check if the user wants to quit (window close or ESC key) */

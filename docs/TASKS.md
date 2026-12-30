@@ -678,17 +678,44 @@ M6 optional; M7 is the gate + packaging.
 - [ ] **Task M3**: 3D character rendering — NSBMD/NSBCA converter + renderer.
   - **Supersedes the L3 "NCER sprite" follow-up**: player/NPCs are 3D models.
     (NCER cells remain available for UI/effects if needed.)
-  - Complete the J5-deferred NSBMD converter: vertex meshes (GXFIFO blobs),
-    bone matrices, materials, TEX0 textures, render command lists → JSON
-    (build on the J5 probe findings in `asset_converters.md`: Dict extra u16
-    fields, material offsets from model+8, `board.nsbmd` parses cleanly).
-  - NSBCA skeletal-animation converter (bone tracks; 579 files).
-  - 3D renderer: software rasterizer (recommended — matches the RGBA8
-    compositing path in `src/pal/asset.c`, no new deps) or SDL/OpenGL;
-    camera/projection matching the original view (investigate J2 3D dispatch
-    `0x0205b408`/`0x0205b6bc` + melonDS trace).
-  - Integration: spawn player + NPC 3D models as entities on the 2D map scene
-    (M2), drive animation from NSBCA tracks.
+  - **SPLIT 2026-12-30** into M3a–M3e (scope > 15 tool calls; finish M3a first).
+  - **M3a** (RE/probe): DONE 2026-12-30 — NSBMD format analyzed + verified.
+    Report `analysis/reports/nsbmd_format.md`; tool `tools/probe_nsbmd.py`
+    (BMD0→MDL0→Dict→Model→Material/Bone/Mesh/InvBind). 15/15 models parse
+    cleanly (board prop, RAGNA player = 30-bone Biped, BOSS00, 12 samples).
+    Verified layout vs GBATEK + ROM bytes; fixed Materials-Dict offsets (rel.
+    to model+8), pairing-entry format, SIGNED 1.19.12 bone trans/scale, bbox
+    origin sign, invbind guard. Deferred to M3b: GXFIFO vertex decode,
+    RenderCommandList, TEX0 parse. **Done when**: parser reproduces J5's
+    board.nsbmd findings and extends to RAGNA.nsbmd without errors ✓.
+  - **M3b** (converter): NSBMD → JSON (`tools/convert_nsbmd.py`): vertex meshes
+    (decode GXFIFO VTX_* blobs), bone matrices, materials, TEX0 textures →
+    `converted/`; verify against parser output. **Done when**: ≥1 character
+    model converts with plausible vert/poly/material counts.
+  - **M3c** (converter): NSBCA → JSON (`tools/convert_nsca.py`): JNT0/J.AC joint
+    dicts, AnimationTracks, SampledCurves, Pivot/Basis matrices per GBATEK
+    `dsfiles3dvideobca0nsbcacharacterskeletalanimation.md`. **Done when**: ≥1
+    animation converts with plausible track/frame counts.
+  - **M3d** (renderer): software 3D rasterizer in `src/game/` (matches RGBA8
+    compositing path, no new deps): bone-matrix skinning, GXFIFO mesh decode,
+    texture + palette sampling, camera/projection matching the original view
+    (investigate J2 3D dispatch `0x0205b408`/`0x0205b6bc`). **Done when**: a
+    static NSBMD model renders with correct textures on the PC window.
+  - **M3e** (integration): spawn player + NPC 3D models as entities on the M2
+    map scene; drive animation from NSBCA tracks. **Done when**: player and ≥1
+    NPC render as animated 3D models walking on a real map.
+  - Original M3 scope (kept for reference):
+    - Complete the J5-deferred NSBMD converter: vertex meshes (GXFIFO blobs),
+      bone matrices, materials, TEX0 textures, render command lists → JSON
+      (build on the J5 probe findings in `asset_converters.md`: Dict extra u16
+      fields, material offsets from model+8, `board.nsbmd` parses cleanly).
+    - NSBCA skeletal-animation converter (bone tracks; 579 files).
+    - 3D renderer: software rasterizer (recommended — matches the RGBA8
+      compositing path in `src/pal/asset.c`, no new deps) or SDL/OpenGL;
+      camera/projection matching the original view (investigate J2 3D dispatch
+      `0x0205b408`/`0x0205b6bc` + melonDS trace).
+    - Integration: spawn player + NPC 3D models as entities on the 2D map scene
+      (M2), drive animation from NSBCA tracks.
   - **Done when**: player and ≥1 NPC render as animated 3D models walking on a
     real map, with textures and palettes correct.
 

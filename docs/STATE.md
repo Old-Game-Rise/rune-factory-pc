@@ -2026,6 +2026,31 @@ passes `0x12de` at its three transition call sites.
 **Next**: Task M3 — NSBMD/NSBCA converter + 3D renderer for player/NPCs (804 .nsbmd +
 579 .nsbca files in FS; supersedes L3 "NCER sprite" follow-up).
 
+### Task M3a (2026-12-30): NSBMD format RE/probe — DONE
+
+Report: `analysis/reports/nsbmd_format.md`. Tool: `tools/probe_nsbmd.py`
+(parses BMD0 → MDL0 → Model Dict → Model → Material/Bone/Mesh/InvBind).
+
+- **Parser validated on 15 models** (board prop, RAGNA player, BOSS00, 12
+  random samples spanning characters/props/effects): 15/15 parse cleanly.
+  RAGNA = player (file_id 4849, map-load trace) — standard 30-bone **Biped**
+  skeleton (`world_root`, `Bip01`, `Bip01_Pelvis/Spine/L_Thigh/...`).
+- **Verified layout** (GBATEK `dsfiles3dvideobmd0nsbmdmodeldata.md` + ROM
+  bytes): BMD0 hdr (v2, LE), MDL0 chunk, Dict (Patricia tree + J5 "extra
+  u16" gotcha confirmed), Model (counts/bbox origin+size), Material info
+  (tex/pal pairing dicts → material-index lists, Materials Dict offsets rel.
+  to model+8), BoneMatrix (flags + SIGNED 1.19.12 trans/scale), VertexMesh
+  (GXFIFO blob + cmd histogram), InvBindMatrices (absent when off>=size).
+- **Fixes vs J5/GBATEK**: Materials Dict offsets relative to mi (model+8);
+  pairing entries `{u16 off, u8 count, u8 dummy}`; bone trans/scale signed
+  (unsigned gave 1048575.x artifacts); bbox origin signed; invbind guard.
+- **Deferred to M3b**: GXFIFO vertex decode (param sizes/VTX_* formats),
+  RenderCommandList execution (bone→world), TEX0 texture parse. Need
+  `ds3dgeometrycommands.md` + GXFIFO-aware decoder; prototype on RAGNA mesh 0
+  (cross-check 353 verts).
+- **NSBCA** (M3c): spec read (`dsfiles3dvideobca0nsbcacharacterskeletalanimation.md`);
+  JNT0/J.AC/Track/Curve/Pivot/Basis layout documented, converter next.
+
 ## Next Steps (updated 2026-12-30)
 
 All .rules priorities 1–5 are DONE: extraction (C1–C5, validated 40/40),
@@ -2036,8 +2061,9 @@ documented; event.bin opcodes, NSBMD 3D, NFTR fonts and VX media remain
 (J5/I4 follow-ups).
 
 **Phase M progress**: M0 DONE (data pipeline), M1a/b/c DONE (collision re-anchor +
-port), M2 DONE (real maps + warps + camera). **Next: M3** — NSBMD/NSBCA converter
-+ 3D renderer for player/NPCs (804 models, 579 animation sets).
+port), M2 DONE (real maps + warps + camera), **M3a DONE** (NSBMD format RE/probe).
+**Next: M3b** — NSBMD → JSON converter (GXFIFO vertex decode + RenderCommandList
++ TEX0), then M3c (NSBCA), M3d (renderer), M3e (integration).
 
 - **Data dirs are gitignored and currently EMPTY** (`roms/`, `extracted/`,
   `converted/`): a fresh checkout must regenerate them via the tools/ scripts

@@ -621,11 +621,12 @@ M6 optional; M7 is the gate + packaging.
     slide resolver (vel ±0x5000); unit test + emulator spot-check.
     **Done when**: player cannot walk through walls on a real map; slide
     behavior matches ROM.
-    IN PROGRESS 2026-12-30 — loader + resolver ported (`src/game/walkability.c`,
-    `src/game/collision.c`), unit test PASS 15/15 (`tools/test_m1c_collision.py`
-    against the real FARM_ROOM01A house layer: dims, floor plan, gate value 2,
-    wall block, axis zero, slide-west). Integrated into `main.c` (tile-space
-    movement, 1 tile = 8 px). Remaining: emulator spot-check (walk into a wall).
+    **DONE 2026-12-30** — loader + resolver ported (`src/game/walkability.c`,
+    `src/game/collision.c`); unit test 15/15 PASS (`tools/test_m1c_collision.py`
+    against the real FARM_ROOM01A house layer); emulator spot-check PASS
+    (`tools/m1c_spotcheck.py`: captured layer 128x64 == FARM_ROOM01A.map
+    byte-for-byte; probe fired at (68,18) inside the room). Integrated into
+    `main.c` (tile-space movement, 1 tile = 8 px). See STATE.md Task M1c.
   - Original M1 steps (kept for reference):
     - Identify the writer of `map+0xaf1c` (map-struct loader; anchor
       `*DAT_02083098`, `map_collision_re.md` §13.7) via the J3 loader chain

@@ -2074,6 +2074,26 @@ Output: `converted/nsbmd/*.json` (804 files, gitignored derived data).
 - **Open for M3d**: RenderCommandList (bone→world/skinning), camera/projection,
   strip winding, axis convention (RAGNA thighs mirror on Y).
 
+### Task M3c (2026-12-30): NSBCA skeletal-animation converter — DONE
+
+Report: `analysis/reports/nsbca_converter.md`. Tool: `tools/convert_nsca.py`.
+Output: `converted/nsbca/*.json` (579 files, gitignored).
+
+- **All 579 `.nsbca` convert with 0 errors.** Player actions are `00_*` clips
+  (30 tracks ↔ RAGNA 30 bones, target-by-index); no `RAGNA.nsbca`.
+- **Track-flag semantics derived empirically** (GBATEK ambiguous): bits1-2==0
+  → trans present, bits6-7==0 → rot, bits9-10==0 → scale; const bits 3/4/5,
+  8, 11/12/13. Verified 30/30 track size-match in 00_carry.
+- **Curves**: constant + sampled (frameinfo start/end/width/rate, num_samples=
+  (end-start)>>rate); sample sizes rot 2B, trans width0→4B/width≥1→2B, scale
+  8B/4B. **Signed 1.19.12** for 32-bit values (unsigned bug fixed).
+- **Pivot/Basis matrices**: region-bounded counts ((bas-piv)//6, (min_sampled-
+  bas)//10); 00_carry 205 pivots + 476 basis (basis region 4760B=476×10 exact).
+  BasisMatrix 13-bit packing + c=a×b decode **orthonormal (worst err 0.005)**;
+  all rotation sample indices in range.
+- **Open for M3d**: bone-matrix assembly (trans×rot×scale per frame → NSBMD
+  BoneMatrices), row/column convention, frame stepping/loop, clip↔model mapping.
+
 ## Next Steps (updated 2026-12-30)
 
 All .rules priorities 1–5 are DONE: extraction (C1–C5, validated 40/40),
@@ -2085,8 +2105,9 @@ documented; event.bin opcodes, NSBMD 3D, NFTR fonts and VX media remain
 
 **Phase M progress**: M0 DONE (data pipeline), M1a/b/c DONE (collision re-anchor +
 port), M2 DONE (real maps + warps + camera), M3a DONE (NSBMD format RE/probe),
-**M3b DONE** (NSBMD → JSON converter, corpus-verified). **Next: M3c** — NSBCA
-skeletal-animation converter, then M3d (3D renderer), M3e (integration).
+M3b DONE (NSBMD → JSON converter, corpus-verified), **M3c DONE** (NSBCA → JSON
+converter, 579/579). **Next: M3d** — 3D software renderer (bone skinning +
+GXFIFO meshes + textures + camera), then M3e (integration).
 
 - **Data dirs are gitignored and currently EMPTY** (`roms/`, `extracted/`,
   `converted/`): a fresh checkout must regenerate them via the tools/ scripts

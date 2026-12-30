@@ -697,10 +697,15 @@ M6 optional; M7 is the gate + packaging.
     1/2/3/4/6/7). RAGNA (player) converts: 353 verts/179 tris/3 mats/30 bones.
     Report `nsbmd_format.md` §M3b. **Done when**: ≥1 character model converts
     with plausible vert/poly/material counts ✓ (all 804 do).
-  - **M3c** (converter): NSBCA → JSON (`tools/convert_nsca.py`): JNT0/J.AC joint
-    dicts, AnimationTracks, SampledCurves, Pivot/Basis matrices per GBATEK
-    `dsfiles3dvideobca0nsbcacharacterskeletalanimation.md`. **Done when**: ≥1
-    animation converts with plausible track/frame counts.
+  - **M3c** (converter): DONE 2026-12-30 — NSBCA → JSON converter.
+    `tools/convert_nsca.py` (BCA0→JNT0→J.AC→tracks/curves/pivot/basis).
+    Output `converted/nsbca/*.json` (579 files, gitignored). **All 579 convert
+    with 0 errors.** Track-flag semantics derived empirically (30/30 track
+    size-match); sampled curves + Pivot/Basis matrices decoded (basis
+    orthonormal worst-err 0.005; all rotation indices in range). Player actions
+    `00_*` = 30 tracks ↔ RAGNA 30 bones. Report `nsbca_converter.md`.
+    **Done when**: ≥1 animation converts with plausible track/frame counts ✓
+    (all 579 do).
   - **M3d** (renderer): software 3D rasterizer in `src/game/` (matches RGBA8
     compositing path, no new deps): bone-matrix skinning, GXFIFO mesh decode,
     texture + palette sampling, camera/projection matching the original view

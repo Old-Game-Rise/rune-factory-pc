@@ -47,6 +47,50 @@ static rf_walkability *g_walk;
 static rf_collision_ent g_ent = { .x = 82, .z = 55, .vx = 0, .vz = -1 };
 #define RF_TILE_PX 8 /* 1 tile = 8 screen px (record AABB granularity, §13.4) */
 
+/* Task M1c: overlay the walkability layer as a semi-transparent tint so the
+ * collision geometry is visible: blocked tiles red, passable tiles green.
+ * Renders in map state on top of the camp_bg03 backdrop (the house layer is
+ * 128x64 tiles = 1024x512 px, larger than the 256x192 window; the camera
+ * offset selects the visible region). */
+static void rf_render_walkability(uint8_t *buffer, size_t width, size_t height,
+                                  int camera_x, int camera_y)
+{
+    if (!g_walk || !buffer) {
+        return;
+    }
+    int lw = rf_walkability_width(g_walk);
+    int lh = rf_walkability_height(g_walk);
+    (void)lw; (void)lh; /* dims available for future camera clamping */
+    int tx0 = camera_x / RF_TILE_PX;
+    int ty0 = camera_y / RF_TILE_PX;
+    int tx1 = tx0 + (int)(width / RF_TILE_PX) + 1;
+    int ty1 = ty0 + (int)(height / RF_TILE_PX) + 1;
+    for (int ty = ty0; ty < ty1; ty++) {
+        for (int tx = tx0; tx < tx1; tx++) {
+            int pass = rf_walkability_probe(g_walk, tx, ty) == RF_WALK_PASS;
+            uint8_t r = pass ? 0 : 200;
+            uint8_t g = pass ? 200 : 0;
+            uint8_t b = 0;
+            int sx = tx * RF_TILE_PX - camera_x;
+            int sy = ty * RF_TILE_PX - camera_y;
+            for (int py = 0; py < RF_TILE_PX; py++) {
+                for (int px = 0; px < RF_TILE_PX; px++) {
+                    int bx = sx + px;
+                    int by = sy + py;
+                    if (bx < 0 || bx >= (int)width ||
+                        by < 0 || by >= (int)height) {
+                        continue;
+                    }
+                    size_t off = ((size_t)by * width + bx) * 4;
+                    buffer[off + 0] = (buffer[off + 0] + r) / 2;
+                    buffer[off + 1] = (buffer[off + 1] + g) / 2;
+                    buffer[off + 2] = (buffer[off + 2] + b) / 2;
+                }
+            }
+        }
+    }
+}
+
 /* Task L7: persisted player/inventory state (prototype globals; the real
  * game would keep these in the game-context subsystem blocks). */
 static int g_player_x = 120;
@@ -313,6 +357,9 @@ int main(int argc, char **argv)
         } else if (ctx.scene_state == 2) {
             /* Map state: render camp_bg03 */
             if (rf_asset_render(scene, render_buffer, RF_WINDOW_WIDTH, RF_WINDOW_HEIGHT, camera_x, camera_y)) {
+                /* Task M1c: tint the walkability layer over the backdrop. */
+                rf_render_walkability(render_buffer, RF_WINDOW_WIDTH,
+                                      RF_WINDOW_HEIGHT, camera_x, camera_y);
                 rf_render_update_texture(render_buffer, RF_WINDOW_WIDTH, RF_WINDOW_HEIGHT);
             }
         } else {

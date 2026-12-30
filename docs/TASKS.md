@@ -648,16 +648,22 @@ M6 optional; M7 is the gate + packaging.
     layout corrected (3 fields L4 missed). evt=2 = farm-specific house-door/
     upgrade transition (HYPOTHESIS). OPEN: writer of `DAT_02022b34` (target map)
     unconfirmed — do NOT treat the `main.c` evt==2→FARM_ROOM01A warp as verified.
-  - **M2-mapload subtask (2026-12-30): static trace EXHAUSTED, dynamic trace
-    prepared.** Report `evt_field_trace.md` §8. CORRECTION: `DAT_02022b34` is
-    NOT the target map — value `0x12de` = `pal_field01.NCLR` (palette). The
-    executor loads a palette, not the destination `.map`. Registry `0x020425f8`
-    has NO static consumer (exhaustive u32/unaligned/overlay scans; only
-    instruction-byte false positives). Of 51 `bl FUN_02018654` sites, none
-    resolves to a map-range file_id. The destination map file_id is NOT passed
-    to the executor. **Next**: run `sh tools/run_desmume_map_load.sh` (Z0 bp at
-    `FUN_02018654` + `FS_OpenFileFast`), boot to farm, press into the evt=2
-    side-wall trigger, correlate captured file_ids with `manifest.json`.
+  - **M2-mapload subtask (2026-12-30): static trace EXHAUSTED; dynamic trace
+    mechanism CONFIRMED, evt=2 still untriggered.** Report `evt_field_trace.md`
+    §8.5. CORRECTION: `DAT_02022b34` is NOT the target map — value `0x12de` =
+    `pal_field01.NCLR` (palette). The executor loads a palette, not the
+    destination `.map`. Registry `0x020425f8` has NO static consumer. **Run 2
+    (`map_load_trace.log`, 296 hits, no crash) captured TWO full transition
+    sequences** (19.1s game-start→house `954 FARM_ROOM01A.map`; 35.8s
+    house→farm door `951 FARM_01_SPRING.map`), both: `[LOAD] 4830 palette
+    lr=0x0202200c` → OPEN 804 → OPEN 5228 event.bin → **OPEN destination
+    `.map` (lr=0x02012fac)** → OPEN 4849 player → OPEN 638 fx. Proves the
+    destination `.map` file_id passes through `FS_OpenFileFast` and the trace
+    captures it. **evt=2 (farm→house) was NOT fired** — user walked the farm
+    but no third `.map` load appeared. **Next**: re-run
+    `FS_BUDGET=300 sh tools/run_desmume_map_load.sh 300`, fire evt=2 at
+    trigger column x=36/z=24–29 (press east into the house wall), correlate
+    the new `.map` hit with `manifest.json`.
   - Replace the hardcoded trigger table (`src/game/triggers.c`) with parsed
     24-byte interactable records (`tools/parse_map_collision.py`, 550 records/172 maps).
   - Integrate M1 terrain collision with the player hitbox (AABB).

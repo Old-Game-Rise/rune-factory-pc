@@ -250,24 +250,71 @@ All addresses runtime == Ghidra (base `0x02000000`). Findings this session:
   (scene-machine state change, event script, or a pre-load path) — the
   executor only resets entities, sets spawn/facing, palette, camera, BGM.
 
-### 8.4 Remaining unknown + dynamic-trace plan
+### 8.4 Dynamic-trace plan (superseded by §8.5 results)
 
-The evt→map mapping is still **unconfirmed**. Static routes are exhausted
-(§8.2). Next step is a **dynamic Z0 trace** during a real door transition:
+Static routes exhausted (§8.2); plan was a Z0 trace at `FUN_02018654` +
+`FS_OpenFileFast` during a real door transition, correlating file_ids with
+the manifest. DeSmuME constraints: Z0 only (watchpoints crash gdb 18.1);
+no detach packet (kill emulator to end); `set can-use-hw-watchpoints 0`.
+Executed as `tools/run_desmume_map_load.sh` — results in §8.5.
 
-1. Z0 breakpoint at `FUN_02018654` entry (`0x02018654`) — log r1 (file_id)
-   + backtrace (stack scan) on every FS open during a transition.
-2. Alternatively Z0 at `FS_OpenFileFast` (`0x020b9414`) if the wrapper is
-   inlined differently.
-3. Correlate the captured file_id sequence with the manifest to identify
-   which `.map` is loaded for the evt=2 farm door.
-4. DeSmuME constraints (verified): Z0 only (watchpoints crash gdb 18.1);
-   no detach packet (kill emulator to end); `set can-use-hw-watchpoints 0`.
+### 8.5 Dynamic trace RESULTS (2026-12-30, run 2, budget 300)
+
+Trace: `analysis/reports/map_load_trace.log` (296 hits, no budget exhaustion,
+no crash; user closed emulator manually at 69.4s). **The trace mechanism is
+CONFIRMED WORKING** — two full map-transition sequences were captured.
+
+**Transition sequence structure** (identical for both captured transitions):
+
+| step | file_id | name | tag | lr | role |
+|------|---------|------|-----|----|------|
+| 1 | 4830 | pal_field01.NCLR | LOAD | `0x0202200c` | executor `FUN_02021f98` palette load (call site `0x2022008`) — **transition marker** |
+| 2 | 804 | efc_shadow_00.nsbmd | OPEN | `0x02012fac` | shadow model |
+| 3 | 5228 | event.bin | OPEN | `0x02012fac` | event script data |
+| 4 | **954 / 951** | **FARM_ROOM01A.map / FARM_01_SPRING.map** | OPEN | `0x02012fac` | **destination map** |
+| 5 | 4849 | RAGNA.nsbmd | OPEN | `0x02012fac` | player model |
+| 6 | 638 | efc_charge1_00_explosion.nsbmd | OPEN | `0x02012fac` | transition fx |
+
+**Two transitions captured:**
+1. **19.1s — game start → house**: loads `954 FARM_ROOM01A.map`. Confirms the
+game boots into the house interior (user-confirmed). Sequence 1 is the
+initial scene load, not a door transition, but has the identical structure.
+2. **35.8s — house→farm door transition**: loads `951 FARM_01_SPRING.map`.
+This is a **real evt-driven door transition** (the user walked out of the
+house). It proves the destination `.map` file_id **DOES pass through
+`FS_OpenFileFast`** (`lr=0x02012fac`, the generic FS wrapper) — the trace
+can capture it.
+
+**Key confirmations:**
+- The executor `FUN_02021f98` loads only the **palette** (`4830`, lr=
+  `0x0202200c`) — NOT the destination map. §8.1 correction stands.
+- The destination `.map` is loaded by a **different function** in the
+  transition sequence (after the executor), via the generic FS wrapper
+  `FUN_02012f58`→`FS_OpenFileFast` (`lr=0x02012fac`). This is why the 51
+  `bl FUN_02018654` sites never resolved a map-range id — the map load uses
+  a different call path.
+- `event.bin` (5228) is opened immediately before the `.map` in both
+  transitions — consistent with the event-script system driving map loads
+  (M4 relevance).
+
+**evt=2 (farm→house) NOT triggered in this run.** After the 35.8s house→farm
+transition, the user walked the farm (animation loads `00_run.nsbca`,
+`00_wait_normal.nsbca`, `00_wark_nomal.nsbca` at 38–69s confirm movement)
+but **no third `.map` load appeared** — the evt=2 trigger was not fired.
+The user confirmed they visited the evt=2 area but did not trigger the warp.
+No crash; "Remote connection closed" = manual emulator exit.
+
+**Remaining gap:** capture the evt=2 farm→house transition to confirm the
+destination `.map` (HYPOTHESIS: `954 FARM_ROOM01A`). The trigger zone is
+well-defined: record AABB tiles (37,25)–(40,29), trigger column x=36, z=24–29
+(`analysis/reports/farm_map_evt2.txt`). Next run: walk to x=36/z=24–29 and
+press into the wall (east, toward the house) to fire evt=2.
 
 ## 9. Next steps
 
-1. **Dynamic trace** (§8.4) to capture the destination `.map` file_id during
-   a real evt=2 door transition — the last missing link.
+1. **Re-run the dynamic trace** and actually trigger the evt=2 farm→house
+   warp (trigger column x=36, z=24–29; press east into the house wall) to
+   capture the destination `.map` file_id — the last missing link.
 2. **Revise `src/game/main.c`**: the `evt==2 → FARM_ROOM01A` warp is a
    HYPOTHESIS placeholder. Keep it but mark it clearly, OR gate it behind a
    config flag until the target-map writer is confirmed. House spawn fallback

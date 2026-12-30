@@ -1967,8 +1967,27 @@ passes `0x12de` at its three transition call sites.
   `0x020b9414`; logs every file_id + lr + stack scan). User must boot to farm,
   walk to the evt=2 side-wall trigger, press into the wall. Correlate captured
   file_ids with `extracted/fs/manifest.json` to identify the destination `.map`.
-- **Open**: evt→map mapping still UNCONFIRMED. `main.c` evt==2→FARM_ROOM01A
-  warp remains a HYPOTHESIS placeholder. Next: run the dynamic trace.
+- **Dynamic trace RUN 2 (2026-12-30, budget 300): mechanism CONFIRMED.**
+  `analysis/reports/map_load_trace.log` (296 hits, no crash). **Two full
+  transition sequences captured**, both identical structure: `[LOAD] 4830
+  pal_field01.NCLR lr=0x0202200c` (executor palette load — transition marker)
+  → OPEN 804 (shadow) → OPEN 5228 (event.bin) → **OPEN destination `.map`**
+  (lr=`0x02012fac`, generic FS wrapper) → OPEN 4849 (RAGNA player model) →
+  OPEN 638 (fx). (1) 19.1s game start → `954 FARM_ROOM01A.map` (game boots
+  into house, user-confirmed). (2) 35.8s **house→farm door transition** →
+  `951 FARM_01_SPRING.map` — a REAL evt transition, proving the destination
+  `.map` file_id passes through `FS_OpenFileFast` and the trace captures it.
+  The executor loads only the palette; the map is loaded by a different
+  function via the generic wrapper (why the 51 `bl FUN_02018654` sites never
+  resolved a map id). `event.bin` opens immediately before the `.map`.
+- **evt=2 (farm→house) NOT triggered** in run 2: user walked the farm
+  (animation loads confirm movement) but no third `.map` load appeared — the
+  warp was not fired. User confirmed they visited the evt=2 area but did not
+  trigger it.
+- **Open**: evt=2 destination `.map` still UNCONFIRMED (HYPOTHESIS: 954
+  FARM_ROOM01A). `main.c` evt==2→FARM_ROOM01A warp remains a HYPOTHESIS
+  placeholder. Next: re-run the trace and actually fire evt=2 (trigger column
+  x=36, z=24–29; press east into the house wall).
 
 ## Next Steps (updated 2026-12-29)
 

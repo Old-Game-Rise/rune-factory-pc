@@ -1941,6 +1941,35 @@ the L4 report's addresses are stale — cross-ref table in report §6).
   evt→map mapping; then revise `main.c` warp (currently a HYPOTHESIS
   placeholder) and port `+0x10/+0x12/+0x14` into `map_loader.c`.
 
+### Task M2-mapload (2026-12-30): target-map selection trace — static EXHAUSTED, dynamic trace prepared
+
+Report: `analysis/reports/evt_field_trace.md` §8 (session 2). **Key correction**:
+`DAT_02022b34` is NOT the target map — its static value `0x12de` = 4830 =
+`pal_field01.NCLR` (a palette). The transition executor `FUN_02021f98` loads a
+palette, not the destination `.map`. The scene machine `FUN_02024024` also
+passes `0x12de` at its three transition call sites.
+
+- **Registry `0x020425f8` has NO static consumer** (re-verified exhaustively):
+  no u32 slot, no pointer, no `ldr`/`add` imm `0x5f8`, no ref in overlay_0/1;
+  raw unaligned scan of all 136 registry values across arm9+overlays finds only
+  instruction-byte false positives. No `.map` strings in arm9. Of 51
+  `bl FUN_02018654` sites, none resolves to a map-range file_id. The registry
+  is the ONLY map-id table (no copies). Consumer computes base/index at runtime
+  — **static analysis cannot resolve it**.
+- **Transition path confirmed**: hit-test latches evt/id → `FUN_02021b34`
+  state machine → `FUN_02021f98` executor (spawn from record via `FUN_020435e8`,
+  sentinels `0x2108810`/`0x2108820` = `0xffffffff`). `FUN_02023fb8` is the evt
+  setter (remaps 1..3 via `*(DAT_02024020)+9`), called from `FUN_0206b258`.
+  The destination map file_id is NOT passed to the executor — the map load
+  happens elsewhere in the transition sequence.
+- **Dynamic trace prepared**: `tools/trace_desmume_map_load.py` +
+  `tools/run_desmume_map_load.sh` (Z0 bp at `FUN_02018654` + `FS_OpenFileFast`
+  `0x020b9414`; logs every file_id + lr + stack scan). User must boot to farm,
+  walk to the evt=2 side-wall trigger, press into the wall. Correlate captured
+  file_ids with `extracted/fs/manifest.json` to identify the destination `.map`.
+- **Open**: evt→map mapping still UNCONFIRMED. `main.c` evt==2→FARM_ROOM01A
+  warp remains a HYPOTHESIS placeholder. Next: run the dynamic trace.
+
 ## Next Steps (updated 2026-12-29)
 
 All .rules priorities 1–5 are DONE: extraction (C1–C5, validated 40/40),

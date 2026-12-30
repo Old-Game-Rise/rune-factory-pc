@@ -648,6 +648,16 @@ M6 optional; M7 is the gate + packaging.
     layout corrected (3 fields L4 missed). evt=2 = farm-specific house-door/
     upgrade transition (HYPOTHESIS). OPEN: writer of `DAT_02022b34` (target map)
     unconfirmed — do NOT treat the `main.c` evt==2→FARM_ROOM01A warp as verified.
+  - **M2-mapload subtask (2026-12-30): static trace EXHAUSTED, dynamic trace
+    prepared.** Report `evt_field_trace.md` §8. CORRECTION: `DAT_02022b34` is
+    NOT the target map — value `0x12de` = `pal_field01.NCLR` (palette). The
+    executor loads a palette, not the destination `.map`. Registry `0x020425f8`
+    has NO static consumer (exhaustive u32/unaligned/overlay scans; only
+    instruction-byte false positives). Of 51 `bl FUN_02018654` sites, none
+    resolves to a map-range file_id. The destination map file_id is NOT passed
+    to the executor. **Next**: run `sh tools/run_desmume_map_load.sh` (Z0 bp at
+    `FUN_02018654` + `FS_OpenFileFast`), boot to farm, press into the evt=2
+    side-wall trigger, correlate captured file_ids with `manifest.json`.
   - Replace the hardcoded trigger table (`src/game/triggers.c`) with parsed
     24-byte interactable records (`tools/parse_map_collision.py`, 550 records/172 maps).
   - Integrate M1 terrain collision with the player hitbox (AABB).

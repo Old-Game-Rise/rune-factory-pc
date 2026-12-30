@@ -195,15 +195,84 @@ for i in range(11):
 EOF
 ```
 
-## 8. Next steps
+## 8. Static trace of the target-map selection (2026-12-30, session 2)
 
-1. **Find the writer of `DAT_02022b34`** (target map for `FUN_02021f98`) — the
-   last missing link for a confirmed evt→map mapping. Search `str` stores to
-   `0x02022b34` or trace `FUN_02024824`/`FUN_02025080`.
+All addresses runtime == Ghidra (base `0x02000000`). Findings this session:
+
+### 8.1 `DAT_02022b34` is NOT the target map — it is a palette file_id
+
+- `DAT_02022b34` static value = **`0x12de` = 4830 = `pal_field01.NCLR`** (552 B,
+  `res/`) — verified against `extracted/fs/manifest.json`. **Not a `.map` file.**
+- The executor's `bl FUN_02018654` at `0x2022008` loads r1 from literal-pool
+  slot `0x2022b34`; `FUN_02018654` → `FUN_02012f58` → `FS_OpenFileFast`.
+  So the executor loads a **palette**, not the destination map. The earlier
+  §2.2/§4 claim that `DAT_02022b34` is "the target map" is **WRONG** —
+  corrected here. (Only 3 u32 occurrences of `0x12de` exist in arm9:
+  `0x201ba04`, `0x2022b34`, `0x2024b34` — all literal-pool slots.)
+- The scene machine `FUN_02024024` also passes `0x12de` to `FUN_02018654`
+  at its three transition-related call sites (`0x20240b0`, `0x2024114`,
+  `0x202425c`) — same palette load, not a map.
+
+### 8.2 The registry `0x020425f8` has NO static consumer (re-verified)
+
+- Exhaustive scans this session: no u32 slot anywhere in arm9 contains
+  `0x020425f8`; no pointer into the registry region; no `ldr`/`add` with
+  immediate `0x5f8` reaching it; no static reference in `overlay_0.bin` or
+  `overlay_1.bin`.
+- Raw **unaligned** byte scan of all 136 registry values across arm9 + both
+  overlays: the only hits outside the registry are instruction-byte false
+  positives (e.g. `0x20479e3`, `0x2088b53` — decoded as part of `bl`/`mov`
+  encodings, verified by context bytes). **No copied map-id table exists.**
+- No `.map` or map-name strings exist in arm9 (0 occurrences of `.map`).
+- Of the 51 `bl FUN_02018654` call sites, none resolves (via literal-pool
+  back-track) to a file_id in the map range 878–960 / 4445–4446.
+- The registry IS the only table of map file_ids (scan for runs of u32 in
+  878..960 finds only `0x20425f8` itself). Conclusion: the consumer computes
+  the base/index at runtime — **static analysis cannot resolve it**.
+
+### 8.3 What the transition path DOES do (confirmed by decompilation)
+
+- Hit-test latch: `FUN_02020f88` stores `rec+0xe`→`ctx+0xc391` (evt),
+  `rec+0xf`→`ctx+0xc392` (id), sets `ctx+6=1` (§2, unchanged).
+- `FUN_02021b34` state 1/2 → `FUN_02021f98(ctx, ctx+0xc391,
+  DAT_02021dd0, DAT_02021dd4, 0)`. `DAT_02021dd0`=`0x2108820`,
+  `DAT_02021dd4`=`0x2108810`; both contain `0xffffffff` (sentinels) →
+  the executor takes the **record-spawn** branch (`FUN_020435e8` by id).
+- `FUN_02023aa8` (scene state 7 handler) also calls the executor after
+  `FUN_0201f3a0` computes a spawn override; it writes `ctx+0xe=0x83`,
+  `ctx+0xc391=ctx+0xe`, `ctx+0xc392=0` before the call.
+- `FUN_0206b258` (scene state 5) calls `FUN_02023fb8` (the evt setter,
+  remaps evt 1..3 via `*(DAT_02024020)+9`) at `0x206b784` and `0x206d068`,
+  and calls the executor at `0x206d088` with r2/r3 pointing at
+  `0x210ee64`/`0x210ee8c` (both `0xffffffff` sentinels → record-spawn).
+- **The destination map file_id is therefore NOT passed to the executor at
+  all.** The map load must happen elsewhere in the transition sequence
+  (scene-machine state change, event script, or a pre-load path) — the
+  executor only resets entities, sets spawn/facing, palette, camera, BGM.
+
+### 8.4 Remaining unknown + dynamic-trace plan
+
+The evt→map mapping is still **unconfirmed**. Static routes are exhausted
+(§8.2). Next step is a **dynamic Z0 trace** during a real door transition:
+
+1. Z0 breakpoint at `FUN_02018654` entry (`0x02018654`) — log r1 (file_id)
+   + backtrace (stack scan) on every FS open during a transition.
+2. Alternatively Z0 at `FS_OpenFileFast` (`0x020b9414`) if the wrapper is
+   inlined differently.
+3. Correlate the captured file_id sequence with the manifest to identify
+   which `.map` is loaded for the evt=2 farm door.
+4. DeSmuME constraints (verified): Z0 only (watchpoints crash gdb 18.1);
+   no detach packet (kill emulator to end); `set can-use-hw-watchpoints 0`.
+
+## 9. Next steps
+
+1. **Dynamic trace** (§8.4) to capture the destination `.map` file_id during
+   a real evt=2 door transition — the last missing link.
 2. **Revise `src/game/main.c`**: the `evt==2 → FARM_ROOM01A` warp is a
    HYPOTHESIS placeholder. Keep it but mark it clearly, OR gate it behind a
-   config flag until the target-map writer is confirmed. Also fix the house
-   spawn (82,55)→(89,53) (passable) and document the one-way warp.
+   config flag until the target-map writer is confirmed. House spawn fallback
+   (89,53) is passable; (82,55) is blocked. Farm spawn (10,10) is BLOCKED
+   (old claim wrong). The farm→house warp is **one-way by data design**.
 3. **Port the record fields** `+0x10/+0x12/+0x14` into `src/game/map_loader.c`
    (spawn position + facing) so M2 warps can use real spawn data instead of
    hardcoded tiles.

@@ -1,125 +1,752 @@
-[  0.000s] attached; bp Z0@0x02018654 (FUN_02018654) + 0x020b9414 (FS_OpenFileFast); budget 60; limit 300s
+[  0.000s] attached; bp Z0@0x02018654 (FUN_02018654) + 0x020b9414 (FS_OpenFileFast); budget 2000; limit 600s
 [  0.000s] >>> Boot to a MAP (farm), walk to the house side-wall trigger, and
 [  0.000s] >>> PRESS INTO THE WALL to trigger the transition. Every FS open is logged.
 [  0.000s] >>> Correlate file_ids with extracted/fs/manifest.json afterwards.
-[  0.628s] FS-HIT #1 [OPEN] pc=0x020b9414 r0=0x0223e38c r1=0x022c76bc r2=0x00001376 r3=0x00000000 lr=0x02063154  file_id=4982 (0x1376)
-[  0.629s]   stack code-words: 0x202fb98
-[  0.726s] FS-HIT #2 [OPEN] pc=0x020b9414 r0=0x027e3b0c r1=0x022c76bc r2=0x0000146c r3=0x00000000 lr=0x02012fac  file_id=5228 (0x146c)
-[  0.727s]   stack code-words: 0x2089a48 0x20c2700
-[  0.730s] FS-HIT #3 [OPEN] pc=0x020b9414 r0=0x027e3b0c r1=0x022c76bc r2=0x0000146c r3=0x00000000 lr=0x02012fac  file_id=5228 (0x146c)
-[  0.730s]   stack code-words: 0x2089a48
-[  0.758s] FS-HIT #4 [OPEN] pc=0x020b9414 r0=0x027e3af8 r1=0x022c76bc r2=0x000003d1 r3=0x00000000 lr=0x02012fac  file_id=977 (0x3d1)
-[  0.758s]   stack code-words: 0x2041208 0x2014f34
-[  0.784s] FS-HIT #5 [OPEN] pc=0x020b9414 r0=0x027e3ad0 r1=0x022c76bc r2=0x000011dd r3=0x00000000 lr=0x02012fac  file_id=4573 (0x11dd)
-[  0.784s]   stack code-words: 0x211b3ec 0x202e2f0
-[  0.788s] FS-HIT #6 [OPEN] pc=0x020b9414 r0=0x027e3ad0 r1=0x022c76bc r2=0x000011dc r3=0x00000000 lr=0x02012fac  file_id=4572 (0x11dc)
-[  0.788s]   stack code-words: 0x202e2f0
-[  0.800s] FS-HIT #7 [OPEN] pc=0x020b9414 r0=0x027e3ad0 r1=0x022c76bc r2=0x000011de r3=0x00000000 lr=0x02012fac  file_id=4574 (0x11de)
-[  0.800s]   stack code-words: 0x202e2f0
-[  0.804s] FS-HIT #8 [OPEN] pc=0x020b9414 r0=0x027e3ad0 r1=0x022c76bc r2=0x00001160 r3=0x00000000 lr=0x02012fac  file_id=4448 (0x1160)
-[  0.804s]   stack code-words: 0x202e2f0
-[  0.808s] FS-HIT #9 [OPEN] pc=0x020b9414 r0=0x027e3ad0 r1=0x022c76bc r2=0x0000115f r3=0x00000000 lr=0x02012fac  file_id=4447 (0x115f)
-[  0.808s]   stack code-words: 0x202e2f0
-[  0.832s] FS-HIT #10 [OPEN] pc=0x020b9414 r0=0x027e3ad0 r1=0x022c76bc r2=0x00001161 r3=0x00000000 lr=0x02012fac  file_id=4449 (0x1161)
-[  0.833s]   stack code-words: 0x202e2f0
-[  3.622s] FS-HIT #11 [OPEN] pc=0x020b9414 r0=0x027e3ae0 r1=0x022c76bc r2=0x00000089 r3=0x00000000 lr=0x02012fac  file_id=137 (0x89)
-[  3.622s]   stack code-words: 0x202e2f0
-[  3.652s] FS-HIT #12 [OPEN] pc=0x020b9414 r0=0x027e3ae0 r1=0x022c76bc r2=0x00000088 r3=0x00000000 lr=0x02012fac  file_id=136 (0x88)
-[  3.653s]   stack code-words: 0x202e2f0
-[  3.683s] FS-HIT #13 [OPEN] pc=0x020b9414 r0=0x027e3ae0 r1=0x022c76bc r2=0x0000008a r3=0x00000000 lr=0x02012fac  file_id=138 (0x8a)
-[  3.683s]   stack code-words: 0x202e2f0
-[  3.686s] FS-HIT #14 [OPEN] pc=0x020b9414 r0=0x027e3ae0 r1=0x022c76bc r2=0x000011b0 r3=0x00000000 lr=0x02012fac  file_id=4528 (0x11b0)
-[  3.686s]   stack code-words: 0x202e2f0
-[  3.689s] FS-HIT #15 [OPEN] pc=0x020b9414 r0=0x027e3ae0 r1=0x022c76bc r2=0x000011af r3=0x00000000 lr=0x02012fac  file_id=4527 (0x11af)
-[  3.689s]   stack code-words: 0x202e2f0
-[  3.714s] FS-HIT #16 [OPEN] pc=0x020b9414 r0=0x027e3ae0 r1=0x022c76bc r2=0x000011b1 r3=0x00000000 lr=0x02012fac  file_id=4529 (0x11b1)
-[  3.714s]   stack code-words: 0x202e2f0
-[  7.296s] FS-HIT #17 [OPEN] pc=0x020b9414 r0=0x021a245c r1=0x022c76bc r2=0x00001371 r3=0x00000000 lr=0x020b93f0  file_id=4977 (0x1371)
+[  0.631s] FS-HIT #1 [OPEN] pc=0x020b9414 r0=0x0223e38c r1=0x022c76bc r2=0x00001376 r3=0x00000000 lr=0x02063154  file_id=4982 (0x1376)
+[  0.631s]   stack code-words: 0x202fb98
+[  0.725s] FS-HIT #2 [OPEN] pc=0x020b9414 r0=0x027e3b0c r1=0x022c76bc r2=0x0000146c r3=0x00000000 lr=0x02012fac  file_id=5228 (0x146c)
+[  0.725s]   stack code-words: 0x2089a48 0x20c2700
+[  0.727s] FS-HIT #3 [OPEN] pc=0x020b9414 r0=0x027e3b0c r1=0x022c76bc r2=0x0000146c r3=0x00000000 lr=0x02012fac  file_id=5228 (0x146c)
+[  0.728s]   stack code-words: 0x2089a48
+[  0.756s] FS-HIT #4 [OPEN] pc=0x020b9414 r0=0x027e3af8 r1=0x022c76bc r2=0x000003d1 r3=0x00000000 lr=0x02012fac  file_id=977 (0x3d1)
+[  0.757s]   stack code-words: 0x2041208 0x2014f34
+[  0.781s] FS-HIT #5 [OPEN] pc=0x020b9414 r0=0x027e3ad0 r1=0x022c76bc r2=0x000011dd r3=0x00000000 lr=0x02012fac  file_id=4573 (0x11dd)
+[  0.781s]   stack code-words: 0x211b3ec 0x202e2f0
+[  0.784s] FS-HIT #6 [OPEN] pc=0x020b9414 r0=0x027e3ad0 r1=0x022c76bc r2=0x000011dc r3=0x00000000 lr=0x02012fac  file_id=4572 (0x11dc)
+[  0.784s]   stack code-words: 0x202e2f0
+[  0.794s] FS-HIT #7 [OPEN] pc=0x020b9414 r0=0x027e3ad0 r1=0x022c76bc r2=0x000011de r3=0x00000000 lr=0x02012fac  file_id=4574 (0x11de)
+[  0.794s]   stack code-words: 0x202e2f0
+[  0.799s] FS-HIT #8 [OPEN] pc=0x020b9414 r0=0x027e3ad0 r1=0x022c76bc r2=0x00001160 r3=0x00000000 lr=0x02012fac  file_id=4448 (0x1160)
+[  0.799s]   stack code-words: 0x202e2f0
+[  0.804s] FS-HIT #9 [OPEN] pc=0x020b9414 r0=0x027e3ad0 r1=0x022c76bc r2=0x0000115f r3=0x00000000 lr=0x02012fac  file_id=4447 (0x115f)
+[  0.805s]   stack code-words: 0x202e2f0
+[  0.831s] FS-HIT #10 [OPEN] pc=0x020b9414 r0=0x027e3ad0 r1=0x022c76bc r2=0x00001161 r3=0x00000000 lr=0x02012fac  file_id=4449 (0x1161)
+[  0.831s]   stack code-words: 0x202e2f0
+[  3.656s] FS-HIT #11 [OPEN] pc=0x020b9414 r0=0x027e3ae0 r1=0x022c76bc r2=0x00000089 r3=0x00000000 lr=0x02012fac  file_id=137 (0x89)
+[  3.656s]   stack code-words: 0x202e2f0
+[  3.660s] FS-HIT #12 [OPEN] pc=0x020b9414 r0=0x027e3ae0 r1=0x022c76bc r2=0x00000088 r3=0x00000000 lr=0x02012fac  file_id=136 (0x88)
+[  3.660s]   stack code-words: 0x202e2f0
+[  3.687s] FS-HIT #13 [OPEN] pc=0x020b9414 r0=0x027e3ae0 r1=0x022c76bc r2=0x0000008a r3=0x00000000 lr=0x02012fac  file_id=138 (0x8a)
+[  3.687s]   stack code-words: 0x202e2f0
+[  3.692s] FS-HIT #14 [OPEN] pc=0x020b9414 r0=0x027e3ae0 r1=0x022c76bc r2=0x000011b0 r3=0x00000000 lr=0x02012fac  file_id=4528 (0x11b0)
+[  3.692s]   stack code-words: 0x202e2f0
+[  3.695s] FS-HIT #15 [OPEN] pc=0x020b9414 r0=0x027e3ae0 r1=0x022c76bc r2=0x000011af r3=0x00000000 lr=0x02012fac  file_id=4527 (0x11af)
+[  3.695s]   stack code-words: 0x202e2f0
+[  3.719s] FS-HIT #16 [OPEN] pc=0x020b9414 r0=0x027e3ae0 r1=0x022c76bc r2=0x000011b1 r3=0x00000000 lr=0x02012fac  file_id=4529 (0x11b1)
+[  3.719s]   stack code-words: 0x202e2f0
+[  7.297s] FS-HIT #17 [OPEN] pc=0x020b9414 r0=0x021a245c r1=0x022c76bc r2=0x00001371 r3=0x00000000 lr=0x020b93f0  file_id=4977 (0x1371)
 [  7.297s]   stack code-words: 0x210fd2c 0x20cdd30
-[  7.347s] FS-HIT #18 [OPEN] pc=0x020b9414 r0=0x027e3ad0 r1=0x022c76bc r2=0x000013cd r3=0x00000000 lr=0x02012fac  file_id=5069 (0x13cd)
-[  7.347s]   stack code-words: 0x202e2f0
-[  7.350s] FS-HIT #19 [OPEN] pc=0x020b9414 r0=0x027e3ad0 r1=0x022c76bc r2=0x000013cc r3=0x00000000 lr=0x02012fac  file_id=5068 (0x13cc)
-[  7.350s]   stack code-words: 0x202e2f0
-[  7.395s] FS-HIT #20 [OPEN] pc=0x020b9414 r0=0x027e3ad0 r1=0x022c76bc r2=0x000013ce r3=0x00000000 lr=0x02012fac  file_id=5070 (0x13ce)
-[  7.395s]   stack code-words: 0x202e2f0
-[  8.898s] FS-HIT #21 [OPEN] pc=0x020b9414 r0=0x027e3ae0 r1=0x022c76bc r2=0x00001330 r3=0x00000000 lr=0x02012fac  file_id=4912 (0x1330)
-[  8.898s]   stack code-words: 0x2046400
-[  9.424s] FS-HIT #22 [OPEN] pc=0x020b9414 r0=0x027e3aa0 r1=0x022c76bc r2=0x000013c7 r3=0x00000000 lr=0x02012fac  file_id=5063 (0x13c7)
-[  9.424s]   stack code-words: 0x202e2f0
-[  9.428s] FS-HIT #23 [OPEN] pc=0x020b9414 r0=0x027e3aa0 r1=0x022c76bc r2=0x000013c9 r3=0x00000000 lr=0x02012fac  file_id=5065 (0x13c9)
-[  9.428s]   stack code-words: 0x202e2f0
-[  9.431s] FS-HIT #24 [OPEN] pc=0x020b9414 r0=0x027e3aa0 r1=0x022c76bc r2=0x000013c6 r3=0x00000000 lr=0x02012fac  file_id=5062 (0x13c6)
-[  9.431s]   stack code-words: 0x202e2f0
-[  9.496s] FS-HIT #25 [OPEN] pc=0x020b9414 r0=0x027e3aa0 r1=0x022c76bc r2=0x000013c8 r3=0x00000000 lr=0x02012fac  file_id=5064 (0x13c8)
-[  9.496s]   stack code-words: 0x202e2f0
-[  9.499s] FS-HIT #26 [OPEN] pc=0x020b9414 r0=0x027e3aa0 r1=0x022c76bc r2=0x000013ca r3=0x00000000 lr=0x02012fac  file_id=5066 (0x13ca)
-[  9.499s]   stack code-words: 0x202e2f0
-[  9.503s] FS-HIT #27 [OPEN] pc=0x020b9414 r0=0x027e3aa0 r1=0x022c76bc r2=0x000013cb r3=0x00000000 lr=0x02012fac  file_id=5067 (0x13cb)
-[  9.503s]   stack code-words: 0x202e2f0
-[  9.507s] FS-HIT #28 [OPEN] pc=0x020b9414 r0=0x027e3aa0 r1=0x022c76bc r2=0x000013c1 r3=0x00000000 lr=0x02012fac  file_id=5057 (0x13c1)
-[  9.507s]   stack code-words: 0x202e2f0
-[  9.510s] FS-HIT #29 [OPEN] pc=0x020b9414 r0=0x027e3aa0 r1=0x022c76bc r2=0x000013c3 r3=0x00000000 lr=0x02012fac  file_id=5059 (0x13c3)
-[  9.510s]   stack code-words: 0x202e2f0
-[  9.513s] FS-HIT #30 [OPEN] pc=0x020b9414 r0=0x027e3aa0 r1=0x022c76bc r2=0x000013c0 r3=0x00000000 lr=0x02012fac  file_id=5056 (0x13c0)
-[  9.514s]   stack code-words: 0x202e2f0
-[  9.580s] FS-HIT #31 [OPEN] pc=0x020b9414 r0=0x027e3aa0 r1=0x022c76bc r2=0x000013c4 r3=0x00000000 lr=0x02012fac  file_id=5060 (0x13c4)
-[  9.580s]   stack code-words: 0x202e2f0
-[  9.583s] FS-HIT #32 [OPEN] pc=0x020b9414 r0=0x027e3aa0 r1=0x022c76bc r2=0x000013c2 r3=0x00000000 lr=0x02012fac  file_id=5058 (0x13c2)
-[  9.583s]   stack code-words: 0x202e2f0
-[  9.588s] FS-HIT #33 [LOAD] pc=0x02018654 r0=0x027e3b10 r1=0x000012b5 r2=0x00000000 r3=0x00000000 lr=0x020742a4  file_id=4789 (0x12b5)
-[  9.589s]   stack code-words: 0x21085cc 0x20732c0
-[  9.591s] FS-HIT #34 [OPEN] pc=0x020b9414 r0=0x027e3aa8 r1=0x022c76bc r2=0x000012b5 r3=0x00000000 lr=0x02012fac  file_id=4789 (0x12b5)
-[  9.591s]   stack code-words: 0x201867c
-[  9.594s] FS-HIT #35 [LOAD] pc=0x02018654 r0=0x027e3b10 r1=0x000012b1 r2=0x00000000 r3=0x021c6f60 lr=0x020742cc  file_id=4785 (0x12b1)
-[  9.595s]   stack code-words: 0x21085cc 0x20732c0
-[  9.596s] FS-HIT #36 [OPEN] pc=0x020b9414 r0=0x027e3aa8 r1=0x022c76bc r2=0x000012b1 r3=0x00000000 lr=0x02012fac  file_id=4785 (0x12b1)
-[  9.596s]   stack code-words: 0x201867c
-[  9.598s] FS-HIT #37 [OPEN] pc=0x020b9414 r0=0x027e3a90 r1=0x022c76bc r2=0x000012b2 r3=0x00000000 lr=0x02012fac  file_id=4786 (0x12b2)
-[  9.598s]   stack code-words: 0x2019c28
-[  9.600s] FS-HIT #38 [OPEN] pc=0x020b9414 r0=0x027e3a90 r1=0x022c76bc r2=0x000012b3 r3=0x00000000 lr=0x02012fac  file_id=4787 (0x12b3)
-[  9.600s]   stack code-words: 0x2019c28
-[  9.602s] FS-HIT #39 [OPEN] pc=0x020b9414 r0=0x027e3a90 r1=0x022c76bc r2=0x000012b4 r3=0x00000000 lr=0x02012fac  file_id=4788 (0x12b4)
-[  9.602s]   stack code-words: 0x2019c28
-[  9.605s] FS-HIT #40 [OPEN] pc=0x020b9414 r0=0x027e3a90 r1=0x022c76bc r2=0x000012af r3=0x00000000 lr=0x02012fac  file_id=4783 (0x12af)
-[  9.605s]   stack code-words: 0x2019c28
-[  9.609s] FS-HIT #41 [OPEN] pc=0x020b9414 r0=0x027e3a90 r1=0x022c76bc r2=0x000012b0 r3=0x00000000 lr=0x02012fac  file_id=4784 (0x12b0)
-[  9.609s]   stack code-words: 0x2019c28
-[  9.639s] FS-HIT #42 [OPEN] pc=0x020b9414 r0=0x022c2ee8 r1=0x022c76bc r2=0x00001376 r3=0x00000000 lr=0x02065f44  file_id=4982 (0x1376)
-[  9.639s]   stack code-words: 0x2064dd4
-[ 16.114s] FS-HIT #43 [OPEN] pc=0x020b9414 r0=0x027e3ad0 r1=0x022c76bc r2=0x00001333 r3=0x00000000 lr=0x02012fac  file_id=4915 (0x1333)
-[ 16.114s]   stack code-words: 0x2046400
-[ 16.116s] FS-HIT #44 [OPEN] pc=0x020b9414 r0=0x027e3ad0 r1=0x022c76bc r2=0x0000133b r3=0x00000000 lr=0x02012fac  file_id=4923 (0x133b)
-[ 16.116s]   stack code-words: 0x2046400
-[ 16.140s] FS-HIT #45 [OPEN] pc=0x020b9414 r0=0x027e3a50 r1=0x022c76bc r2=0x00001420 r3=0x00000000 lr=0x02012fac  file_id=5152 (0x1420)
-[ 16.140s]   stack code-words: 0x202e2f0
-[ 16.142s] FS-HIT #46 [OPEN] pc=0x020b9414 r0=0x027e3a50 r1=0x022c76bc r2=0x0000141f r3=0x00000000 lr=0x02012fac  file_id=5151 (0x141f)
-[ 16.142s]   stack code-words: 0x202e2f0
-[ 16.162s] FS-HIT #47 [OPEN] pc=0x020b9414 r0=0x027e3a50 r1=0x022c76bc r2=0x00001426 r3=0x00000000 lr=0x02012fac  file_id=5158 (0x1426)
-[ 16.162s]   stack code-words: 0x202e2f0
-[ 16.167s] FS-HIT #48 [OPEN] pc=0x020b9414 r0=0x027e3a50 r1=0x022c76bc r2=0x000012e3 r3=0x00000000 lr=0x02012fac  file_id=4835 (0x12e3)
-[ 16.167s]   stack code-words: 0x202e2f0
-[ 16.171s] FS-HIT #49 [OPEN] pc=0x020b9414 r0=0x027e3a50 r1=0x022c76bc r2=0x00001423 r3=0x00000000 lr=0x02012fac  file_id=5155 (0x1423)
-[ 16.171s]   stack code-words: 0x202e2f0
-[ 16.175s] FS-HIT #50 [OPEN] pc=0x020b9414 r0=0x027e3a50 r1=0x022c76bc r2=0x00001421 r3=0x00000000 lr=0x02012fac  file_id=5153 (0x1421)
-[ 16.175s]   stack code-words: 0x202e2f0
-[ 16.180s] FS-HIT #51 [OPEN] pc=0x020b9414 r0=0x027e3a90 r1=0x022c76bc r2=0x00000164 r3=0x00000000 lr=0x02012fac  file_id=356 (0x164)
-[ 16.180s]   stack code-words: 0x2019c28
-[ 16.182s] FS-HIT #52 [OPEN] pc=0x020b9414 r0=0x027e3a90 r1=0x022c76bc r2=0x00000165 r3=0x00000000 lr=0x02012fac  file_id=357 (0x165)
-[ 16.182s]   stack code-words: 0x2019c28
-[ 16.185s] FS-HIT #53 [OPEN] pc=0x020b9414 r0=0x027e3a90 r1=0x022c76bc r2=0x00000167 r3=0x00000000 lr=0x02012fac  file_id=359 (0x167)
-[ 16.185s]   stack code-words: 0x2019c28
-[ 16.188s] FS-HIT #54 [OPEN] pc=0x020b9414 r0=0x027e3a90 r1=0x022c76bc r2=0x00000168 r3=0x00000000 lr=0x02012fac  file_id=360 (0x168)
-[ 16.188s]   stack code-words: 0x2019c28
-[ 16.191s] FS-HIT #55 [OPEN] pc=0x020b9414 r0=0x027e3a90 r1=0x022c76bc r2=0x0000124a r3=0x00000000 lr=0x02012fac  file_id=4682 (0x124a)
-[ 16.191s]   stack code-words: 0x2019c28
-[ 16.194s] FS-HIT #56 [OPEN] pc=0x020b9414 r0=0x027e3a90 r1=0x022c76bc r2=0x0000124b r3=0x00000000 lr=0x02012fac  file_id=4683 (0x124b)
-[ 16.194s]   stack code-words: 0x2019c28
-[ 16.196s] FS-HIT #57 [OPEN] pc=0x020b9414 r0=0x027e3a90 r1=0x022c76bc r2=0x0000124c r3=0x00000000 lr=0x02012fac  file_id=4684 (0x124c)
-[ 16.196s]   stack code-words: 0x2019c28
-[ 16.200s] FS-HIT #58 [OPEN] pc=0x020b9414 r0=0x027e3a90 r1=0x022c76bc r2=0x000012bb r3=0x00000000 lr=0x02012fac  file_id=4795 (0x12bb)
-[ 16.200s]   stack code-words: 0x2019c28
-[ 16.202s] FS-HIT #59 [OPEN] pc=0x020b9414 r0=0x027e3a90 r1=0x022c76bc r2=0x000012bc r3=0x00000000 lr=0x02012fac  file_id=4796 (0x12bc)
-[ 16.202s]   stack code-words: 0x2019c28
-[ 17.442s] FS-HIT #60 [OPEN] pc=0x020b9414 r0=0x027e3ab4 r1=0x022c76bc r2=0x0000146c r3=0x00000000 lr=0x02012fac  file_id=5228 (0x146c)
-[ 17.442s]   stack code-words: 0x2089a48
-[ 17.442s] FINAL: hits=60
+[  7.320s] FS-HIT #18 [OPEN] pc=0x020b9414 r0=0x027e3ad0 r1=0x022c76bc r2=0x000013cd r3=0x00000000 lr=0x02012fac  file_id=5069 (0x13cd)
+[  7.320s]   stack code-words: 0x202e2f0
+[  7.322s] FS-HIT #19 [OPEN] pc=0x020b9414 r0=0x027e3ad0 r1=0x022c76bc r2=0x000013cc r3=0x00000000 lr=0x02012fac  file_id=5068 (0x13cc)
+[  7.322s]   stack code-words: 0x202e2f0
+[  7.367s] FS-HIT #20 [OPEN] pc=0x020b9414 r0=0x027e3ad0 r1=0x022c76bc r2=0x000013ce r3=0x00000000 lr=0x02012fac  file_id=5070 (0x13ce)
+[  7.367s]   stack code-words: 0x202e2f0
+[  7.981s] FS-HIT #21 [OPEN] pc=0x020b9414 r0=0x027e3ae0 r1=0x022c76bc r2=0x00001330 r3=0x00000000 lr=0x02012fac  file_id=4912 (0x1330)
+[  7.981s]   stack code-words: 0x2046400
+[  8.502s] FS-HIT #22 [OPEN] pc=0x020b9414 r0=0x027e3aa0 r1=0x022c76bc r2=0x000013c7 r3=0x00000000 lr=0x02012fac  file_id=5063 (0x13c7)
+[  8.503s]   stack code-words: 0x202e2f0
+[  8.505s] FS-HIT #23 [OPEN] pc=0x020b9414 r0=0x027e3aa0 r1=0x022c76bc r2=0x000013c9 r3=0x00000000 lr=0x02012fac  file_id=5065 (0x13c9)
+[  8.505s]   stack code-words: 0x202e2f0
+[  8.507s] FS-HIT #24 [OPEN] pc=0x020b9414 r0=0x027e3aa0 r1=0x022c76bc r2=0x000013c6 r3=0x00000000 lr=0x02012fac  file_id=5062 (0x13c6)
+[  8.507s]   stack code-words: 0x202e2f0
+[  8.571s] FS-HIT #25 [OPEN] pc=0x020b9414 r0=0x027e3aa0 r1=0x022c76bc r2=0x000013c8 r3=0x00000000 lr=0x02012fac  file_id=5064 (0x13c8)
+[  8.571s]   stack code-words: 0x202e2f0
+[  8.575s] FS-HIT #26 [OPEN] pc=0x020b9414 r0=0x027e3aa0 r1=0x022c76bc r2=0x000013ca r3=0x00000000 lr=0x02012fac  file_id=5066 (0x13ca)
+[  8.575s]   stack code-words: 0x202e2f0
+[  8.579s] FS-HIT #27 [OPEN] pc=0x020b9414 r0=0x027e3aa0 r1=0x022c76bc r2=0x000013cb r3=0x00000000 lr=0x02012fac  file_id=5067 (0x13cb)
+[  8.579s]   stack code-words: 0x202e2f0
+[  8.583s] FS-HIT #28 [OPEN] pc=0x020b9414 r0=0x027e3aa0 r1=0x022c76bc r2=0x000013c1 r3=0x00000000 lr=0x02012fac  file_id=5057 (0x13c1)
+[  8.583s]   stack code-words: 0x202e2f0
+[  8.585s] FS-HIT #29 [OPEN] pc=0x020b9414 r0=0x027e3aa0 r1=0x022c76bc r2=0x000013c3 r3=0x00000000 lr=0x02012fac  file_id=5059 (0x13c3)
+[  8.585s]   stack code-words: 0x202e2f0
+[  8.587s] FS-HIT #30 [OPEN] pc=0x020b9414 r0=0x027e3aa0 r1=0x022c76bc r2=0x000013c0 r3=0x00000000 lr=0x02012fac  file_id=5056 (0x13c0)
+[  8.588s]   stack code-words: 0x202e2f0
+[  8.652s] FS-HIT #31 [OPEN] pc=0x020b9414 r0=0x027e3aa0 r1=0x022c76bc r2=0x000013c4 r3=0x00000000 lr=0x02012fac  file_id=5060 (0x13c4)
+[  8.652s]   stack code-words: 0x202e2f0
+[  8.656s] FS-HIT #32 [OPEN] pc=0x020b9414 r0=0x027e3aa0 r1=0x022c76bc r2=0x000013c2 r3=0x00000000 lr=0x02012fac  file_id=5058 (0x13c2)
+[  8.656s]   stack code-words: 0x202e2f0
+[  8.660s] FS-HIT #33 [LOAD] pc=0x02018654 r0=0x027e3b10 r1=0x000012b5 r2=0x00000000 r3=0x00000000 lr=0x020742a4  file_id=4789 (0x12b5)
+[  8.660s]   stack code-words: 0x21085cc 0x20732c0
+[  8.661s] FS-HIT #34 [OPEN] pc=0x020b9414 r0=0x027e3aa8 r1=0x022c76bc r2=0x000012b5 r3=0x00000000 lr=0x02012fac  file_id=4789 (0x12b5)
+[  8.661s]   stack code-words: 0x201867c
+[  8.662s] FS-HIT #35 [LOAD] pc=0x02018654 r0=0x027e3b10 r1=0x000012b1 r2=0x00000000 r3=0x021c6f60 lr=0x020742cc  file_id=4785 (0x12b1)
+[  8.662s]   stack code-words: 0x21085cc 0x20732c0
+[  8.663s] FS-HIT #36 [OPEN] pc=0x020b9414 r0=0x027e3aa8 r1=0x022c76bc r2=0x000012b1 r3=0x00000000 lr=0x02012fac  file_id=4785 (0x12b1)
+[  8.663s]   stack code-words: 0x201867c
+[  8.665s] FS-HIT #37 [OPEN] pc=0x020b9414 r0=0x027e3a90 r1=0x022c76bc r2=0x000012b2 r3=0x00000000 lr=0x02012fac  file_id=4786 (0x12b2)
+[  8.665s]   stack code-words: 0x2019c28
+[  8.667s] FS-HIT #38 [OPEN] pc=0x020b9414 r0=0x027e3a90 r1=0x022c76bc r2=0x000012b3 r3=0x00000000 lr=0x02012fac  file_id=4787 (0x12b3)
+[  8.667s]   stack code-words: 0x2019c28
+[  8.669s] FS-HIT #39 [OPEN] pc=0x020b9414 r0=0x027e3a90 r1=0x022c76bc r2=0x000012b4 r3=0x00000000 lr=0x02012fac  file_id=4788 (0x12b4)
+[  8.669s]   stack code-words: 0x2019c28
+[  8.673s] FS-HIT #40 [OPEN] pc=0x020b9414 r0=0x027e3a90 r1=0x022c76bc r2=0x000012af r3=0x00000000 lr=0x02012fac  file_id=4783 (0x12af)
+[  8.673s]   stack code-words: 0x2019c28
+[  8.676s] FS-HIT #41 [OPEN] pc=0x020b9414 r0=0x027e3a90 r1=0x022c76bc r2=0x000012b0 r3=0x00000000 lr=0x02012fac  file_id=4784 (0x12b0)
+[  8.676s]   stack code-words: 0x2019c28
+[  8.707s] FS-HIT #42 [OPEN] pc=0x020b9414 r0=0x022c2ee8 r1=0x022c76bc r2=0x00001376 r3=0x00000000 lr=0x02065f44  file_id=4982 (0x1376)
+[  8.707s]   stack code-words: 0x2064dd4
+[ 14.304s] FS-HIT #43 [OPEN] pc=0x020b9414 r0=0x027e3ad0 r1=0x022c76bc r2=0x00001333 r3=0x00000000 lr=0x02012fac  file_id=4915 (0x1333)
+[ 14.304s]   stack code-words: 0x2046400
+[ 14.306s] FS-HIT #44 [OPEN] pc=0x020b9414 r0=0x027e3ad0 r1=0x022c76bc r2=0x0000133b r3=0x00000000 lr=0x02012fac  file_id=4923 (0x133b)
+[ 14.306s]   stack code-words: 0x2046400
+[ 14.330s] FS-HIT #45 [OPEN] pc=0x020b9414 r0=0x027e3a50 r1=0x022c76bc r2=0x00001420 r3=0x00000000 lr=0x02012fac  file_id=5152 (0x1420)
+[ 14.330s]   stack code-words: 0x202e2f0
+[ 14.332s] FS-HIT #46 [OPEN] pc=0x020b9414 r0=0x027e3a50 r1=0x022c76bc r2=0x0000141f r3=0x00000000 lr=0x02012fac  file_id=5151 (0x141f)
+[ 14.332s]   stack code-words: 0x202e2f0
+[ 14.352s] FS-HIT #47 [OPEN] pc=0x020b9414 r0=0x027e3a50 r1=0x022c76bc r2=0x00001426 r3=0x00000000 lr=0x02012fac  file_id=5158 (0x1426)
+[ 14.352s]   stack code-words: 0x202e2f0
+[ 14.357s] FS-HIT #48 [OPEN] pc=0x020b9414 r0=0x027e3a50 r1=0x022c76bc r2=0x000012e3 r3=0x00000000 lr=0x02012fac  file_id=4835 (0x12e3)
+[ 14.357s]   stack code-words: 0x202e2f0
+[ 14.360s] FS-HIT #49 [OPEN] pc=0x020b9414 r0=0x027e3a50 r1=0x022c76bc r2=0x00001423 r3=0x00000000 lr=0x02012fac  file_id=5155 (0x1423)
+[ 14.360s]   stack code-words: 0x202e2f0
+[ 14.364s] FS-HIT #50 [OPEN] pc=0x020b9414 r0=0x027e3a50 r1=0x022c76bc r2=0x00001421 r3=0x00000000 lr=0x02012fac  file_id=5153 (0x1421)
+[ 14.364s]   stack code-words: 0x202e2f0
+[ 14.367s] FS-HIT #51 [OPEN] pc=0x020b9414 r0=0x027e3a90 r1=0x022c76bc r2=0x00000164 r3=0x00000000 lr=0x02012fac  file_id=356 (0x164)
+[ 14.367s]   stack code-words: 0x2019c28
+[ 14.370s] FS-HIT #52 [OPEN] pc=0x020b9414 r0=0x027e3a90 r1=0x022c76bc r2=0x00000165 r3=0x00000000 lr=0x02012fac  file_id=357 (0x165)
+[ 14.370s]   stack code-words: 0x2019c28
+[ 14.372s] FS-HIT #53 [OPEN] pc=0x020b9414 r0=0x027e3a90 r1=0x022c76bc r2=0x00000167 r3=0x00000000 lr=0x02012fac  file_id=359 (0x167)
+[ 14.372s]   stack code-words: 0x2019c28
+[ 14.375s] FS-HIT #54 [OPEN] pc=0x020b9414 r0=0x027e3a90 r1=0x022c76bc r2=0x00000168 r3=0x00000000 lr=0x02012fac  file_id=360 (0x168)
+[ 14.375s]   stack code-words: 0x2019c28
+[ 14.378s] FS-HIT #55 [OPEN] pc=0x020b9414 r0=0x027e3a90 r1=0x022c76bc r2=0x0000124a r3=0x00000000 lr=0x02012fac  file_id=4682 (0x124a)
+[ 14.378s]   stack code-words: 0x2019c28
+[ 14.380s] FS-HIT #56 [OPEN] pc=0x020b9414 r0=0x027e3a90 r1=0x022c76bc r2=0x0000124b r3=0x00000000 lr=0x02012fac  file_id=4683 (0x124b)
+[ 14.380s]   stack code-words: 0x2019c28
+[ 14.382s] FS-HIT #57 [OPEN] pc=0x020b9414 r0=0x027e3a90 r1=0x022c76bc r2=0x0000124c r3=0x00000000 lr=0x02012fac  file_id=4684 (0x124c)
+[ 14.382s]   stack code-words: 0x2019c28
+[ 14.387s] FS-HIT #58 [OPEN] pc=0x020b9414 r0=0x027e3a90 r1=0x022c76bc r2=0x000012bb r3=0x00000000 lr=0x02012fac  file_id=4795 (0x12bb)
+[ 14.387s]   stack code-words: 0x2019c28
+[ 14.388s] FS-HIT #59 [OPEN] pc=0x020b9414 r0=0x027e3a90 r1=0x022c76bc r2=0x000012bc r3=0x00000000 lr=0x02012fac  file_id=4796 (0x12bc)
+[ 14.388s]   stack code-words: 0x2019c28
+[ 15.241s] FS-HIT #60 [OPEN] pc=0x020b9414 r0=0x027e3ab4 r1=0x022c76bc r2=0x0000146c r3=0x00000000 lr=0x02012fac  file_id=5228 (0x146c)
+[ 15.241s]   stack code-words: 0x2089a48
+[ 15.243s] FS-HIT #61 [OPEN] pc=0x020b9414 r0=0x027e3ab4 r1=0x022c76bc r2=0x0000146c r3=0x00000000 lr=0x02012fac  file_id=5228 (0x146c)
+[ 15.243s]   stack code-words: 0x2089a48
+[ 16.327s] FS-HIT #62 [OPEN] pc=0x020b9414 r0=0x027e3ad4 r1=0x022c76bc r2=0x0000146c r3=0x00000000 lr=0x02012fac  file_id=5228 (0x146c)
+[ 16.327s]   stack code-words: 0x2088d64 0x20192e4
+[ 16.336s] FS-HIT #63 [OPEN] pc=0x020b9414 r0=0x027e3a84 r1=0x022c76bc r2=0x0000146c r3=0x00000000 lr=0x02012fac  file_id=5228 (0x146c)
+[ 16.336s]   stack code-words: 0x2088d64
+[ 16.351s] FS-HIT #64 [OPEN] pc=0x020b9414 r0=0x027e3a84 r1=0x022c76bc r2=0x0000146c r3=0x00000000 lr=0x02012fac  file_id=5228 (0x146c)
+[ 16.351s]   stack code-words: 0x2088d64
+[ 16.354s] FS-HIT #65 [OPEN] pc=0x020b9414 r0=0x027e3a84 r1=0x022c76bc r2=0x0000146c r3=0x00000000 lr=0x02012fac  file_id=5228 (0x146c)
+[ 16.354s]   stack code-words: 0x2088d64
+[ 16.359s] FS-HIT #66 [OPEN] pc=0x020b9414 r0=0x027e3a84 r1=0x022c76bc r2=0x0000146c r3=0x00000000 lr=0x02012fac  file_id=5228 (0x146c)
+[ 16.359s]   stack code-words: 0x2088d64
+[ 16.376s] FS-HIT #67 [OPEN] pc=0x020b9414 r0=0x027e3a84 r1=0x022c76bc r2=0x0000146c r3=0x00000000 lr=0x02012fac  file_id=5228 (0x146c)
+[ 16.376s]   stack code-words: 0x2088d64
+[ 16.392s] FS-HIT #68 [OPEN] pc=0x020b9414 r0=0x027e3a84 r1=0x022c76bc r2=0x0000146c r3=0x00000000 lr=0x02012fac  file_id=5228 (0x146c)
+[ 16.392s]   stack code-words: 0x2088d64
+[ 16.409s] FS-HIT #69 [OPEN] pc=0x020b9414 r0=0x027e3a84 r1=0x022c76bc r2=0x0000146c r3=0x00000000 lr=0x02012fac  file_id=5228 (0x146c)
+[ 16.409s]   stack code-words: 0x2088d64
+[ 16.431s] FS-HIT #70 [OPEN] pc=0x020b9414 r0=0x027e3a84 r1=0x022c76bc r2=0x0000146c r3=0x00000000 lr=0x02012fac  file_id=5228 (0x146c)
+[ 16.431s]   stack code-words: 0x2088d64
+[ 16.456s] FS-HIT #71 [OPEN] pc=0x020b9414 r0=0x027e3a84 r1=0x022c76bc r2=0x0000146c r3=0x00000000 lr=0x02012fac  file_id=5228 (0x146c)
+[ 16.456s]   stack code-words: 0x2088d64
+[ 16.473s] FS-HIT #72 [OPEN] pc=0x020b9414 r0=0x027e3a84 r1=0x022c76bc r2=0x0000146c r3=0x00000000 lr=0x02012fac  file_id=5228 (0x146c)
+[ 16.473s]   stack code-words: 0x2088d64
+[ 16.490s] FS-HIT #73 [OPEN] pc=0x020b9414 r0=0x027e3a84 r1=0x022c76bc r2=0x0000146c r3=0x00000000 lr=0x02012fac  file_id=5228 (0x146c)
+[ 16.490s]   stack code-words: 0x2088d64
+[ 16.503s] FS-HIT #74 [OPEN] pc=0x020b9414 r0=0x027e3a84 r1=0x022c76bc r2=0x0000146c r3=0x00000000 lr=0x02012fac  file_id=5228 (0x146c)
+[ 16.503s]   stack code-words: 0x2088d64
+[ 16.522s] FS-HIT #75 [OPEN] pc=0x020b9414 r0=0x027e3a84 r1=0x022c76bc r2=0x0000146c r3=0x00000000 lr=0x02012fac  file_id=5228 (0x146c)
+[ 16.522s]   stack code-words: 0x2088d64
+[ 16.543s] FS-HIT #76 [OPEN] pc=0x020b9414 r0=0x027e3a84 r1=0x022c76bc r2=0x0000146c r3=0x00000000 lr=0x02012fac  file_id=5228 (0x146c)
+[ 16.543s]   stack code-words: 0x2088d64
+[ 16.573s] FS-HIT #77 [OPEN] pc=0x020b9414 r0=0x027e3a84 r1=0x022c76bc r2=0x0000146c r3=0x00000000 lr=0x02012fac  file_id=5228 (0x146c)
+[ 16.573s]   stack code-words: 0x2088d64
+[ 16.599s] FS-HIT #78 [OPEN] pc=0x020b9414 r0=0x027e3a84 r1=0x022c76bc r2=0x0000146c r3=0x00000000 lr=0x02012fac  file_id=5228 (0x146c)
+[ 16.599s]   stack code-words: 0x2088d64
+[ 16.603s] FS-HIT #79 [OPEN] pc=0x020b9414 r0=0x027e3a84 r1=0x022c76bc r2=0x0000146c r3=0x00000000 lr=0x02012fac  file_id=5228 (0x146c)
+[ 16.603s]   stack code-words: 0x2088d64
+[ 16.626s] FS-HIT #80 [OPEN] pc=0x020b9414 r0=0x027e3a84 r1=0x022c76bc r2=0x0000146c r3=0x00000000 lr=0x02012fac  file_id=5228 (0x146c)
+[ 16.626s]   stack code-words: 0x2088d64
+[ 16.648s] FS-HIT #81 [OPEN] pc=0x020b9414 r0=0x027e3a84 r1=0x022c76bc r2=0x0000146c r3=0x00000000 lr=0x02012fac  file_id=5228 (0x146c)
+[ 16.648s]   stack code-words: 0x2088d64
+[ 16.678s] FS-HIT #82 [OPEN] pc=0x020b9414 r0=0x027e3a84 r1=0x022c76bc r2=0x0000146c r3=0x00000000 lr=0x02012fac  file_id=5228 (0x146c)
+[ 16.678s]   stack code-words: 0x2088d64
+[ 16.699s] FS-HIT #83 [OPEN] pc=0x020b9414 r0=0x027e3a84 r1=0x022c76bc r2=0x0000146c r3=0x00000000 lr=0x02012fac  file_id=5228 (0x146c)
+[ 16.699s]   stack code-words: 0x2088d64
+[ 16.702s] FS-HIT #84 [OPEN] pc=0x020b9414 r0=0x027e3a84 r1=0x022c76bc r2=0x0000146c r3=0x00000000 lr=0x02012fac  file_id=5228 (0x146c)
+[ 16.702s]   stack code-words: 0x2088d64
+[ 16.706s] FS-HIT #85 [OPEN] pc=0x020b9414 r0=0x027e3a84 r1=0x022c76bc r2=0x0000146c r3=0x00000000 lr=0x02012fac  file_id=5228 (0x146c)
+[ 16.706s]   stack code-words: 0x2088d64
+[ 16.732s] FS-HIT #86 [OPEN] pc=0x020b9414 r0=0x027e3a84 r1=0x022c76bc r2=0x0000146c r3=0x00000000 lr=0x02012fac  file_id=5228 (0x146c)
+[ 16.732s]   stack code-words: 0x2088d64
+[ 16.751s] FS-HIT #87 [OPEN] pc=0x020b9414 r0=0x027e3a84 r1=0x022c76bc r2=0x0000146c r3=0x00000000 lr=0x02012fac  file_id=5228 (0x146c)
+[ 16.751s]   stack code-words: 0x2088d64
+[ 16.778s] FS-HIT #88 [OPEN] pc=0x020b9414 r0=0x027e3a84 r1=0x022c76bc r2=0x0000146c r3=0x00000000 lr=0x02012fac  file_id=5228 (0x146c)
+[ 16.778s]   stack code-words: 0x2088d64
+[ 16.799s] FS-HIT #89 [OPEN] pc=0x020b9414 r0=0x027e3a84 r1=0x022c76bc r2=0x0000146c r3=0x00000000 lr=0x02012fac  file_id=5228 (0x146c)
+[ 16.799s]   stack code-words: 0x2088d64
+[ 16.822s] FS-HIT #90 [OPEN] pc=0x020b9414 r0=0x027e3a84 r1=0x022c76bc r2=0x0000146c r3=0x00000000 lr=0x02012fac  file_id=5228 (0x146c)
+[ 16.822s]   stack code-words: 0x2088d64
+[ 16.836s] FS-HIT #91 [OPEN] pc=0x020b9414 r0=0x027e3a84 r1=0x022c76bc r2=0x0000146c r3=0x00000000 lr=0x02012fac  file_id=5228 (0x146c)
+[ 16.836s]   stack code-words: 0x2088d64
+[ 16.860s] FS-HIT #92 [OPEN] pc=0x020b9414 r0=0x027e3a84 r1=0x022c76bc r2=0x0000146c r3=0x00000000 lr=0x02012fac  file_id=5228 (0x146c)
+[ 16.860s]   stack code-words: 0x2088d64
+[ 16.886s] FS-HIT #93 [OPEN] pc=0x020b9414 r0=0x027e3a84 r1=0x022c76bc r2=0x0000146c r3=0x00000000 lr=0x02012fac  file_id=5228 (0x146c)
+[ 16.886s]   stack code-words: 0x2088d64
+[ 16.912s] FS-HIT #94 [OPEN] pc=0x020b9414 r0=0x027e3a84 r1=0x022c76bc r2=0x0000146c r3=0x00000000 lr=0x02012fac  file_id=5228 (0x146c)
+[ 16.912s]   stack code-words: 0x2088d64
+[ 16.927s] FS-HIT #95 [OPEN] pc=0x020b9414 r0=0x027e3a84 r1=0x022c76bc r2=0x0000146c r3=0x00000000 lr=0x02012fac  file_id=5228 (0x146c)
+[ 16.927s]   stack code-words: 0x2088d64
+[ 16.933s] FS-HIT #96 [OPEN] pc=0x020b9414 r0=0x027e3a84 r1=0x022c76bc r2=0x0000146c r3=0x00000000 lr=0x02012fac  file_id=5228 (0x146c)
+[ 16.933s]   stack code-words: 0x2088d64
+[ 16.938s] FS-HIT #97 [OPEN] pc=0x020b9414 r0=0x027e3a84 r1=0x022c76bc r2=0x0000146c r3=0x00000000 lr=0x02012fac  file_id=5228 (0x146c)
+[ 16.938s]   stack code-words: 0x2088d64
+[ 16.941s] FS-HIT #98 [OPEN] pc=0x020b9414 r0=0x027e3a84 r1=0x022c76bc r2=0x0000146c r3=0x00000000 lr=0x02012fac  file_id=5228 (0x146c)
+[ 16.941s]   stack code-words: 0x2088d64
+[ 16.945s] FS-HIT #99 [OPEN] pc=0x020b9414 r0=0x027e3a84 r1=0x022c76bc r2=0x0000146c r3=0x00000000 lr=0x02012fac  file_id=5228 (0x146c)
+[ 16.946s]   stack code-words: 0x2088d64
+[ 16.949s] FS-HIT #100 [OPEN] pc=0x020b9414 r0=0x027e3a84 r1=0x022c76bc r2=0x0000146c r3=0x00000000 lr=0x02012fac  file_id=5228 (0x146c)
+[ 16.949s]   stack code-words: 0x2088d64
+[ 16.952s] FS-HIT #101 [OPEN] pc=0x020b9414 r0=0x027e3a84 r1=0x022c76bc r2=0x0000146c r3=0x00000000 lr=0x02012fac  file_id=5228 (0x146c)
+[ 16.952s]   stack code-words: 0x2088d64
+[ 16.955s] FS-HIT #102 [OPEN] pc=0x020b9414 r0=0x027e3a84 r1=0x022c76bc r2=0x0000146c r3=0x00000000 lr=0x02012fac  file_id=5228 (0x146c)
+[ 16.955s]   stack code-words: 0x2088d64
+[ 16.959s] FS-HIT #103 [OPEN] pc=0x020b9414 r0=0x027e3a84 r1=0x022c76bc r2=0x0000146c r3=0x00000000 lr=0x02012fac  file_id=5228 (0x146c)
+[ 16.959s]   stack code-words: 0x2088d64
+[ 16.964s] FS-HIT #104 [OPEN] pc=0x020b9414 r0=0x027e3a84 r1=0x022c76bc r2=0x0000146c r3=0x00000000 lr=0x02012fac  file_id=5228 (0x146c)
+[ 16.964s]   stack code-words: 0x2088d64
+[ 16.967s] FS-HIT #105 [OPEN] pc=0x020b9414 r0=0x027e3a84 r1=0x022c76bc r2=0x0000146c r3=0x00000000 lr=0x02012fac  file_id=5228 (0x146c)
+[ 16.967s]   stack code-words: 0x2088d64
+[ 16.970s] FS-HIT #106 [OPEN] pc=0x020b9414 r0=0x027e3a84 r1=0x022c76bc r2=0x0000146c r3=0x00000000 lr=0x02012fac  file_id=5228 (0x146c)
+[ 16.971s]   stack code-words: 0x2088d64
+[ 16.975s] FS-HIT #107 [OPEN] pc=0x020b9414 r0=0x027e3a84 r1=0x022c76bc r2=0x0000146c r3=0x00000000 lr=0x02012fac  file_id=5228 (0x146c)
+[ 16.975s]   stack code-words: 0x2088d64
+[ 16.977s] FS-HIT #108 [OPEN] pc=0x020b9414 r0=0x027e3a84 r1=0x022c76bc r2=0x0000146c r3=0x00000000 lr=0x02012fac  file_id=5228 (0x146c)
+[ 16.977s]   stack code-words: 0x2088d64
+[ 16.980s] FS-HIT #109 [OPEN] pc=0x020b9414 r0=0x027e3a84 r1=0x022c76bc r2=0x0000146c r3=0x00000000 lr=0x02012fac  file_id=5228 (0x146c)
+[ 16.980s]   stack code-words: 0x2088d64
+[ 16.986s] FS-HIT #110 [OPEN] pc=0x020b9414 r0=0x027e3a84 r1=0x022c76bc r2=0x0000146c r3=0x00000000 lr=0x02012fac  file_id=5228 (0x146c)
+[ 16.986s]   stack code-words: 0x2088d64
+[ 16.991s] FS-HIT #111 [OPEN] pc=0x020b9414 r0=0x027e3a84 r1=0x022c76bc r2=0x0000146c r3=0x00000000 lr=0x02012fac  file_id=5228 (0x146c)
+[ 16.991s]   stack code-words: 0x2088d64
+[ 16.994s] FS-HIT #112 [OPEN] pc=0x020b9414 r0=0x027e3a84 r1=0x022c76bc r2=0x0000146c r3=0x00000000 lr=0x02012fac  file_id=5228 (0x146c)
+[ 16.994s]   stack code-words: 0x2088d64
+[ 16.998s] FS-HIT #113 [OPEN] pc=0x020b9414 r0=0x027e3a84 r1=0x022c76bc r2=0x0000146c r3=0x00000000 lr=0x02012fac  file_id=5228 (0x146c)
+[ 16.998s]   stack code-words: 0x2088d64
+[ 17.001s] FS-HIT #114 [OPEN] pc=0x020b9414 r0=0x027e3a84 r1=0x022c76bc r2=0x0000146c r3=0x00000000 lr=0x02012fac  file_id=5228 (0x146c)
+[ 17.001s]   stack code-words: 0x2088d64
+[ 17.005s] FS-HIT #115 [OPEN] pc=0x020b9414 r0=0x027e3a84 r1=0x022c76bc r2=0x0000146c r3=0x00000000 lr=0x02012fac  file_id=5228 (0x146c)
+[ 17.005s]   stack code-words: 0x2088d64
+[ 17.009s] FS-HIT #116 [OPEN] pc=0x020b9414 r0=0x027e3a84 r1=0x022c76bc r2=0x0000146c r3=0x00000000 lr=0x02012fac  file_id=5228 (0x146c)
+[ 17.009s]   stack code-words: 0x2088d64
+[ 17.012s] FS-HIT #117 [OPEN] pc=0x020b9414 r0=0x027e3a84 r1=0x022c76bc r2=0x0000146c r3=0x00000000 lr=0x02012fac  file_id=5228 (0x146c)
+[ 17.012s]   stack code-words: 0x2088d64
+[ 17.015s] FS-HIT #118 [OPEN] pc=0x020b9414 r0=0x027e3a84 r1=0x022c76bc r2=0x0000146c r3=0x00000000 lr=0x02012fac  file_id=5228 (0x146c)
+[ 17.015s]   stack code-words: 0x2088d64
+[ 17.026s] FS-HIT #119 [OPEN] pc=0x020b9414 r0=0x027e3a00 r1=0x022c76bc r2=0x00001427 r3=0x00000000 lr=0x02012fac  file_id=5159 (0x1427)
+[ 17.026s]   stack code-words: 0x202e2f0
+[ 17.056s] FS-HIT #120 [OPEN] pc=0x020b9414 r0=0x027e3a00 r1=0x022c76bc r2=0x00001428 r3=0x00000000 lr=0x02012fac  file_id=5160 (0x1428)
+[ 17.056s]   stack code-words: 0x202e2f0
+[ 17.059s] FS-HIT #121 [OPEN] pc=0x020b9414 r0=0x027e3a00 r1=0x022c76bc r2=0x0000115b r3=0x00000000 lr=0x02012fac  file_id=4443 (0x115b)
+[ 17.059s]   stack code-words: 0x202e2f0
+[ 17.064s] FS-HIT #122 [OPEN] pc=0x020b9414 r0=0x027e3a00 r1=0x022c76bc r2=0x00001429 r3=0x00000000 lr=0x02012fac  file_id=5161 (0x1429)
+[ 17.064s]   stack code-words: 0x202e2f0
+[ 17.068s] FS-HIT #123 [LOAD] pc=0x02018654 r0=0x021a2474 r1=0x000012e4 r2=0x00000000 r3=0x00000000 lr=0x0204427c  file_id=4836 (0x12e4)
+[ 17.068s]   stack code-words: 0x202340c 0x2021ff4
+[ 17.069s] FS-HIT #124 [OPEN] pc=0x020b9414 r0=0x027e3a08 r1=0x022c76bc r2=0x000012e4 r3=0x00000000 lr=0x02012fac  file_id=4836 (0x12e4)
+[ 17.069s]   stack code-words: 0x211b404 0x201867c
+[ 17.075s] FS-HIT #125 [OPEN] pc=0x020b9414 r0=0x027e39f0 r1=0x022c76bc r2=0x00001155 r3=0x00000000 lr=0x02012fac  file_id=4437 (0x1155)
+[ 17.075s]   stack code-words: 0x2019c28
+[ 17.077s] FS-HIT #126 [OPEN] pc=0x020b9414 r0=0x027e39f0 r1=0x022c76bc r2=0x00001156 r3=0x00000000 lr=0x02012fac  file_id=4438 (0x1156)
+[ 17.077s]   stack code-words: 0x2019c28
+[ 17.079s] FS-HIT #127 [OPEN] pc=0x020b9414 r0=0x027e39c8 r1=0x022c76bc r2=0x000011f2 r3=0x00000000 lr=0x02012fac  file_id=4594 (0x11f2)
+[ 17.079s]   stack code-words: 0x2019c28
+[ 17.081s] FS-HIT #128 [OPEN] pc=0x020b9414 r0=0x027e39c8 r1=0x022c76bc r2=0x000011f3 r3=0x00000000 lr=0x02012fac  file_id=4595 (0x11f3)
+[ 17.081s]   stack code-words: 0x2019c28
+[ 17.084s] FS-HIT #129 [OPEN] pc=0x020b9414 r0=0x027e39c8 r1=0x022c76bc r2=0x000011f5 r3=0x00000000 lr=0x02012fac  file_id=4597 (0x11f5)
+[ 17.084s]   stack code-words: 0x2019c28
+[ 17.086s] FS-HIT #130 [OPEN] pc=0x020b9414 r0=0x027e39c8 r1=0x022c76bc r2=0x000011f6 r3=0x00000000 lr=0x02012fac  file_id=4598 (0x11f6)
+[ 17.086s]   stack code-words: 0x2019c28
+[ 17.089s] FS-HIT #131 [OPEN] pc=0x020b9414 r0=0x027e39c8 r1=0x022c76bc r2=0x00000164 r3=0x00000000 lr=0x02012fac  file_id=356 (0x164)
+[ 17.089s]   stack code-words: 0x2019c28
+[ 17.093s] FS-HIT #132 [OPEN] pc=0x020b9414 r0=0x027e39c8 r1=0x022c76bc r2=0x00000165 r3=0x00000000 lr=0x02012fac  file_id=357 (0x165)
+[ 17.093s]   stack code-words: 0x2019c28
+[ 17.096s] FS-HIT #133 [OPEN] pc=0x020b9414 r0=0x027e39c8 r1=0x022c76bc r2=0x000012a1 r3=0x00000000 lr=0x02012fac  file_id=4769 (0x12a1)
+[ 17.097s]   stack code-words: 0x2019c28
+[ 17.099s] FS-HIT #134 [OPEN] pc=0x020b9414 r0=0x027e39c8 r1=0x022c76bc r2=0x000012a2 r3=0x00000000 lr=0x02012fac  file_id=4770 (0x12a2)
+[ 17.099s]   stack code-words: 0x2019c28
+[ 17.101s] FS-HIT #135 [OPEN] pc=0x020b9414 r0=0x027e39c8 r1=0x022c76bc r2=0x000012c3 r3=0x00000000 lr=0x02012fac  file_id=4803 (0x12c3)
+[ 17.101s]   stack code-words: 0x2019c28
+[ 17.103s] FS-HIT #136 [OPEN] pc=0x020b9414 r0=0x027e39c8 r1=0x022c76bc r2=0x000012c4 r3=0x00000000 lr=0x02012fac  file_id=4804 (0x12c4)
+[ 17.103s]   stack code-words: 0x2019c28
+[ 17.106s] FS-HIT #137 [LOAD] pc=0x02018654 r0=0x021a278c r1=0x000012a3 r2=0x00000000 r3=0xcec20bee lr=0x02043bc4  file_id=4771 (0x12a3)
+[ 17.106s]   stack code-words: 0x2108f9c
+[ 17.108s] FS-HIT #138 [OPEN] pc=0x020b9414 r0=0x027e39e0 r1=0x022c76bc r2=0x000012a3 r3=0x00000000 lr=0x02012fac  file_id=4771 (0x12a3)
+[ 17.109s]   stack code-words: 0x201867c
+[ 17.110s] FS-HIT #139 [LOAD] pc=0x02018654 r0=0x021a27a0 r1=0x000012c5 r2=0x00000000 r3=0x00000000 lr=0x02043c28  file_id=4805 (0x12c5)
+[ 17.110s]   stack code-words: 0x2108f9c
+[ 17.111s] FS-HIT #140 [OPEN] pc=0x020b9414 r0=0x027e39e0 r1=0x022c76bc r2=0x000012c5 r3=0x00000000 lr=0x02012fac  file_id=4805 (0x12c5)
+[ 17.112s]   stack code-words: 0x201867c
+[ 17.116s] FS-HIT #141 [LOAD] pc=0x02018654 r0=0x027e3ab8 r1=0x000012de r2=0x00000000 r3=0x000000b4 lr=0x0202200c  file_id=4830 (0x12de)
+[ 17.116s]   stack code-words: 0x206d204
+[ 17.117s] FS-HIT #142 [OPEN] pc=0x020b9414 r0=0x027e3a28 r1=0x022c76bc r2=0x000012de r3=0x00000000 lr=0x02012fac  file_id=4830 (0x12de)
+[ 17.117s]   stack code-words: 0x201867c
+[ 17.134s] FS-HIT #143 [OPEN] pc=0x020b9414 r0=0x027e3a24 r1=0x022c76bc r2=0x00000324 r3=0x00000000 lr=0x02012fac  file_id=804 (0x324)
+[ 17.134s]   stack code-words: 0x211b404 0x21149ec 0x20a06d0
+[ 17.139s] FS-HIT #144 [OPEN] pc=0x020b9414 r0=0x027e3a3c r1=0x022c76bc r2=0x0000146c r3=0x00000000 lr=0x02012fac  file_id=5228 (0x146c)
+[ 17.139s]   stack code-words: 0x2089a48
+[ 17.144s] FS-HIT #145 [OPEN] pc=0x020b9414 r0=0x027e3a28 r1=0x022c76bc r2=0x000003ba r3=0x00000000 lr=0x02012fac  file_id=954 (0x3ba)
+[ 17.144s]   stack code-words: 0x20430a4
+[ 17.614s] FS-HIT #146 [OPEN] pc=0x020b9414 r0=0x027e39c4 r1=0x022c76bc r2=0x000012f1 r3=0x00000000 lr=0x02012fac  file_id=4849 (0x12f1)
+[ 17.615s]   stack code-words: 0x2114424 0x20a06d0
+[ 17.636s] FS-HIT #147 [OPEN] pc=0x020b9414 r0=0x027e39e4 r1=0x022c76bc r2=0x0000027e r3=0x00000000 lr=0x02012fac  file_id=638 (0x27e)
+[ 17.636s]   stack code-words: 0x2114924 0x20a06d0
+[ 17.670s] FS-HIT #148 [OPEN] pc=0x020b9414 r0=0x027e39e4 r1=0x022c76bc r2=0x00000280 r3=0x00000000 lr=0x02012fac  file_id=640 (0x280)
+[ 17.670s]   stack code-words: 0x211492c 0x20a06d0
+[ 17.674s] FS-HIT #149 [OPEN] pc=0x020b9414 r0=0x027e39e4 r1=0x022c76bc r2=0x00000282 r3=0x00000000 lr=0x02012fac  file_id=642 (0x282)
+[ 17.674s]   stack code-words: 0x2114934 0x20a06d0
+[ 17.680s] FS-HIT #150 [OPEN] pc=0x020b9414 r0=0x027e3a2c r1=0x022c76bc r2=0x0000146c r3=0x00000000 lr=0x02012fac  file_id=5228 (0x146c)
+[ 17.680s]   stack code-words: 0x2088d64
+[ 17.695s] FS-HIT #151 [OPEN] pc=0x020b9414 r0=0x027e39b8 r1=0x022c76bc r2=0x00001365 r3=0x00000000 lr=0x02012fac  file_id=4965 (0x1365)
+[ 17.695s]   stack code-words: 0x2017c68
+[ 17.698s] FS-HIT #152 [OPEN] pc=0x020b9414 r0=0x027e39b8 r1=0x022c76bc r2=0x00001364 r3=0x00000000 lr=0x02012fac  file_id=4964 (0x1364)
+[ 17.698s]   stack code-words: 0x2017c68
+[ 17.731s] FS-HIT #153 [OPEN] pc=0x020b9414 r0=0x027e39b8 r1=0x022c76bc r2=0x00001366 r3=0x00000000 lr=0x02012fac  file_id=4966 (0x1366)
+[ 17.731s]   stack code-words: 0x2017c68
+[ 17.879s] FS-HIT #154 [OPEN] pc=0x020b9414 r0=0x027e39b8 r1=0x022c76bc r2=0x00001367 r3=0x00000000 lr=0x02012fac  file_id=4967 (0x1367)
+[ 17.879s]   stack code-words: 0x2017c68
+[ 17.882s] FS-HIT #155 [OPEN] pc=0x020b9414 r0=0x027e39b8 r1=0x022c76bc r2=0x00001368 r3=0x00000000 lr=0x02012fac  file_id=4968 (0x1368)
+[ 17.882s]   stack code-words: 0x2017c68
+[ 17.961s] FS-HIT #156 [OPEN] pc=0x020b9414 r0=0x027e39c0 r1=0x022c76bc r2=0x0000124e r3=0x00000000 lr=0x02012fac  file_id=4686 (0x124e)
+[ 17.961s]   stack code-words: 0x2019c28
+[ 17.964s] FS-HIT #157 [OPEN] pc=0x020b9414 r0=0x027e39c0 r1=0x022c76bc r2=0x0000124f r3=0x00000000 lr=0x02012fac  file_id=4687 (0x124f)
+[ 17.964s]   stack code-words: 0x2019c28
+[ 17.967s] FS-HIT #158 [OPEN] pc=0x020b9414 r0=0x027e39c0 r1=0x022c76bc r2=0x00001234 r3=0x00000000 lr=0x02012fac  file_id=4660 (0x1234)
+[ 17.967s]   stack code-words: 0x2019c28
+[ 17.970s] FS-HIT #159 [OPEN] pc=0x020b9414 r0=0x027e39c0 r1=0x022c76bc r2=0x00001235 r3=0x00000000 lr=0x02012fac  file_id=4661 (0x1235)
+[ 17.970s]   stack code-words: 0x2019c28
+[ 17.973s] FS-HIT #160 [OPEN] pc=0x020b9414 r0=0x027e39c0 r1=0x022c76bc r2=0x00001292 r3=0x00000000 lr=0x02012fac  file_id=4754 (0x1292)
+[ 17.973s]   stack code-words: 0x2019c28
+[ 17.975s] FS-HIT #161 [OPEN] pc=0x020b9414 r0=0x027e39c0 r1=0x022c76bc r2=0x00001293 r3=0x00000000 lr=0x02012fac  file_id=4755 (0x1293)
+[ 17.975s]   stack code-words: 0x2019c28
+[ 17.977s] FS-HIT #162 [OPEN] pc=0x020b9414 r0=0x027e39c0 r1=0x022c76bc r2=0x00001226 r3=0x00000000 lr=0x02012fac  file_id=4646 (0x1226)
+[ 17.977s]   stack code-words: 0x2019c28
+[ 17.981s] FS-HIT #163 [OPEN] pc=0x020b9414 r0=0x027e39c0 r1=0x022c76bc r2=0x00001227 r3=0x00000000 lr=0x02012fac  file_id=4647 (0x1227)
+[ 17.981s]   stack code-words: 0x2019c28
+[ 17.989s] FS-HIT #164 [OPEN] pc=0x020b9414 r0=0x027e39f0 r1=0x022c76bc r2=0x000012b8 r3=0x00000000 lr=0x02012fac  file_id=4792 (0x12b8)
+[ 17.990s]   stack code-words: 0x2019c28
+[ 17.994s] FS-HIT #165 [OPEN] pc=0x020b9414 r0=0x027e39f0 r1=0x022c76bc r2=0x000012b9 r3=0x00000000 lr=0x02012fac  file_id=4793 (0x12b9)
+[ 17.994s]   stack code-words: 0x2019c28
+[ 18.076s] FS-HIT #166 [OPEN] pc=0x020b9414 r0=0x027e3a38 r1=0x022c76bc r2=0x00000417 r3=0x00000000 lr=0x02012fac  file_id=1047 (0x417)
+[ 18.076s]   stack code-words: 0x2019c28
+[ 18.079s] FS-HIT #167 [OPEN] pc=0x020b9414 r0=0x027e3a38 r1=0x022c76bc r2=0x00000418 r3=0x00000000 lr=0x02012fac  file_id=1048 (0x418)
+[ 18.079s]   stack code-words: 0x2019c28
+[ 18.085s] FS-HIT #168 [OPEN] pc=0x020b9414 r0=0x027e3a38 r1=0x022c76bc r2=0x00000e39 r3=0x00000000 lr=0x02012fac  file_id=3641 (0xe39)
+[ 18.085s]   stack code-words: 0x2019c28
+[ 18.088s] FS-HIT #169 [OPEN] pc=0x020b9414 r0=0x027e3a38 r1=0x022c76bc r2=0x00000e3a r3=0x00000000 lr=0x02012fac  file_id=3642 (0xe3a)
+[ 18.088s]   stack code-words: 0x2019c28
+[ 18.096s] FS-HIT #170 [OPEN] pc=0x020b9414 r0=0x027e3a38 r1=0x022c76bc r2=0x00000e3c r3=0x00000000 lr=0x02012fac  file_id=3644 (0xe3c)
+[ 18.096s]   stack code-words: 0x2019c28
+[ 18.098s] FS-HIT #171 [OPEN] pc=0x020b9414 r0=0x027e3a38 r1=0x022c76bc r2=0x00000e3d r3=0x00000000 lr=0x02012fac  file_id=3645 (0xe3d)
+[ 18.099s]   stack code-words: 0x2019c28
+[ 18.107s] FS-HIT #172 [OPEN] pc=0x020b9414 r0=0x027e3a38 r1=0x022c76bc r2=0x000013b3 r3=0x00000000 lr=0x02012fac  file_id=5043 (0x13b3)
+[ 18.107s]   stack code-words: 0x2019c28
+[ 18.110s] FS-HIT #173 [OPEN] pc=0x020b9414 r0=0x027e3a38 r1=0x022c76bc r2=0x000013b4 r3=0x00000000 lr=0x02012fac  file_id=5044 (0x13b4)
+[ 18.110s]   stack code-words: 0x2019c28
+[ 18.114s] FS-HIT #174 [OPEN] pc=0x020b9414 r0=0x027e3a38 r1=0x022c76bc r2=0x00000e35 r3=0x00000000 lr=0x02012fac  file_id=3637 (0xe35)
+[ 18.114s]   stack code-words: 0x2019c28
+[ 18.116s] FS-HIT #175 [OPEN] pc=0x020b9414 r0=0x027e3a38 r1=0x022c76bc r2=0x00000e36 r3=0x00000000 lr=0x02012fac  file_id=3638 (0xe36)
+[ 18.116s]   stack code-words: 0x2019c28
+[ 18.120s] FS-HIT #176 [LOAD] pc=0x02018654 r0=0x027e3aec r1=0x00000e37 r2=0x00000000 r3=0x0214e54c lr=0x02018554  file_id=3639 (0xe37)
+[ 18.121s]   stack code-words: 0x2028220 0x201a1fc 0x201846c
+[ 18.122s] FS-HIT #177 [OPEN] pc=0x020b9414 r0=0x027e3a38 r1=0x022c76bc r2=0x00000e37 r3=0x00000000 lr=0x02012fac  file_id=3639 (0xe37)
+[ 18.122s]   stack code-words: 0x201867c
+[ 18.124s] FS-HIT #178 [OPEN] pc=0x020b9414 r0=0x027e3a38 r1=0x022c76bc r2=0x00001378 r3=0x00000000 lr=0x02012fac  file_id=4984 (0x1378)
+[ 18.124s]   stack code-words: 0x2019c28
+[ 18.126s] FS-HIT #179 [OPEN] pc=0x020b9414 r0=0x027e3a38 r1=0x022c76bc r2=0x00001379 r3=0x00000000 lr=0x02012fac  file_id=4985 (0x1379)
+[ 18.126s]   stack code-words: 0x2019c28
+[ 18.128s] FS-HIT #180 [OPEN] pc=0x020b9414 r0=0x027e3a38 r1=0x022c76bc r2=0x000013b6 r3=0x00000000 lr=0x02012fac  file_id=5046 (0x13b6)
+[ 18.128s]   stack code-words: 0x2019c28
+[ 18.131s] FS-HIT #181 [OPEN] pc=0x020b9414 r0=0x027e3a38 r1=0x022c76bc r2=0x000013b7 r3=0x00000000 lr=0x02012fac  file_id=5047 (0x13b7)
+[ 18.131s]   stack code-words: 0x2019c28
+[ 18.134s] FS-HIT #182 [OPEN] pc=0x020b9414 r0=0x027e3a38 r1=0x022c76bc r2=0x000001b8 r3=0x00000000 lr=0x02012fac  file_id=440 (0x1b8)
+[ 18.134s]   stack code-words: 0x2019c28
+[ 18.136s] FS-HIT #183 [OPEN] pc=0x020b9414 r0=0x027e3a38 r1=0x022c76bc r2=0x000001b9 r3=0x00000000 lr=0x02012fac  file_id=441 (0x1b9)
+[ 18.136s]   stack code-words: 0x2019c28
+[ 18.144s] FS-HIT #184 [OPEN] pc=0x020b9414 r0=0x027e3a38 r1=0x022c76bc r2=0x00001241 r3=0x00000000 lr=0x02012fac  file_id=4673 (0x1241)
+[ 18.144s]   stack code-words: 0x2019c28
+[ 18.146s] FS-HIT #185 [OPEN] pc=0x020b9414 r0=0x027e3a38 r1=0x022c76bc r2=0x00001242 r3=0x00000000 lr=0x02012fac  file_id=4674 (0x1242)
+[ 18.146s]   stack code-words: 0x2019c28
+[ 18.148s] FS-HIT #186 [LOAD] pc=0x02018654 r0=0x027e3b00 r1=0x00000e37 r2=0x00000000 r3=0x0214ecec lr=0x02018554  file_id=3639 (0xe37)
+[ 18.148s]   stack code-words: 0x20284ec 0x201a1fc 0x201846c
+[ 18.150s] FS-HIT #187 [OPEN] pc=0x020b9414 r0=0x027e3a38 r1=0x022c76bc r2=0x00000e37 r3=0x00000000 lr=0x02012fac  file_id=3639 (0xe37)
+[ 18.150s]   stack code-words: 0x201867c
+[ 18.152s] FS-HIT #188 [OPEN] pc=0x020b9414 r0=0x027e39e8 r1=0x022c76bc r2=0x00000e09 r3=0x00000000 lr=0x02012fac  file_id=3593 (0xe09)
+[ 18.152s]   stack code-words: 0x2019c28
+[ 18.154s] FS-HIT #189 [OPEN] pc=0x020b9414 r0=0x027e39e8 r1=0x022c76bc r2=0x00000e0a r3=0x00000000 lr=0x02012fac  file_id=3594 (0xe0a)
+[ 18.154s]   stack code-words: 0x2019c28
+[ 18.157s] FS-HIT #190 [LOAD] pc=0x02018654 r0=0x027e3a80 r1=0x00000b52 r2=0x00000000 r3=0x00000000 lr=0x0202793c  file_id=2898 (0xb52)
+[ 18.157s]   stack code-words: 0x21085cc
+[ 18.158s] FS-HIT #191 [OPEN] pc=0x020b9414 r0=0x027e3a10 r1=0x022c76bc r2=0x00000b52 r3=0x00000000 lr=0x02012fac  file_id=2898 (0xb52)
+[ 18.158s]   stack code-words: 0x201867c
+[ 18.160s] FS-HIT #192 [OPEN] pc=0x020b9414 r0=0x027e3a18 r1=0x022c76bc r2=0x0000041a r3=0x00000000 lr=0x02012fac  file_id=1050 (0x41a)
+[ 18.160s]   stack code-words: 0x2019c28
+[ 18.162s] FS-HIT #193 [OPEN] pc=0x020b9414 r0=0x027e3a18 r1=0x022c76bc r2=0x0000041b r3=0x00000000 lr=0x02012fac  file_id=1051 (0x41b)
+[ 18.162s]   stack code-words: 0x2019c28
+[ 18.164s] FS-HIT #194 [OPEN] pc=0x020b9414 r0=0x027e3a18 r1=0x022c76bc r2=0x00001362 r3=0x00000000 lr=0x02012fac  file_id=4962 (0x1362)
+[ 18.164s]   stack code-words: 0x2019c28
+[ 18.166s] FS-HIT #195 [OPEN] pc=0x020b9414 r0=0x027e3a18 r1=0x022c76bc r2=0x00001363 r3=0x00000000 lr=0x02012fac  file_id=4963 (0x1363)
+[ 18.166s]   stack code-words: 0x2019c28
+[ 18.168s] FS-HIT #196 [OPEN] pc=0x020b9414 r0=0x027e3a18 r1=0x022c76bc r2=0x0000041a r3=0x00000000 lr=0x02012fac  file_id=1050 (0x41a)
+[ 18.168s]   stack code-words: 0x2019c28
+[ 18.170s] FS-HIT #197 [OPEN] pc=0x020b9414 r0=0x027e3a18 r1=0x022c76bc r2=0x0000041b r3=0x00000000 lr=0x02012fac  file_id=1051 (0x41b)
+[ 18.170s]   stack code-words: 0x2019c28
+[ 18.201s] FS-HIT #198 [OPEN] pc=0x020b9414 r0=0x027e383c r1=0x022c76bc r2=0x0000027d r3=0x00000000 lr=0x02012fac  file_id=637 (0x27d)
+[ 18.201s]   stack code-words: 0x202af94
+[ 18.205s] FS-HIT #199 [OPEN] pc=0x020b9414 r0=0x027e383c r1=0x022c76bc r2=0x0000027f r3=0x00000000 lr=0x02012fac  file_id=639 (0x27f)
+[ 18.205s]   stack code-words: 0x202af94
+[ 18.209s] FS-HIT #200 [OPEN] pc=0x020b9414 r0=0x027e383c r1=0x022c76bc r2=0x00000281 r3=0x00000000 lr=0x02012fac  file_id=641 (0x281)
+[ 18.210s]   stack code-words: 0x202af94
+[ 18.213s] FS-HIT #201 [OPEN] pc=0x020b9414 r0=0x027e383c r1=0x022c76bc r2=0x00000281 r3=0x00000000 lr=0x02012fac  file_id=641 (0x281)
+[ 18.213s]   stack code-words: 0x202af94
+[ 18.217s] FS-HIT #202 [OPEN] pc=0x020b9414 r0=0x027e385c r1=0x022c76bc r2=0x00000025 r3=0x00000000 lr=0x02012fac  file_id=37 (0x25)
+[ 18.217s]   stack code-words: 0x202af94
+[ 18.764s] FS-HIT #203 [OPEN] pc=0x020b9414 r0=0x027e385c r1=0x022c76bc r2=0x0000001c r3=0x00000000 lr=0x02012fac  file_id=28 (0x1c)
+[ 18.764s]   stack code-words: 0x202af94
+[ 22.726s] FS-HIT #204 [OPEN] pc=0x020b9414 r0=0x027e3990 r1=0x022c76bc r2=0x00001427 r3=0x00000000 lr=0x02012fac  file_id=5159 (0x1427)
+[ 22.726s]   stack code-words: 0x202e2f0
+[ 22.754s] FS-HIT #205 [OPEN] pc=0x020b9414 r0=0x027e3990 r1=0x022c76bc r2=0x00001428 r3=0x00000000 lr=0x02012fac  file_id=5160 (0x1428)
+[ 22.754s]   stack code-words: 0x202e2f0
+[ 22.756s] FS-HIT #206 [OPEN] pc=0x020b9414 r0=0x027e3990 r1=0x022c76bc r2=0x0000115b r3=0x00000000 lr=0x02012fac  file_id=4443 (0x115b)
+[ 22.756s]   stack code-words: 0x202e2f0
+[ 22.760s] FS-HIT #207 [OPEN] pc=0x020b9414 r0=0x027e3990 r1=0x022c76bc r2=0x00001429 r3=0x00000000 lr=0x02012fac  file_id=5161 (0x1429)
+[ 22.760s]   stack code-words: 0x202e2f0
+[ 22.764s] FS-HIT #208 [LOAD] pc=0x02018654 r0=0x021a2474 r1=0x000012e4 r2=0x00000000 r3=0x00000000 lr=0x0204427c  file_id=4836 (0x12e4)
+[ 22.764s]   stack code-words: 0x201878c 0x2043e1c 0x2021ff4
+[ 22.765s] FS-HIT #209 [OPEN] pc=0x020b9414 r0=0x027e3998 r1=0x022c76bc r2=0x000012e4 r3=0x00000000 lr=0x02012fac  file_id=4836 (0x12e4)
+[ 22.765s]   stack code-words: 0x201867c
+[ 22.769s] FS-HIT #210 [OPEN] pc=0x020b9414 r0=0x027e3980 r1=0x022c76bc r2=0x00001155 r3=0x00000000 lr=0x02012fac  file_id=4437 (0x1155)
+[ 22.769s]   stack code-words: 0x2019c28
+[ 22.771s] FS-HIT #211 [OPEN] pc=0x020b9414 r0=0x027e3980 r1=0x022c76bc r2=0x00001156 r3=0x00000000 lr=0x02012fac  file_id=4438 (0x1156)
+[ 22.771s]   stack code-words: 0x2019c28
+[ 22.773s] FS-HIT #212 [OPEN] pc=0x020b9414 r0=0x027e3958 r1=0x022c76bc r2=0x000011f2 r3=0x00000000 lr=0x02012fac  file_id=4594 (0x11f2)
+[ 22.773s]   stack code-words: 0x2019c28
+[ 22.775s] FS-HIT #213 [OPEN] pc=0x020b9414 r0=0x027e3958 r1=0x022c76bc r2=0x000011f3 r3=0x00000000 lr=0x02012fac  file_id=4595 (0x11f3)
+[ 22.775s]   stack code-words: 0x2019c28
+[ 22.778s] FS-HIT #214 [OPEN] pc=0x020b9414 r0=0x027e3958 r1=0x022c76bc r2=0x000011f5 r3=0x00000000 lr=0x02012fac  file_id=4597 (0x11f5)
+[ 22.778s]   stack code-words: 0x2019c28
+[ 22.780s] FS-HIT #215 [OPEN] pc=0x020b9414 r0=0x027e3958 r1=0x022c76bc r2=0x000011f6 r3=0x00000000 lr=0x02012fac  file_id=4598 (0x11f6)
+[ 22.780s]   stack code-words: 0x2019c28
+[ 22.782s] FS-HIT #216 [OPEN] pc=0x020b9414 r0=0x027e3958 r1=0x022c76bc r2=0x00000164 r3=0x00000000 lr=0x02012fac  file_id=356 (0x164)
+[ 22.782s]   stack code-words: 0x2019c28
+[ 22.784s] FS-HIT #217 [OPEN] pc=0x020b9414 r0=0x027e3958 r1=0x022c76bc r2=0x00000165 r3=0x00000000 lr=0x02012fac  file_id=357 (0x165)
+[ 22.784s]   stack code-words: 0x2019c28
+[ 22.786s] FS-HIT #218 [OPEN] pc=0x020b9414 r0=0x027e3958 r1=0x022c76bc r2=0x000012a1 r3=0x00000000 lr=0x02012fac  file_id=4769 (0x12a1)
+[ 22.787s]   stack code-words: 0x2019c28
+[ 22.788s] FS-HIT #219 [OPEN] pc=0x020b9414 r0=0x027e3958 r1=0x022c76bc r2=0x000012a2 r3=0x00000000 lr=0x02012fac  file_id=4770 (0x12a2)
+[ 22.788s]   stack code-words: 0x2019c28
+[ 22.791s] FS-HIT #220 [OPEN] pc=0x020b9414 r0=0x027e3958 r1=0x022c76bc r2=0x000012c3 r3=0x00000000 lr=0x02012fac  file_id=4803 (0x12c3)
+[ 22.791s]   stack code-words: 0x2019c28
+[ 22.793s] FS-HIT #221 [OPEN] pc=0x020b9414 r0=0x027e3958 r1=0x022c76bc r2=0x000012c4 r3=0x00000000 lr=0x02012fac  file_id=4804 (0x12c4)
+[ 22.793s]   stack code-words: 0x2019c28
+[ 22.797s] FS-HIT #222 [LOAD] pc=0x02018654 r0=0x021a278c r1=0x000012a3 r2=0x00000000 r3=0xcec20bee lr=0x02043bc4  file_id=4771 (0x12a3)
+[ 22.797s]   stack code-words: 0x2108f9c
+[ 22.798s] FS-HIT #223 [OPEN] pc=0x020b9414 r0=0x027e3970 r1=0x022c76bc r2=0x000012a3 r3=0x00000000 lr=0x02012fac  file_id=4771 (0x12a3)
+[ 22.798s]   stack code-words: 0x201867c
+[ 22.800s] FS-HIT #224 [LOAD] pc=0x02018654 r0=0x021a27a0 r1=0x000012c5 r2=0x00000000 r3=0x00000000 lr=0x02043c28  file_id=4805 (0x12c5)
+[ 22.800s]   stack code-words: 0x2108f9c
+[ 22.800s] FS-HIT #225 [OPEN] pc=0x020b9414 r0=0x027e3970 r1=0x022c76bc r2=0x000012c5 r3=0x00000000 lr=0x02012fac  file_id=4805 (0x12c5)
+[ 22.801s]   stack code-words: 0x201867c
+[ 22.802s] FS-HIT #226 [LOAD] pc=0x02018654 r0=0x027e3a48 r1=0x000012de r2=0x00000000 r3=0x000000b4 lr=0x0202200c  file_id=4830 (0x12de)
+[ 22.803s] FS-HIT #227 [OPEN] pc=0x020b9414 r0=0x027e39b8 r1=0x022c76bc r2=0x000012de r3=0x00000000 lr=0x02012fac  file_id=4830 (0x12de)
+[ 22.803s]   stack code-words: 0x201867c
+[ 22.818s] FS-HIT #228 [OPEN] pc=0x020b9414 r0=0x027e39b4 r1=0x022c76bc r2=0x00000324 r3=0x00000000 lr=0x02012fac  file_id=804 (0x324)
+[ 22.818s]   stack code-words: 0x21149ec 0x20a06d0
+[ 22.822s] FS-HIT #229 [OPEN] pc=0x020b9414 r0=0x027e39cc r1=0x022c76bc r2=0x0000146c r3=0x00000000 lr=0x02012fac  file_id=5228 (0x146c)
+[ 22.822s]   stack code-words: 0x2089a48
+[ 22.823s] FS-HIT #230 [OPEN] pc=0x020b9414 r0=0x027e39b8 r1=0x022c76bc r2=0x000003b7 r3=0x00000000 lr=0x02012fac  file_id=951 (0x3b7)
+[ 22.823s]   stack code-words: 0x20430a4
+[ 23.624s] FS-HIT #231 [OPEN] pc=0x020b9414 r0=0x027e3954 r1=0x022c76bc r2=0x000012f1 r3=0x00000000 lr=0x02012fac  file_id=4849 (0x12f1)
+[ 23.624s]   stack code-words: 0x2114424 0x20a06d0
+[ 23.644s] FS-HIT #232 [OPEN] pc=0x020b9414 r0=0x027e3974 r1=0x022c76bc r2=0x0000027e r3=0x00000000 lr=0x02012fac  file_id=638 (0x27e)
+[ 23.644s]   stack code-words: 0x2114924 0x20a06d0
+[ 23.678s] FS-HIT #233 [OPEN] pc=0x020b9414 r0=0x027e3974 r1=0x022c76bc r2=0x00000280 r3=0x00000000 lr=0x02012fac  file_id=640 (0x280)
+[ 23.678s]   stack code-words: 0x211492c 0x20a06d0
+[ 23.682s] FS-HIT #234 [OPEN] pc=0x020b9414 r0=0x027e3974 r1=0x022c76bc r2=0x00000282 r3=0x00000000 lr=0x02012fac  file_id=642 (0x282)
+[ 23.682s]   stack code-words: 0x2114934 0x20a06d0
+[ 23.688s] FS-HIT #235 [OPEN] pc=0x020b9414 r0=0x027e3920 r1=0x022c76bc r2=0x00000417 r3=0x00000000 lr=0x02012fac  file_id=1047 (0x417)
+[ 23.688s]   stack code-words: 0x2019c28
+[ 23.690s] FS-HIT #236 [OPEN] pc=0x020b9414 r0=0x027e3920 r1=0x022c76bc r2=0x00000418 r3=0x00000000 lr=0x02012fac  file_id=1048 (0x418)
+[ 23.690s]   stack code-words: 0x2019c28
+[ 23.696s] FS-HIT #237 [OPEN] pc=0x020b9414 r0=0x027e3920 r1=0x022c76bc r2=0x00000e39 r3=0x00000000 lr=0x02012fac  file_id=3641 (0xe39)
+[ 23.696s]   stack code-words: 0x2019c28
+[ 23.698s] FS-HIT #238 [OPEN] pc=0x020b9414 r0=0x027e3920 r1=0x022c76bc r2=0x00000e3a r3=0x00000000 lr=0x02012fac  file_id=3642 (0xe3a)
+[ 23.698s]   stack code-words: 0x2019c28
+[ 23.707s] FS-HIT #239 [OPEN] pc=0x020b9414 r0=0x027e3920 r1=0x022c76bc r2=0x00000e3c r3=0x00000000 lr=0x02012fac  file_id=3644 (0xe3c)
+[ 23.707s]   stack code-words: 0x2019c28
+[ 23.709s] FS-HIT #240 [OPEN] pc=0x020b9414 r0=0x027e3920 r1=0x022c76bc r2=0x00000e3d r3=0x00000000 lr=0x02012fac  file_id=3645 (0xe3d)
+[ 23.709s]   stack code-words: 0x2019c28
+[ 23.718s] FS-HIT #241 [OPEN] pc=0x020b9414 r0=0x027e3920 r1=0x022c76bc r2=0x000013b3 r3=0x00000000 lr=0x02012fac  file_id=5043 (0x13b3)
+[ 23.718s]   stack code-words: 0x2019c28
+[ 23.720s] FS-HIT #242 [OPEN] pc=0x020b9414 r0=0x027e3920 r1=0x022c76bc r2=0x000013b4 r3=0x00000000 lr=0x02012fac  file_id=5044 (0x13b4)
+[ 23.720s]   stack code-words: 0x2019c28
+[ 23.723s] FS-HIT #243 [OPEN] pc=0x020b9414 r0=0x027e3920 r1=0x022c76bc r2=0x00000e35 r3=0x00000000 lr=0x02012fac  file_id=3637 (0xe35)
+[ 23.723s]   stack code-words: 0x2019c28
+[ 23.726s] FS-HIT #244 [OPEN] pc=0x020b9414 r0=0x027e3920 r1=0x022c76bc r2=0x00000e36 r3=0x00000000 lr=0x02012fac  file_id=3638 (0xe36)
+[ 23.726s]   stack code-words: 0x2019c28
+[ 23.730s] FS-HIT #245 [LOAD] pc=0x02018654 r0=0x027e39d4 r1=0x00000e37 r2=0x00000000 r3=0x0214e54c lr=0x02018554  file_id=3639 (0xe37)
+[ 23.730s]   stack code-words: 0x2028220 0x201a1fc 0x201846c
+[ 23.731s] FS-HIT #246 [OPEN] pc=0x020b9414 r0=0x027e3920 r1=0x022c76bc r2=0x00000e37 r3=0x00000000 lr=0x02012fac  file_id=3639 (0xe37)
+[ 23.731s]   stack code-words: 0x201867c
+[ 23.735s] FS-HIT #247 [OPEN] pc=0x020b9414 r0=0x027e3920 r1=0x022c76bc r2=0x00001378 r3=0x00000000 lr=0x02012fac  file_id=4984 (0x1378)
+[ 23.735s]   stack code-words: 0x2019c28
+[ 23.739s] FS-HIT #248 [OPEN] pc=0x020b9414 r0=0x027e3920 r1=0x022c76bc r2=0x00001379 r3=0x00000000 lr=0x02012fac  file_id=4985 (0x1379)
+[ 23.740s]   stack code-words: 0x2019c28
+[ 23.745s] FS-HIT #249 [OPEN] pc=0x020b9414 r0=0x027e3920 r1=0x022c76bc r2=0x000013b6 r3=0x00000000 lr=0x02012fac  file_id=5046 (0x13b6)
+[ 23.745s]   stack code-words: 0x2019c28
+[ 23.748s] FS-HIT #250 [OPEN] pc=0x020b9414 r0=0x027e3920 r1=0x022c76bc r2=0x000013b7 r3=0x00000000 lr=0x02012fac  file_id=5047 (0x13b7)
+[ 23.748s]   stack code-words: 0x2019c28
+[ 23.750s] FS-HIT #251 [OPEN] pc=0x020b9414 r0=0x027e3920 r1=0x022c76bc r2=0x000001b8 r3=0x00000000 lr=0x02012fac  file_id=440 (0x1b8)
+[ 23.750s]   stack code-words: 0x2019c28
+[ 23.752s] FS-HIT #252 [OPEN] pc=0x020b9414 r0=0x027e3920 r1=0x022c76bc r2=0x000001b9 r3=0x00000000 lr=0x02012fac  file_id=441 (0x1b9)
+[ 23.752s]   stack code-words: 0x2019c28
+[ 23.759s] FS-HIT #253 [OPEN] pc=0x020b9414 r0=0x027e3920 r1=0x022c76bc r2=0x00001241 r3=0x00000000 lr=0x02012fac  file_id=4673 (0x1241)
+[ 23.759s]   stack code-words: 0x2019c28
+[ 23.761s] FS-HIT #254 [OPEN] pc=0x020b9414 r0=0x027e3920 r1=0x022c76bc r2=0x00001242 r3=0x00000000 lr=0x02012fac  file_id=4674 (0x1242)
+[ 23.761s]   stack code-words: 0x2019c28
+[ 23.763s] FS-HIT #255 [LOAD] pc=0x02018654 r0=0x027e39e8 r1=0x00000e37 r2=0x00000000 r3=0x0214ecec lr=0x02018554  file_id=3639 (0xe37)
+[ 23.763s]   stack code-words: 0x20284ec 0x201a1fc 0x201846c
+[ 23.763s] FS-HIT #256 [OPEN] pc=0x020b9414 r0=0x027e3920 r1=0x022c76bc r2=0x00000e37 r3=0x00000000 lr=0x02012fac  file_id=3639 (0xe37)
+[ 23.764s]   stack code-words: 0x201867c
+[ 23.765s] FS-HIT #257 [OPEN] pc=0x020b9414 r0=0x027e38d0 r1=0x022c76bc r2=0x00000e09 r3=0x00000000 lr=0x02012fac  file_id=3593 (0xe09)
+[ 23.766s]   stack code-words: 0x2019c28
+[ 23.768s] FS-HIT #258 [OPEN] pc=0x020b9414 r0=0x027e38d0 r1=0x022c76bc r2=0x00000e0a r3=0x00000000 lr=0x02012fac  file_id=3594 (0xe0a)
+[ 23.768s]   stack code-words: 0x2019c28
+[ 23.771s] FS-HIT #259 [LOAD] pc=0x02018654 r0=0x027e3968 r1=0x00000b52 r2=0x00000000 r3=0x00000000 lr=0x0202793c  file_id=2898 (0xb52)
+[ 23.771s]   stack code-words: 0x21085cc
+[ 23.772s] FS-HIT #260 [OPEN] pc=0x020b9414 r0=0x027e38f8 r1=0x022c76bc r2=0x00000b52 r3=0x00000000 lr=0x02012fac  file_id=2898 (0xb52)
+[ 23.772s]   stack code-words: 0x201867c
+[ 23.775s] FS-HIT #261 [OPEN] pc=0x020b9414 r0=0x027e3900 r1=0x022c76bc r2=0x0000041a r3=0x00000000 lr=0x02012fac  file_id=1050 (0x41a)
+[ 23.775s]   stack code-words: 0x2019c28
+[ 23.777s] FS-HIT #262 [OPEN] pc=0x020b9414 r0=0x027e3900 r1=0x022c76bc r2=0x0000041b r3=0x00000000 lr=0x02012fac  file_id=1051 (0x41b)
+[ 23.777s]   stack code-words: 0x2019c28
+[ 23.779s] FS-HIT #263 [OPEN] pc=0x020b9414 r0=0x027e3900 r1=0x022c76bc r2=0x00001362 r3=0x00000000 lr=0x02012fac  file_id=4962 (0x1362)
+[ 23.779s]   stack code-words: 0x2019c28
+[ 23.781s] FS-HIT #264 [OPEN] pc=0x020b9414 r0=0x027e3900 r1=0x022c76bc r2=0x00001363 r3=0x00000000 lr=0x02012fac  file_id=4963 (0x1363)
+[ 23.781s]   stack code-words: 0x2019c28
+[ 23.783s] FS-HIT #265 [OPEN] pc=0x020b9414 r0=0x027e3900 r1=0x022c76bc r2=0x0000041a r3=0x00000000 lr=0x02012fac  file_id=1050 (0x41a)
+[ 23.783s]   stack code-words: 0x2019c28
+[ 23.785s] FS-HIT #266 [OPEN] pc=0x020b9414 r0=0x027e3900 r1=0x022c76bc r2=0x0000041b r3=0x00000000 lr=0x02012fac  file_id=1051 (0x41b)
+[ 23.785s]   stack code-words: 0x2019c28
+[ 23.787s] FS-HIT #267 [OPEN] pc=0x020b9414 r0=0x027e39bc r1=0x022c76bc r2=0x0000146c r3=0x00000000 lr=0x02012fac  file_id=5228 (0x146c)
+[ 23.787s]   stack code-words: 0x2088d64
+[ 23.804s] FS-HIT #268 [OPEN] pc=0x020b9414 r0=0x027e3948 r1=0x022c76bc r2=0x00001365 r3=0x00000000 lr=0x02012fac  file_id=4965 (0x1365)
+[ 23.804s]   stack code-words: 0x2017c68
+[ 23.807s] FS-HIT #269 [OPEN] pc=0x020b9414 r0=0x027e3948 r1=0x022c76bc r2=0x00001364 r3=0x00000000 lr=0x02012fac  file_id=4964 (0x1364)
+[ 23.807s]   stack code-words: 0x2017c68
+[ 23.845s] FS-HIT #270 [OPEN] pc=0x020b9414 r0=0x027e3948 r1=0x022c76bc r2=0x00001366 r3=0x00000000 lr=0x02012fac  file_id=4966 (0x1366)
+[ 23.845s]   stack code-words: 0x2017c68
+[ 23.989s] FS-HIT #271 [OPEN] pc=0x020b9414 r0=0x027e3948 r1=0x022c76bc r2=0x00001367 r3=0x00000000 lr=0x02012fac  file_id=4967 (0x1367)
+[ 23.989s]   stack code-words: 0x2017c68
+[ 23.992s] FS-HIT #272 [OPEN] pc=0x020b9414 r0=0x027e3948 r1=0x022c76bc r2=0x00001368 r3=0x00000000 lr=0x02012fac  file_id=4968 (0x1368)
+[ 23.992s]   stack code-words: 0x2017c68
+[ 24.681s] FS-HIT #273 [OPEN] pc=0x020b9414 r0=0x027e3950 r1=0x022c76bc r2=0x0000124e r3=0x00000000 lr=0x02012fac  file_id=4686 (0x124e)
+[ 24.681s]   stack code-words: 0x2019c28
+[ 24.684s] FS-HIT #274 [OPEN] pc=0x020b9414 r0=0x027e3950 r1=0x022c76bc r2=0x0000124f r3=0x00000000 lr=0x02012fac  file_id=4687 (0x124f)
+[ 24.684s]   stack code-words: 0x2019c28
+[ 24.687s] FS-HIT #275 [OPEN] pc=0x020b9414 r0=0x027e3950 r1=0x022c76bc r2=0x00001234 r3=0x00000000 lr=0x02012fac  file_id=4660 (0x1234)
+[ 24.687s]   stack code-words: 0x2019c28
+[ 24.690s] FS-HIT #276 [OPEN] pc=0x020b9414 r0=0x027e3950 r1=0x022c76bc r2=0x00001235 r3=0x00000000 lr=0x02012fac  file_id=4661 (0x1235)
+[ 24.690s]   stack code-words: 0x2019c28
+[ 24.693s] FS-HIT #277 [OPEN] pc=0x020b9414 r0=0x027e3950 r1=0x022c76bc r2=0x00001292 r3=0x00000000 lr=0x02012fac  file_id=4754 (0x1292)
+[ 24.693s]   stack code-words: 0x2019c28
+[ 24.695s] FS-HIT #278 [OPEN] pc=0x020b9414 r0=0x027e3950 r1=0x022c76bc r2=0x00001293 r3=0x00000000 lr=0x02012fac  file_id=4755 (0x1293)
+[ 24.696s]   stack code-words: 0x2019c28
+[ 24.699s] FS-HIT #279 [OPEN] pc=0x020b9414 r0=0x027e3950 r1=0x022c76bc r2=0x00001226 r3=0x00000000 lr=0x02012fac  file_id=4646 (0x1226)
+[ 24.699s]   stack code-words: 0x2019c28
+[ 24.701s] FS-HIT #280 [OPEN] pc=0x020b9414 r0=0x027e3950 r1=0x022c76bc r2=0x00001227 r3=0x00000000 lr=0x02012fac  file_id=4647 (0x1227)
+[ 24.701s]   stack code-words: 0x2019c28
+[ 24.706s] FS-HIT #281 [OPEN] pc=0x020b9414 r0=0x027e3980 r1=0x022c76bc r2=0x000012b8 r3=0x00000000 lr=0x02012fac  file_id=4792 (0x12b8)
+[ 24.706s]   stack code-words: 0x2019c28
+[ 24.708s] FS-HIT #282 [OPEN] pc=0x020b9414 r0=0x027e3980 r1=0x022c76bc r2=0x000012b9 r3=0x00000000 lr=0x02012fac  file_id=4793 (0x12b9)
+[ 24.708s]   stack code-words: 0x2019c28
+[ 25.038s] FS-HIT #283 [OPEN] pc=0x020b9414 r0=0x027e383c r1=0x022c76bc r2=0x0000027d r3=0x00000000 lr=0x02012fac  file_id=637 (0x27d)
+[ 25.038s]   stack code-words: 0x202af94
+[ 25.040s] FS-HIT #284 [OPEN] pc=0x020b9414 r0=0x027e383c r1=0x022c76bc r2=0x0000027f r3=0x00000000 lr=0x02012fac  file_id=639 (0x27f)
+[ 25.040s]   stack code-words: 0x202af94
+[ 25.043s] FS-HIT #285 [OPEN] pc=0x020b9414 r0=0x027e383c r1=0x022c76bc r2=0x00000281 r3=0x00000000 lr=0x02012fac  file_id=641 (0x281)
+[ 25.043s]   stack code-words: 0x202af94
+[ 25.046s] FS-HIT #286 [OPEN] pc=0x020b9414 r0=0x027e383c r1=0x022c76bc r2=0x00000281 r3=0x00000000 lr=0x02012fac  file_id=641 (0x281)
+[ 25.046s]   stack code-words: 0x202af94
+[ 25.049s] FS-HIT #287 [OPEN] pc=0x020b9414 r0=0x027e385c r1=0x022c76bc r2=0x00000025 r3=0x00000000 lr=0x02012fac  file_id=37 (0x25)
+[ 25.050s]   stack code-words: 0x202af94
+[ 25.189s] FS-HIT #288 [OPEN] pc=0x020b9414 r0=0x027e385c r1=0x022c76bc r2=0x0000001c r3=0x00000000 lr=0x02012fac  file_id=28 (0x1c)
+[ 25.189s]   stack code-words: 0x202af94
+[ 27.367s] FS-HIT #289 [OPEN] pc=0x020b9414 r0=0x027e3990 r1=0x022c76bc r2=0x00001427 r3=0x00000000 lr=0x02012fac  file_id=5159 (0x1427)
+[ 27.368s]   stack code-words: 0x202e2f0
+[ 27.394s] FS-HIT #290 [OPEN] pc=0x020b9414 r0=0x027e3990 r1=0x022c76bc r2=0x00001428 r3=0x00000000 lr=0x02012fac  file_id=5160 (0x1428)
+[ 27.394s]   stack code-words: 0x202e2f0
+[ 27.396s] FS-HIT #291 [OPEN] pc=0x020b9414 r0=0x027e3990 r1=0x022c76bc r2=0x0000115b r3=0x00000000 lr=0x02012fac  file_id=4443 (0x115b)
+[ 27.396s]   stack code-words: 0x202e2f0
+[ 27.400s] FS-HIT #292 [OPEN] pc=0x020b9414 r0=0x027e3990 r1=0x022c76bc r2=0x00001429 r3=0x00000000 lr=0x02012fac  file_id=5161 (0x1429)
+[ 27.400s]   stack code-words: 0x202e2f0
+[ 27.404s] FS-HIT #293 [LOAD] pc=0x02018654 r0=0x021a2474 r1=0x000012e4 r2=0x00000000 r3=0x00000000 lr=0x0204427c  file_id=4836 (0x12e4)
+[ 27.404s]   stack code-words: 0x201878c 0x2043e1c 0x2021ff4
+[ 27.405s] FS-HIT #294 [OPEN] pc=0x020b9414 r0=0x027e3998 r1=0x022c76bc r2=0x000012e4 r3=0x00000000 lr=0x02012fac  file_id=4836 (0x12e4)
+[ 27.405s]   stack code-words: 0x201867c
+[ 27.409s] FS-HIT #295 [OPEN] pc=0x020b9414 r0=0x027e3980 r1=0x022c76bc r2=0x00001155 r3=0x00000000 lr=0x02012fac  file_id=4437 (0x1155)
+[ 27.409s]   stack code-words: 0x2019c28
+[ 27.411s] FS-HIT #296 [OPEN] pc=0x020b9414 r0=0x027e3980 r1=0x022c76bc r2=0x00001156 r3=0x00000000 lr=0x02012fac  file_id=4438 (0x1156)
+[ 27.411s]   stack code-words: 0x2019c28
+[ 27.413s] FS-HIT #297 [OPEN] pc=0x020b9414 r0=0x027e3958 r1=0x022c76bc r2=0x000011f2 r3=0x00000000 lr=0x02012fac  file_id=4594 (0x11f2)
+[ 27.413s]   stack code-words: 0x2019c28
+[ 27.415s] FS-HIT #298 [OPEN] pc=0x020b9414 r0=0x027e3958 r1=0x022c76bc r2=0x000011f3 r3=0x00000000 lr=0x02012fac  file_id=4595 (0x11f3)
+[ 27.415s]   stack code-words: 0x2019c28
+[ 27.418s] FS-HIT #299 [OPEN] pc=0x020b9414 r0=0x027e3958 r1=0x022c76bc r2=0x000011f5 r3=0x00000000 lr=0x02012fac  file_id=4597 (0x11f5)
+[ 27.418s]   stack code-words: 0x2019c28
+[ 27.420s] FS-HIT #300 [OPEN] pc=0x020b9414 r0=0x027e3958 r1=0x022c76bc r2=0x000011f6 r3=0x00000000 lr=0x02012fac  file_id=4598 (0x11f6)
+[ 27.420s]   stack code-words: 0x2019c28
+[ 27.422s] FS-HIT #301 [OPEN] pc=0x020b9414 r0=0x027e3958 r1=0x022c76bc r2=0x00000164 r3=0x00000000 lr=0x02012fac  file_id=356 (0x164)
+[ 27.422s]   stack code-words: 0x2019c28
+[ 27.424s] FS-HIT #302 [OPEN] pc=0x020b9414 r0=0x027e3958 r1=0x022c76bc r2=0x00000165 r3=0x00000000 lr=0x02012fac  file_id=357 (0x165)
+[ 27.424s]   stack code-words: 0x2019c28
+[ 27.427s] FS-HIT #303 [OPEN] pc=0x020b9414 r0=0x027e3958 r1=0x022c76bc r2=0x000012a1 r3=0x00000000 lr=0x02012fac  file_id=4769 (0x12a1)
+[ 27.427s]   stack code-words: 0x2019c28
+[ 27.428s] FS-HIT #304 [OPEN] pc=0x020b9414 r0=0x027e3958 r1=0x022c76bc r2=0x000012a2 r3=0x00000000 lr=0x02012fac  file_id=4770 (0x12a2)
+[ 27.428s]   stack code-words: 0x2019c28
+[ 27.431s] FS-HIT #305 [OPEN] pc=0x020b9414 r0=0x027e3958 r1=0x022c76bc r2=0x000012c3 r3=0x00000000 lr=0x02012fac  file_id=4803 (0x12c3)
+[ 27.431s]   stack code-words: 0x2019c28
+[ 27.433s] FS-HIT #306 [OPEN] pc=0x020b9414 r0=0x027e3958 r1=0x022c76bc r2=0x000012c4 r3=0x00000000 lr=0x02012fac  file_id=4804 (0x12c4)
+[ 27.433s]   stack code-words: 0x2019c28
+[ 27.436s] FS-HIT #307 [LOAD] pc=0x02018654 r0=0x021a278c r1=0x000012a3 r2=0x00000000 r3=0xcec20bee lr=0x02043bc4  file_id=4771 (0x12a3)
+[ 27.437s]   stack code-words: 0x2108f9c
+[ 27.438s] FS-HIT #308 [OPEN] pc=0x020b9414 r0=0x027e3970 r1=0x022c76bc r2=0x000012a3 r3=0x00000000 lr=0x02012fac  file_id=4771 (0x12a3)
+[ 27.438s]   stack code-words: 0x201867c
+[ 27.439s] FS-HIT #309 [LOAD] pc=0x02018654 r0=0x021a27a0 r1=0x000012c5 r2=0x00000000 r3=0x00000000 lr=0x02043c28  file_id=4805 (0x12c5)
+[ 27.439s]   stack code-words: 0x2108f9c
+[ 27.440s] FS-HIT #310 [OPEN] pc=0x020b9414 r0=0x027e3970 r1=0x022c76bc r2=0x000012c5 r3=0x00000000 lr=0x02012fac  file_id=4805 (0x12c5)
+[ 27.440s]   stack code-words: 0x201867c
+[ 27.442s] FS-HIT #311 [LOAD] pc=0x02018654 r0=0x027e3a48 r1=0x000012de r2=0x00000000 r3=0x000000b4 lr=0x0202200c  file_id=4830 (0x12de)
+[ 27.443s] FS-HIT #312 [OPEN] pc=0x020b9414 r0=0x027e39b8 r1=0x022c76bc r2=0x000012de r3=0x00000000 lr=0x02012fac  file_id=4830 (0x12de)
+[ 27.443s]   stack code-words: 0x201867c
+[ 27.458s] FS-HIT #313 [OPEN] pc=0x020b9414 r0=0x027e39b4 r1=0x022c76bc r2=0x00000324 r3=0x00000000 lr=0x02012fac  file_id=804 (0x324)
+[ 27.458s]   stack code-words: 0x21149ec 0x20a06d0
+[ 27.462s] FS-HIT #314 [OPEN] pc=0x020b9414 r0=0x027e39cc r1=0x022c76bc r2=0x0000146c r3=0x00000000 lr=0x02012fac  file_id=5228 (0x146c)
+[ 27.462s]   stack code-words: 0x2089a48
+[ 27.463s] FS-HIT #315 [OPEN] pc=0x020b9414 r0=0x027e39b8 r1=0x022c76bc r2=0x000003ba r3=0x00000000 lr=0x02012fac  file_id=954 (0x3ba)
+[ 27.464s]   stack code-words: 0x20430a4
+[ 27.886s] FS-HIT #316 [OPEN] pc=0x020b9414 r0=0x027e3954 r1=0x022c76bc r2=0x000012f1 r3=0x00000000 lr=0x02012fac  file_id=4849 (0x12f1)
+[ 27.886s]   stack code-words: 0x2114424 0x20a06d0
+[ 27.907s] FS-HIT #317 [OPEN] pc=0x020b9414 r0=0x027e3974 r1=0x022c76bc r2=0x0000027e r3=0x00000000 lr=0x02012fac  file_id=638 (0x27e)
+[ 27.907s]   stack code-words: 0x2114924 0x20a06d0
+[ 27.940s] FS-HIT #318 [OPEN] pc=0x020b9414 r0=0x027e3974 r1=0x022c76bc r2=0x00000280 r3=0x00000000 lr=0x02012fac  file_id=640 (0x280)
+[ 27.940s]   stack code-words: 0x211492c 0x20a06d0
+[ 27.944s] FS-HIT #319 [OPEN] pc=0x020b9414 r0=0x027e3974 r1=0x022c76bc r2=0x00000282 r3=0x00000000 lr=0x02012fac  file_id=642 (0x282)
+[ 27.944s]   stack code-words: 0x2114934 0x20a06d0
+[ 27.949s] FS-HIT #320 [OPEN] pc=0x020b9414 r0=0x027e3920 r1=0x022c76bc r2=0x00000417 r3=0x00000000 lr=0x02012fac  file_id=1047 (0x417)
+[ 27.949s]   stack code-words: 0x2019c28
+[ 27.951s] FS-HIT #321 [OPEN] pc=0x020b9414 r0=0x027e3920 r1=0x022c76bc r2=0x00000418 r3=0x00000000 lr=0x02012fac  file_id=1048 (0x418)
+[ 27.951s]   stack code-words: 0x2019c28
+[ 27.957s] FS-HIT #322 [OPEN] pc=0x020b9414 r0=0x027e3920 r1=0x022c76bc r2=0x00000e39 r3=0x00000000 lr=0x02012fac  file_id=3641 (0xe39)
+[ 27.957s]   stack code-words: 0x2019c28
+[ 27.959s] FS-HIT #323 [OPEN] pc=0x020b9414 r0=0x027e3920 r1=0x022c76bc r2=0x00000e3a r3=0x00000000 lr=0x02012fac  file_id=3642 (0xe3a)
+[ 27.960s]   stack code-words: 0x2019c28
+[ 27.968s] FS-HIT #324 [OPEN] pc=0x020b9414 r0=0x027e3920 r1=0x022c76bc r2=0x00000e3c r3=0x00000000 lr=0x02012fac  file_id=3644 (0xe3c)
+[ 27.968s]   stack code-words: 0x2019c28
+[ 27.970s] FS-HIT #325 [OPEN] pc=0x020b9414 r0=0x027e3920 r1=0x022c76bc r2=0x00000e3d r3=0x00000000 lr=0x02012fac  file_id=3645 (0xe3d)
+[ 27.970s]   stack code-words: 0x2019c28
+[ 27.979s] FS-HIT #326 [OPEN] pc=0x020b9414 r0=0x027e3920 r1=0x022c76bc r2=0x000013b3 r3=0x00000000 lr=0x02012fac  file_id=5043 (0x13b3)
+[ 27.980s]   stack code-words: 0x2019c28
+[ 27.982s] FS-HIT #327 [OPEN] pc=0x020b9414 r0=0x027e3920 r1=0x022c76bc r2=0x000013b4 r3=0x00000000 lr=0x02012fac  file_id=5044 (0x13b4)
+[ 27.982s]   stack code-words: 0x2019c28
+[ 27.984s] FS-HIT #328 [OPEN] pc=0x020b9414 r0=0x027e3920 r1=0x022c76bc r2=0x00000e35 r3=0x00000000 lr=0x02012fac  file_id=3637 (0xe35)
+[ 27.984s]   stack code-words: 0x2019c28
+[ 27.986s] FS-HIT #329 [OPEN] pc=0x020b9414 r0=0x027e3920 r1=0x022c76bc r2=0x00000e36 r3=0x00000000 lr=0x02012fac  file_id=3638 (0xe36)
+[ 27.986s]   stack code-words: 0x2019c28
+[ 27.989s] FS-HIT #330 [LOAD] pc=0x02018654 r0=0x027e39d4 r1=0x00000e37 r2=0x00000000 r3=0x0214e54c lr=0x02018554  file_id=3639 (0xe37)
+[ 27.989s]   stack code-words: 0x2028220 0x201a1fc 0x201846c
+[ 27.992s] FS-HIT #331 [OPEN] pc=0x020b9414 r0=0x027e3920 r1=0x022c76bc r2=0x00000e37 r3=0x00000000 lr=0x02012fac  file_id=3639 (0xe37)
+[ 27.992s]   stack code-words: 0x201867c
+[ 27.995s] FS-HIT #332 [OPEN] pc=0x020b9414 r0=0x027e3920 r1=0x022c76bc r2=0x00001378 r3=0x00000000 lr=0x02012fac  file_id=4984 (0x1378)
+[ 27.995s]   stack code-words: 0x2019c28
+[ 27.999s] FS-HIT #333 [OPEN] pc=0x020b9414 r0=0x027e3920 r1=0x022c76bc r2=0x00001379 r3=0x00000000 lr=0x02012fac  file_id=4985 (0x1379)
+[ 27.999s]   stack code-words: 0x2019c28
+[ 28.004s] FS-HIT #334 [OPEN] pc=0x020b9414 r0=0x027e3920 r1=0x022c76bc r2=0x000013b6 r3=0x00000000 lr=0x02012fac  file_id=5046 (0x13b6)
+[ 28.004s]   stack code-words: 0x2019c28
+[ 28.007s] FS-HIT #335 [OPEN] pc=0x020b9414 r0=0x027e3920 r1=0x022c76bc r2=0x000013b7 r3=0x00000000 lr=0x02012fac  file_id=5047 (0x13b7)
+[ 28.007s]   stack code-words: 0x2019c28
+[ 28.010s] FS-HIT #336 [OPEN] pc=0x020b9414 r0=0x027e3920 r1=0x022c76bc r2=0x000001b8 r3=0x00000000 lr=0x02012fac  file_id=440 (0x1b8)
+[ 28.010s]   stack code-words: 0x2019c28
+[ 28.013s] FS-HIT #337 [OPEN] pc=0x020b9414 r0=0x027e3920 r1=0x022c76bc r2=0x000001b9 r3=0x00000000 lr=0x02012fac  file_id=441 (0x1b9)
+[ 28.013s]   stack code-words: 0x2019c28
+[ 28.018s] FS-HIT #338 [OPEN] pc=0x020b9414 r0=0x027e3920 r1=0x022c76bc r2=0x00001241 r3=0x00000000 lr=0x02012fac  file_id=4673 (0x1241)
+[ 28.018s]   stack code-words: 0x2019c28
+[ 28.020s] FS-HIT #339 [OPEN] pc=0x020b9414 r0=0x027e3920 r1=0x022c76bc r2=0x00001242 r3=0x00000000 lr=0x02012fac  file_id=4674 (0x1242)
+[ 28.020s]   stack code-words: 0x2019c28
+[ 28.022s] FS-HIT #340 [LOAD] pc=0x02018654 r0=0x027e39e8 r1=0x00000e37 r2=0x00000000 r3=0x0214ecec lr=0x02018554  file_id=3639 (0xe37)
+[ 28.022s]   stack code-words: 0x20284ec 0x201a1fc 0x201846c
+[ 28.024s] FS-HIT #341 [OPEN] pc=0x020b9414 r0=0x027e3920 r1=0x022c76bc r2=0x00000e37 r3=0x00000000 lr=0x02012fac  file_id=3639 (0xe37)
+[ 28.024s]   stack code-words: 0x201867c
+[ 28.026s] FS-HIT #342 [OPEN] pc=0x020b9414 r0=0x027e38d0 r1=0x022c76bc r2=0x00000e09 r3=0x00000000 lr=0x02012fac  file_id=3593 (0xe09)
+[ 28.026s]   stack code-words: 0x2019c28
+[ 28.028s] FS-HIT #343 [OPEN] pc=0x020b9414 r0=0x027e38d0 r1=0x022c76bc r2=0x00000e0a r3=0x00000000 lr=0x02012fac  file_id=3594 (0xe0a)
+[ 28.028s]   stack code-words: 0x2019c28
+[ 28.031s] FS-HIT #344 [LOAD] pc=0x02018654 r0=0x027e3968 r1=0x00000b52 r2=0x00000000 r3=0x00000000 lr=0x0202793c  file_id=2898 (0xb52)
+[ 28.031s]   stack code-words: 0x21085cc
+[ 28.032s] FS-HIT #345 [OPEN] pc=0x020b9414 r0=0x027e38f8 r1=0x022c76bc r2=0x00000b52 r3=0x00000000 lr=0x02012fac  file_id=2898 (0xb52)
+[ 28.032s]   stack code-words: 0x201867c
+[ 28.034s] FS-HIT #346 [OPEN] pc=0x020b9414 r0=0x027e3900 r1=0x022c76bc r2=0x0000041a r3=0x00000000 lr=0x02012fac  file_id=1050 (0x41a)
+[ 28.034s]   stack code-words: 0x2019c28
+[ 28.036s] FS-HIT #347 [OPEN] pc=0x020b9414 r0=0x027e3900 r1=0x022c76bc r2=0x0000041b r3=0x00000000 lr=0x02012fac  file_id=1051 (0x41b)
+[ 28.036s]   stack code-words: 0x2019c28
+[ 28.038s] FS-HIT #348 [OPEN] pc=0x020b9414 r0=0x027e3900 r1=0x022c76bc r2=0x00001362 r3=0x00000000 lr=0x02012fac  file_id=4962 (0x1362)
+[ 28.038s]   stack code-words: 0x2019c28
+[ 28.040s] FS-HIT #349 [OPEN] pc=0x020b9414 r0=0x027e3900 r1=0x022c76bc r2=0x00001363 r3=0x00000000 lr=0x02012fac  file_id=4963 (0x1363)
+[ 28.040s]   stack code-words: 0x2019c28
+[ 28.042s] FS-HIT #350 [OPEN] pc=0x020b9414 r0=0x027e3900 r1=0x022c76bc r2=0x0000041a r3=0x00000000 lr=0x02012fac  file_id=1050 (0x41a)
+[ 28.042s]   stack code-words: 0x2019c28
+[ 28.045s] FS-HIT #351 [OPEN] pc=0x020b9414 r0=0x027e3900 r1=0x022c76bc r2=0x0000041b r3=0x00000000 lr=0x02012fac  file_id=1051 (0x41b)
+[ 28.045s]   stack code-words: 0x2019c28
+[ 28.046s] FS-HIT #352 [OPEN] pc=0x020b9414 r0=0x027e39bc r1=0x022c76bc r2=0x0000146c r3=0x00000000 lr=0x02012fac  file_id=5228 (0x146c)
+[ 28.046s]   stack code-words: 0x2088d64
+[ 28.061s] FS-HIT #353 [OPEN] pc=0x020b9414 r0=0x027e3948 r1=0x022c76bc r2=0x00001365 r3=0x00000000 lr=0x02012fac  file_id=4965 (0x1365)
+[ 28.061s]   stack code-words: 0x2017c68
+[ 28.063s] FS-HIT #354 [OPEN] pc=0x020b9414 r0=0x027e3948 r1=0x022c76bc r2=0x00001364 r3=0x00000000 lr=0x02012fac  file_id=4964 (0x1364)
+[ 28.063s]   stack code-words: 0x2017c68
+[ 28.098s] FS-HIT #355 [OPEN] pc=0x020b9414 r0=0x027e3948 r1=0x022c76bc r2=0x00001366 r3=0x00000000 lr=0x02012fac  file_id=4966 (0x1366)
+[ 28.098s]   stack code-words: 0x2017c68
+[ 28.237s] FS-HIT #356 [OPEN] pc=0x020b9414 r0=0x027e3948 r1=0x022c76bc r2=0x00001367 r3=0x00000000 lr=0x02012fac  file_id=4967 (0x1367)
+[ 28.237s]   stack code-words: 0x2017c68
+[ 28.239s] FS-HIT #357 [OPEN] pc=0x020b9414 r0=0x027e3948 r1=0x022c76bc r2=0x00001368 r3=0x00000000 lr=0x02012fac  file_id=4968 (0x1368)
+[ 28.239s]   stack code-words: 0x2017c68
+[ 28.348s] FS-HIT #358 [OPEN] pc=0x020b9414 r0=0x027e3950 r1=0x022c76bc r2=0x0000124e r3=0x00000000 lr=0x02012fac  file_id=4686 (0x124e)
+[ 28.348s]   stack code-words: 0x2019c28
+[ 28.352s] FS-HIT #359 [OPEN] pc=0x020b9414 r0=0x027e3950 r1=0x022c76bc r2=0x0000124f r3=0x00000000 lr=0x02012fac  file_id=4687 (0x124f)
+[ 28.352s]   stack code-words: 0x2019c28
+[ 28.355s] FS-HIT #360 [OPEN] pc=0x020b9414 r0=0x027e3950 r1=0x022c76bc r2=0x00001234 r3=0x00000000 lr=0x02012fac  file_id=4660 (0x1234)
+[ 28.355s]   stack code-words: 0x2019c28
+[ 28.357s] FS-HIT #361 [OPEN] pc=0x020b9414 r0=0x027e3950 r1=0x022c76bc r2=0x00001235 r3=0x00000000 lr=0x02012fac  file_id=4661 (0x1235)
+[ 28.357s]   stack code-words: 0x2019c28
+[ 28.359s] FS-HIT #362 [OPEN] pc=0x020b9414 r0=0x027e3950 r1=0x022c76bc r2=0x00001292 r3=0x00000000 lr=0x02012fac  file_id=4754 (0x1292)
+[ 28.359s]   stack code-words: 0x2019c28
+[ 28.361s] FS-HIT #363 [OPEN] pc=0x020b9414 r0=0x027e3950 r1=0x022c76bc r2=0x00001293 r3=0x00000000 lr=0x02012fac  file_id=4755 (0x1293)
+[ 28.361s]   stack code-words: 0x2019c28
+[ 28.365s] FS-HIT #364 [OPEN] pc=0x020b9414 r0=0x027e3950 r1=0x022c76bc r2=0x00001226 r3=0x00000000 lr=0x02012fac  file_id=4646 (0x1226)
+[ 28.365s]   stack code-words: 0x2019c28
+[ 28.368s] FS-HIT #365 [OPEN] pc=0x020b9414 r0=0x027e3950 r1=0x022c76bc r2=0x00001227 r3=0x00000000 lr=0x02012fac  file_id=4647 (0x1227)
+[ 28.368s]   stack code-words: 0x2019c28
+[ 28.372s] FS-HIT #366 [OPEN] pc=0x020b9414 r0=0x027e3980 r1=0x022c76bc r2=0x000012b8 r3=0x00000000 lr=0x02012fac  file_id=4792 (0x12b8)
+[ 28.372s]   stack code-words: 0x2019c28
+[ 28.374s] FS-HIT #367 [OPEN] pc=0x020b9414 r0=0x027e3980 r1=0x022c76bc r2=0x000012b9 r3=0x00000000 lr=0x02012fac  file_id=4793 (0x12b9)
+[ 28.374s]   stack code-words: 0x2019c28
+[ 28.754s] FS-HIT #368 [OPEN] pc=0x020b9414 r0=0x027e383c r1=0x022c76bc r2=0x0000027d r3=0x00000000 lr=0x02012fac  file_id=637 (0x27d)
+[ 28.754s]   stack code-words: 0x202af94
+[ 28.756s] FS-HIT #369 [OPEN] pc=0x020b9414 r0=0x027e383c r1=0x022c76bc r2=0x0000027f r3=0x00000000 lr=0x02012fac  file_id=639 (0x27f)
+[ 28.756s]   stack code-words: 0x202af94
+[ 28.758s] FS-HIT #370 [OPEN] pc=0x020b9414 r0=0x027e383c r1=0x022c76bc r2=0x00000281 r3=0x00000000 lr=0x02012fac  file_id=641 (0x281)
+[ 28.758s]   stack code-words: 0x202af94
+[ 28.762s] FS-HIT #371 [OPEN] pc=0x020b9414 r0=0x027e383c r1=0x022c76bc r2=0x00000281 r3=0x00000000 lr=0x02012fac  file_id=641 (0x281)
+[ 28.762s]   stack code-words: 0x202af94
+[ 28.765s] FS-HIT #372 [OPEN] pc=0x020b9414 r0=0x027e385c r1=0x022c76bc r2=0x00000025 r3=0x00000000 lr=0x02012fac  file_id=37 (0x25)
+[ 28.765s]   stack code-words: 0x202af94
+[ 28.942s] FS-HIT #373 [OPEN] pc=0x020b9414 r0=0x027e385c r1=0x022c76bc r2=0x0000001c r3=0x00000000 lr=0x02012fac  file_id=28 (0x1c)
+[ 28.942s]   stack code-words: 0x202af94
+[ 29.800s] FS-HIT #374 [OPEN] pc=0x020b9414 r0=0x027e385c r1=0x022c76bc r2=0x00000025 r3=0x00000000 lr=0x02012fac  file_id=37 (0x25)
+[ 29.800s]   stack code-words: 0x202af94
+[ 30.781s] continue failed (stopping trap loop): Remote connection closed
+[ 30.781s] FINAL: hits=374

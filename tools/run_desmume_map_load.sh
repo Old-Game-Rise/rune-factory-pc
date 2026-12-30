@@ -23,11 +23,11 @@
 # Output: analysis/reports/map_load_trace.log (+ .gdb stderr)
 set -u
 
-LIMIT=${1:-300}
+LIMIT=${1:-600}
 DESMUME=${DESMUME_BIN:-/home/gigabyte/desmume/desmume/src/frontend/posix/build/cli/desmume-cli}
 ROM=${ROM_PATH:-roms/original/Rune_Factory_A_Fantasy_Harvest_Moon_(U)(Xenophobia)UNDUB.nds}
 PORT=${GDB_PORT:-3336}
-FS_BUDGET=${FS_BUDGET:-60}
+FS_BUDGET=${FS_BUDGET:-2000}
 TRACE_LOG="analysis/reports/map_load_trace.log"
 GDB_LOG="$TRACE_LOG.gdb"
 DLOG=/tmp/desmume_map_load.out

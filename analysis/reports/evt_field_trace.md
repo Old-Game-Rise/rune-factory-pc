@@ -304,17 +304,42 @@ but **no third `.map` load appeared** — the evt=2 trigger was not fired.
 The user confirmed they visited the evt=2 area but did not trigger the warp.
 No crash; "Remote connection closed" = manual emulator exit.
 
-**Remaining gap:** capture the evt=2 farm→house transition to confirm the
-destination `.map` (HYPOTHESIS: `954 FARM_ROOM01A`). The trigger zone is
-well-defined: record AABB tiles (37,25)–(40,29), trigger column x=36, z=24–29
-(`analysis/reports/farm_map_evt2.txt`). Next run: walk to x=36/z=24–29 and
-press into the wall (east, toward the house) to fire evt=2.
+**Remaining gap (run 2):** capture the farm→house transition to confirm the
+destination `.map`. **Resolved by run 3 (§8.6)** via the front door.
+
+### 8.6 Dynamic trace RUN 3 (2026-12-30, budget 2000): farm→house CONFIRMED
+
+Trace: `analysis/reports/map_load_trace.log` (374 hits; user closed emulator
+manually at 30.8s — "Remote connection closed", no crash). User executed:
+boot → house → farm (front door) → **back to house (front door)**. All three
+transitions captured:
+
+| time | hit | destination `.map` | transition |
+|------|-----|-------------------|------------|
+| 17.14s | #145 | `954 FARM_ROOM01A.map` | game start → house |
+| 22.82s | #230 | `951 FARM_01_SPRING.map` | house → farm (front door) |
+| **27.46s** | **#315** | **`954 FARM_ROOM01A.map`** | **farm → house (front door)** |
+
+The farm→house return (#315) has the identical sequence: weather/season
+objects → `pal_field01.NCLR` (4830, `[LOAD]` lr=`0x0202200c` — executor
+marker) → shadow (804) → event.bin (5228) → **`FARM_ROOM01A.map` (954)** →
+RAGNA player (4849) → fx (638/640/642).
+
+**CONFIRMED**: the farm→house door transition loads `954 FARM_ROOM01A.map`,
+validating the HYPOTHESIS. The `main.c` evt==2→FARM_ROOM01A placeholder is
+now backed by dynamic evidence.
+
+**Caveat**: this was the **front door**, not the evt=2 west-wall trigger (the
+user could not fire evt=2 in runs 2–3). The trace logs file_ids, not evt
+fields, so the front-door record's evt value is not directly captured. The
+evt=2 west-wall record remains a separate open item. For the port, the
+confirmed farm→house destination is sufficient for data-driven M2 warps.
 
 ## 9. Next steps
 
-1. **Re-run the dynamic trace** and actually trigger the evt=2 farm→house
-   warp (trigger column x=36, z=24–29; press east into the house wall) to
-   capture the destination `.map` file_id — the last missing link.
+1. ~~Re-run the dynamic trace~~ **DONE (run 3, §8.6)** — farm→house
+   destination confirmed as `954 FARM_ROOM01A.map` via the front-door
+   transition. The evt=2 west-wall trigger remains a separate open item.
 2. **Revise `src/game/main.c`**: the `evt==2 → FARM_ROOM01A` warp is a
    HYPOTHESIS placeholder. Keep it but mark it clearly, OR gate it behind a
    config flag until the target-map writer is confirmed. House spawn fallback

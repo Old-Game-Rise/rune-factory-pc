@@ -1984,10 +1984,18 @@ passes `0x12de` at its three transition call sites.
   (animation loads confirm movement) but no third `.map` load appeared — the
   warp was not fired. User confirmed they visited the evt=2 area but did not
   trigger it.
-- **Open**: evt=2 destination `.map` still UNCONFIRMED (HYPOTHESIS: 954
-  FARM_ROOM01A). `main.c` evt==2→FARM_ROOM01A warp remains a HYPOTHESIS
-  placeholder. Next: re-run the trace and actually fire evt=2 (trigger column
-  x=36, z=24–29; press east into the house wall).
+- **Dynamic trace RUN 3 (2026-12-30, budget 2000): farm→house CONFIRMED.**
+  `map_load_trace.log` (374 hits, manual exit, no crash). User: boot → house →
+  farm → **back to house**. All three transitions captured; the farm→house
+  return (#315, 27.46s) loads **`954 FARM_ROOM01A.map`** (identical sequence:
+  pal_field01 executor marker → shadow → event.bin → map → player → fx).
+  **CONFIRMED**: farm→house destination = FARM_ROOM01A (954). Caveat: front
+  door, not the evt=2 west-wall trigger (still unfired); trace logs file_ids,
+  not evt fields.
+- **Open**: evt=2 west-wall trigger still unconfirmed (separate item). The
+  `main.c` evt==2→FARM_ROOM01A warp is now backed by dynamic evidence (front
+  door). Next: port record spawn fields (+0x10/+0x12/+0x14) + data-driven
+  warps into `map_loader.c`.
 
 ## Next Steps (updated 2026-12-29)
 

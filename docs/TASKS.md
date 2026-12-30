@@ -659,11 +659,14 @@ M6 optional; M7 is the gate + packaging.
     lr=0x0202200c` → OPEN 804 → OPEN 5228 event.bin → **OPEN destination
     `.map` (lr=0x02012fac)** → OPEN 4849 player → OPEN 638 fx. Proves the
     destination `.map` file_id passes through `FS_OpenFileFast` and the trace
-    captures it. **evt=2 (farm→house) was NOT fired** — user walked the farm
-    but no third `.map` load appeared. **Next**: re-run
-    `FS_BUDGET=300 sh tools/run_desmume_map_load.sh 300`, fire evt=2 at
-    trigger column x=36/z=24–29 (press east into the house wall), correlate
-    the new `.map` hit with `manifest.json`.
+    captures it. **Run 3 (budget 2000, 374 hits) CONFIRMED farm→house**: the
+    user went house→farm→back to house; the return transition (#315) loads
+    **`954 FARM_ROOM01A.map`** (identical sequence). Hypothesis validated —
+    farm→house destination = FARM_ROOM01A. Caveat: this was the **front door**,
+    not the evt=2 west-wall trigger (still unfired by the user); the trace logs
+    file_ids, not evt fields. **Next**: port record spawn fields (+0x10/+0x12/
+    +0x14) + data-driven warps into `map_loader.c`; the evt=2 west-wall record
+    stays a separate open item.
   - Replace the hardcoded trigger table (`src/game/triggers.c`) with parsed
     24-byte interactable records (`tools/parse_map_collision.py`, 550 records/172 maps).
   - Integrate M1 terrain collision with the player hitbox (AABB).

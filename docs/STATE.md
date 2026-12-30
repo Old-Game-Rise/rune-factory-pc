@@ -2051,6 +2051,29 @@ Report: `analysis/reports/nsbmd_format.md`. Tool: `tools/probe_nsbmd.py`
 - **NSBCA** (M3c): spec read (`dsfiles3dvideobca0nsbcacharacterskeletalanimation.md`);
   JNT0/J.AC/Track/Curve/Pivot/Basis layout documented, converter next.
 
+### Task M3b (2026-12-30): NSBMD → JSON converter — DONE
+
+Report: `analysis/reports/nsbmd_format.md` §M3b. Tools:
+`tools/convert_nsbmd.py` (converter), `tools/test_gxfifo_decode.py` (validator).
+Output: `converted/nsbmd/*.json` (804 files, gitignored derived data).
+
+- **GXFIFO packed-command decode cracked + corpus-verified**: each 32-bit word
+  packs up to 4 geometry commands (command1 = LOW byte); command count from the
+  highest non-zero byte (dropped tops are always NOP/0-param, so param
+  consumption stays aligned). Vertex formats VTX_16/10/XY/XZ/YZ/DIFF + TEXCOORD/
+  NORMAL/COLOR decoded per GBATEK.
+- **Validation (entire FS)**: 810/810 model entries match header **vert counts
+  AND poly counts** (tris+quads derived from vertex-list primitive types),
+  0 decode errors. RAGNA 353v/179tri, board 120v/10tri+28quad, BOSS00 970v/600tri.
+- **TEX0 parse**: Texture Dict (8B entries) + Palette Dict (4B), BGR555 palettes,
+  texture formats 1/2/3/4/6/7 decoded to RGBA8 (base64 in JSON); material↔tex/pal
+  pairing linked. RAGNA: tex 64×64 fmt4 + pal 248 colors.
+- **JSON schema**: models{counts,bbox,bones,materials,meshes{vertex_lists{prim,
+  verts}},derived}, textures, palettes. Vertex lists keep primitive type for the
+  M3d renderer to rebuild polygon topology (strips need alternating winding).
+- **Open for M3d**: RenderCommandList (bone→world/skinning), camera/projection,
+  strip winding, axis convention (RAGNA thighs mirror on Y).
+
 ## Next Steps (updated 2026-12-30)
 
 All .rules priorities 1–5 are DONE: extraction (C1–C5, validated 40/40),
@@ -2061,9 +2084,9 @@ documented; event.bin opcodes, NSBMD 3D, NFTR fonts and VX media remain
 (J5/I4 follow-ups).
 
 **Phase M progress**: M0 DONE (data pipeline), M1a/b/c DONE (collision re-anchor +
-port), M2 DONE (real maps + warps + camera), **M3a DONE** (NSBMD format RE/probe).
-**Next: M3b** — NSBMD → JSON converter (GXFIFO vertex decode + RenderCommandList
-+ TEX0), then M3c (NSBCA), M3d (renderer), M3e (integration).
+port), M2 DONE (real maps + warps + camera), M3a DONE (NSBMD format RE/probe),
+**M3b DONE** (NSBMD → JSON converter, corpus-verified). **Next: M3c** — NSBCA
+skeletal-animation converter, then M3d (3D renderer), M3e (integration).
 
 - **Data dirs are gitignored and currently EMPTY** (`roms/`, `extracted/`,
   `converted/`): a fresh checkout must regenerate them via the tools/ scripts

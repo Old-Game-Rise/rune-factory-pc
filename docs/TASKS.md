@@ -688,10 +688,15 @@ M6 optional; M7 is the gate + packaging.
     origin sign, invbind guard. Deferred to M3b: GXFIFO vertex decode,
     RenderCommandList, TEX0 parse. **Done when**: parser reproduces J5's
     board.nsbmd findings and extends to RAGNA.nsbmd without errors ✓.
-  - **M3b** (converter): NSBMD → JSON (`tools/convert_nsbmd.py`): vertex meshes
-    (decode GXFIFO VTX_* blobs), bone matrices, materials, TEX0 textures →
-    `converted/`; verify against parser output. **Done when**: ≥1 character
-    model converts with plausible vert/poly/material counts.
+  - **M3b** (converter): DONE 2026-12-30 — NSBMD → JSON converter.
+    `tools/convert_nsbmd.py` (parser + GXFIFO decoder + TEX0 parser + JSON);
+    validation `tools/test_gxfifo_decode.py`. Output `converted/nsbmd/*.json`
+    (804 files, gitignored). **GXFIFO packed-command decode VERIFIED on entire
+    corpus: 810/810 model entries match header vert counts AND poly counts
+    (tris+quads), 0 errors.** TEX0 textures+palettes decoded to RGBA (fmt
+    1/2/3/4/6/7). RAGNA (player) converts: 353 verts/179 tris/3 mats/30 bones.
+    Report `nsbmd_format.md` §M3b. **Done when**: ≥1 character model converts
+    with plausible vert/poly/material counts ✓ (all 804 do).
   - **M3c** (converter): NSBCA → JSON (`tools/convert_nsca.py`): JNT0/J.AC joint
     dicts, AnimationTracks, SampledCurves, Pivot/Basis matrices per GBATEK
     `dsfiles3dvideobca0nsbcacharacterskeletalanimation.md`. **Done when**: ≥1

@@ -156,3 +156,85 @@ palette sampling). board TEX0@0x874, RAGNA TEX0@0x2B2C.
 - RAGNA.nsbmd = player model (file_id 4849, `evt_field_trace.md` §8.5 run 2/3).
 - GBATEK: `docs/reference/raw/gbatek/dsfiles3dvideobmd0nsbmdmodeldata.md`,
   `dsfiles3dvideo.md` (Dict + errata).
+
+---
+
+# M3b — NSBMD → JSON Converter (2026-12-30)
+
+**Tool**: `tools/convert_nsbmd.py` (self-contained: parser + GXFIFO decoder +
+TEX0 parser + JSON writer). Validation: `tools/test_gxfifo_decode.py`.
+Output: `converted/nsbmd/<name>.json` (gitignored derived data; 804 files).
+Run: `python3 tools/convert_nsbmd.py [files|--all]`.
+
+## GXFIFO vertex decode — VERIFIED on entire corpus
+
+**Packed-command encoding** (the key M3b finding): each 32-bit GXFIFO word
+packs up to 4 geometry commands, **command1 = LOW byte**. Command count from
+the highest non-zero byte: `bits24-31!=0 → 4 cmds; elif bits16-23!=0 → 3;
+else → 2`. Dropped top commands are always 0x00 (NOP, 0 params), so parameter
+consumption is unaffected — the decode stays byte-aligned. Each command is
+followed by its parameter words (counts per GBATEK `ds3diomap.md` table).
+
+Confirmed on RAGNA mesh 0 word 0 = `0x23212240` → bytes [0x40,0x22,0x21,0x23]
+= BEGIN_VTXS(prim=2 tri-strip), TEXCOORD, NORMAL, VTX_16 — the canonical
+"TexCoord→Normal→Vertex" order GBATEK recommends.
+
+**Vertex formats decoded** (GBATEK `ds3dpolygondefinitionsbyvertices.md`):
+VTX_16 (2 params, signed 12-bit frac /4096), VTX_10 (1 param, signed 6-bit
+frac /64), VTX_XY/XZ/YZ (partial, reuse prior axis), VTX_DIFF (relative,
+9-bit frac ×8 → 12-bit frac added to prior). TEXCOORD (S/T 4-bit frac /16),
+NORMAL (10-bit signed /512), COLOR (5-bit RGB).
+
+**Corpus validation** (`--all`, 804 files / 810 model entries):
+- **Vertex count: 810/810 MATCH** the Model header `n_verts` (0 mismatches).
+- **Polygon count: 810/810 MATCH** — derived tris/quads (from vertex-list
+  primitive types: separate/strip) equal header `n_tris`+`n_quads` exactly.
+- 0 decode errors, 0 unknown commands.
+
+Sample: RAGNA 353 verts / 179 tris (2 meshes, 48+11 tri-strips); board 120
+verts / 10 tri + 28 quad; BOSS00 970 verts / 600 tris (36 bones).
+
+## TEX0 texture/palette parse — VERIFIED
+
+TEX0 chunk (GBATEK `dsfiles3dvideobtx0nsbtxtexturedata.md`): Texture Dict
+(8-byte entries: TEXIMAGE_PARAM value + 11-bit W/H) + Palette Dict (4-byte:
+PLTT_BASE). Data offsets relative to the TEX0 data blocks; PLTT_BASE ×8.
+Palette = BGR555 → RGB. Texture formats decoded to RGBA8 (base64 in JSON):
+fmt 2 (2bpp/4c), 3 (4bpp/16c), 4 (8bpp/256c), 6 (A5I3), 1 (A3I5), 7 (RGB555+A);
+fmt 5 (4×4 compressed) + fmt 0 left raw. RAGNA: tex "RAGNA" fmt 4 64×64 +
+pal "RAGNA_pl" 248 colors; material pairing links `2___Default`/`Material__11`
+→ tex RAGNA / pal RAGNA_pl (reversed assignment handled).
+
+**Minor open (M3d)**: RAGNA palette has 248 colors but fmt 4 allows 256 —
+indices 248-255 map to black via bounds-check; refine if those texels matter.
+
+## JSON output schema
+
+```
+{name, filesize, version, models:[...], textures:[...], palettes:[...]}
+model: {name, offset, size, counts{bones,materials,meshes,verts,polys,tris,quads},
+        bbox{origin[3],size[3]}, bones:[{name,flags,trans,scale,rot?}],
+        materials:[{name,dif_amb,...,tex_w,tex_h,texture,palette}],
+        meshes:[{name,gxfifo_off,gxfifo_size,vert_count,
+                 vertex_lists:[{prim,verts:[{x,y,z,s,t,nx,ny,nz,r,g,b}]}]}],
+        derived{verts,tris,quads}}
+texture: {name,format,width,height,pixels_b64}
+palette: {name,colors:[[r,g,b],...]}
+```
+
+Vertex lists keep primitive type (`prim`: 0 tri / 1 quad / 2 tri-strip /
+3 quad-strip) so the M3d renderer reconstructs polygon topology; strips need
+alternating-winding handling at render time.
+
+## M3b done-when met
+
+≥1 character model (RAGNA, the player) converts with plausible vert/poly/mat
+counts — in fact **all 804 NSBMD convert** with exact vert+poly counts.
+
+## Remaining for M3d (renderer)
+
+- RenderCommandList execution (bone matrices → world/skinning transforms);
+  mesh verts are bone-local (no InvBind on these models = single-weight).
+- Camera/projection matching the original view (J2 3D dispatch).
+- Strip winding + texture/palette sampling from the JSON.
+- Coordinate-axis convention (RAGNA thighs mirror on Y → confirm up-axis).

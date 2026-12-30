@@ -1997,7 +1997,36 @@ passes `0x12de` at its three transition call sites.
   door). Next: port record spawn fields (+0x10/+0x12/+0x14) + data-driven
   warps into `map_loader.c`.
 
-## Next Steps (updated 2026-12-29)
+### Task M2 — COMPLETE (2026-12-30)
+
+**Done**: Real `.map` loading, interactables, warps, camera follow/panning.
+
+- **Data-driven warp table** (`src/game/main.c`): `g_warps[]` maps (source map path,
+  evt) → destination map path. Single entry confirmed via dynamic trace run 3:
+  farm→house `FARM_01_SPRING.map` evt=2 → `FARM_ROOM01A.map` (file_id 954).
+  House→farm is NOT record-driven (FARM_ROOM01A rec1 is a degenerate spawn marker,
+  no walkable trigger) → deferred to M4 event-system RE.
+- **Record spawn fields ported**: `map_loader.c` parses 24-byte records (+0x0e evt,
+  +0x0f id, +0x10/+0x12 spawn_px/py, +0x14 facing). Warp spawns use destination
+  record's id-matched spawn_px/spawn_py (÷8 → tile) + facing; fallback to passable
+  house-corridor tile (89,53) when record has no spawn data.
+- **Spawn placement**: farm start changed {10,10}→{60,40} (verified passable central,
+  `tools/verify_m2_warps.py`); house spawn (82,48) from FARM_ROOM01A rec0 id=0 → PASS.
+- **Legacy sample_triggers removed**: replaced by real map records wired from
+  `g_map->records` after `rf_map_load()` (line ~332). No hardcoded placeholder table.
+- **Camera clamp bug fixed (K4 gap)**: final clamp block now uses map-aware dimensions
+  (`rf_map_width/height * RF_TILE_PX`) when a map is loaded; falls back to hardcoded
+  camp_bg03 256×192 otherwise. Prior bug clamped all maps to 256×192, pinning camera
+  to (0,0) on large maps (farm 160×84 = 1280×672 px > 256×192 window).
+- **Build**: clean (-Werror). Verification: `python3 tools/verify_m2_warps.py` PASS
+  (farm spawn, house-door record, house return-warp absence, all walkability checks).
+- **Evidence**: `analysis/reports/evt_field_trace.md` §8.6 (run 3 confirmation);
+  `tools/verify_m2_warps.py` (spawn/warp records via walkability.c exact formula).
+
+**Next**: Task M3 — NSBMD/NSBCA converter + 3D renderer for player/NPCs (804 .nsbmd +
+579 .nsbca files in FS; supersedes L3 "NCER sprite" follow-up).
+
+## Next Steps (updated 2026-12-30)
 
 All .rules priorities 1–5 are DONE: extraction (C1–C5, validated 40/40),
 Ghidra import + memory map (D/E), SDK identification (G1: NitroSDK), entry /
@@ -2006,13 +2035,16 @@ partially done — FS / nitro-2D / compression / text / SDAT / map-collision
 documented; event.bin opcodes, NSBMD 3D, NFTR fonts and VX media remain
 (J5/I4 follow-ups).
 
+**Phase M progress**: M0 DONE (data pipeline), M1a/b/c DONE (collision re-anchor +
+port), M2 DONE (real maps + warps + camera). **Next: M3** — NSBMD/NSBCA converter
++ 3D renderer for player/NPCs (804 models, 579 animation sets).
+
 - **Data dirs are gitignored and currently EMPTY** (`roms/`, `extracted/`,
   `converted/`): a fresh checkout must regenerate them via the tools/ scripts
   before any runtime work (Phase M0).
-- Remaining RE gaps: `map+0xaf1c` terrain-bitmap layer decode (Phase 2n,
-  `map_collision_re.md` §13.7), event.bin opcode layout (HYPOTHESIS,
-  `text_samples.md`), NSBMD/NSBCA 3D models + animation (804/579 files,
-  `fs_survey.md`; converter deferred by J5), SSEQ sequencer (L8).
+- Remaining RE gaps: event.bin opcode layout (HYPOTHESIS, `text_samples.md`; M4),
+  NSBMD/NSBCA 3D models + animation (804/579 files, `fs_survey.md`; M3),
+  SSEQ sequencer (L8; M5).
 - **Roadmap to a playable PC port: Phase M in `docs/TASKS.md` (M0–M7)**,
   ending at the PORTING.md §4 gate-1 criteria + architecture decision.
   Note: player/NPCs are **3D models (NSBMD)**, not 2D sprites — the L3

@@ -638,7 +638,7 @@ M6 optional; M7 is the gate + packaging.
       `FUN_020830b0` wall-slide resolver (vel ±0x5000 slide axis).
   - Note (2026-12-29): M1a DONE — see report §6 + STATE.md. M1b next.
 
-- [ ] **Task M2**: Real `.map` loading, interactables and warps.
+- [x] **Task M2**: Real `.map` loading, interactables and warps.
   - **M2-evt subtask DONE 2026-12-30**: evt field (+0x0e) traced. Report
     `analysis/reports/evt_field_trace.md`. Hit-test `FUN_02042a90`, map-state
     update `FUN_02020f88`, interaction state machine `FUN_02021b34`, transition

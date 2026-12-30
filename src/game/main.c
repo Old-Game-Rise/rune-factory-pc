@@ -30,7 +30,10 @@
 
 /* Task M2: loaded map (walkability + records). NULL when data is absent. */
 static rf_map *g_map;
-static rf_collision_ent g_ent = { .x = 10, .z = 10, .vx = 0, .vz = 0 }; /* passable start tile */
+/* Task M2: farm start tile (60,40) — central open-farm area, marked
+ * "S=start" in analysis/reports/farm_map_evt2.txt; passability confirmed by
+ * tools/verify_m2_warps.py against walkability.c's 2-bpp formula. */
+static rf_collision_ent g_ent = { .x = 60, .z = 40, .vx = 0, .vz = 0 };
 
 /* Task M2: path of the currently loaded map (for diagnostics on warp). */
 static const char *g_map_path;
@@ -50,6 +53,41 @@ static void rf_on_menu_cursor_move(int from_item, int to_item, void *user)
     rf_audio_play_sfx("converted/audio/STRM_FISH_HIT.wav");
 }
 
+/* Task M2: data-driven warp table. Maps (source .map path, evt) ->
+ * destination .map path. Only CONFIRMED warps are listed: the destination
+ * map file_id is NOT stored in the .map record (the ROM computes it at
+ * runtime via the registry 0x020425f8, which has no static consumer —
+ * evt_field_trace.md §8.2), so warps cannot be derived from record data
+ * alone. This table encodes the mapping confirmed by dynamic trace
+ * (evt_field_trace.md §8.6: the farm->house front-door transition loads
+ * FARM_ROOM01A, file_id 954). House->farm is NOT record-driven
+ * (FARM_ROOM01A has no walkable trigger record — its rec1 is a degenerate
+ * spawn marker) and is deferred to event-system RE (M4). */
+typedef struct {
+    const char *map;  /* source .map path (must match g_map_path exactly) */
+    uint8_t evt;      /* trigger evt value on the source map */
+    const char *dest; /* destination .map path */
+} rf_warp;
+
+static const rf_warp g_warps[] = {
+    { "extracted/fs/res/FARM_01_SPRING.map", 2,
+      "extracted/fs/res/FARM_ROOM01A.map" },
+};
+
+/* Look up the destination for (map_path, evt); NULL if no confirmed warp. */
+static const char *rf_warp_lookup(const char *map_path, uint8_t evt)
+{
+    if (!map_path) {
+        return NULL;
+    }
+    for (size_t i = 0; i < sizeof(g_warps) / sizeof(g_warps[0]); i++) {
+        if (strcmp(map_path, g_warps[i].map) == 0 && g_warps[i].evt == evt) {
+            return g_warps[i].dest;
+        }
+    }
+    return NULL;
+}
+
 /* Interaction callback for the trigger table (Task L4b + M2 warps). */
 static void rf_on_trigger(uint8_t evt, uint8_t id, void *user)
 {
@@ -58,24 +96,19 @@ static void rf_on_trigger(uint8_t evt, uint8_t id, void *user)
     /* Task L8: play a hit SFX when a trigger fires (event sounds). */
     rf_audio_play_sfx("converted/audio/STRM_FISH_HIT.wav");
 
-    /* Task M2: warp transitions. evt=2 -> load the house map (FARM_ROOM01A).
-     * evt semantics traced 2026-12-30 (analysis/reports/evt_field_trace.md):
-     * evt = transition/interaction type; id selects the spawn record in the
-     * DESTINATION map (spawn_px/spawn_py/facing). evt=2 is farm-specific and
-     * is HYPOTHESIS (medium) the house-door / house-upgrade transition; the
-     * target map is NOT confirmed (writer of DAT_02022b34 unknown), so this
-     * warp target is a HYPOTHESIS placeholder, not verified.
-     * Evidence: FARM_01_SPRING rec0 (type=1, tiles (37,25)-(40,29), evt=2,
-     * id=0) is the only evt=2 warp record; FARM_ROOM01A has no return warp
-     * record (its rec0 carries evt=0x00), so this transition is one-way by
-     * data design. */
-    if (evt == 2) {
-        printf("M2: warp evt=2 -> loading FARM_ROOM01A.map\n");
-        rf_map *new_map = rf_map_load("extracted/fs/res/FARM_ROOM01A.map");
+    /* Task M2: data-driven warp. Look up (current map, evt) in the warp
+     * table (g_warps); only CONFIRMED warps are listed (the destination
+     * file_id is not stored in the .map record — evt_field_trace.md §8.2).
+     * A trigger with no table entry is a non-warp interaction (sign, crop,
+     * ...) or an unconfirmed warp — nothing to do yet (events are M4). */
+    const char *dest = rf_warp_lookup(g_map_path, evt);
+    if (dest) {
+        printf("M2: warp (map=%s evt=%u) -> %s\n", g_map_path, evt, dest);
+        rf_map *new_map = rf_map_load(dest);
         if (new_map) {
             rf_map_free(g_map);
             g_map = new_map;
-            g_map_path = "extracted/fs/res/FARM_ROOM01A.map";
+            g_map_path = dest;
             /* Spawn placement (evt_field_trace.md §2.2): the ROM indexes the
              * destination map's record table by the trigger's id and reads
              * spawn_px/spawn_py (/8 -> tile) + facing. Mirror that here; fall
@@ -99,11 +132,11 @@ static void rf_on_trigger(uint8_t evt, uint8_t id, void *user)
                 rf_triggers_set(g_map->records, g_map->record_count,
                                 rf_on_trigger, NULL);
             }
-            printf("M2: warped to FARM_ROOM01A (%dx%d tiles, %zu records, spawn %d,%d)\n",
-                   rf_map_width(g_map), rf_map_height(g_map),
+            printf("M2: warped to %s (%dx%d tiles, %zu records, spawn %d,%d)\n",
+                   dest, rf_map_width(g_map), rf_map_height(g_map),
                    g_map->record_count, g_ent.x, g_ent.z);
         } else {
-            printf("M2: warp failed (FARM_ROOM01A.map not found)\n");
+            printf("M2: warp failed (%s not found)\n", dest);
         }
     }
 }
@@ -263,17 +296,9 @@ int main(int argc, char **argv)
     }
     g_player = player;
 
-    /* Sample interactable trigger table (Task L4b). Mirrors the RE'd .map
-     * record layout (triggers.h). Real .map loading is a follow-up once the
-     * ROM/extracted data is available; terrain collision is deferred. */
-    static const rf_trigger sample_triggers[] = {
-        { .type = 0x01, .x = 200, .y = 90,  .w = 16, .h = 16, .evt = 1, .id = 0 }, /* warp/door */
-        { .type = 0x01, .x = 60,  .y = 40,  .w = 16, .h = 16, .evt = 2, .id = 1 }, /* sign */
-        { .type = 0x01, .x = 100, .y = 120, .w = 24, .h = 24, .evt = 3, .id = 2 }, /* crop */
-        { .type = 0xff, .x = 30,  .y = 150, .w = 16, .h = 16, .evt = 0, .id = 3 }, /* no-interaction */
-    };
-    rf_triggers_set(sample_triggers, sizeof(sample_triggers) / sizeof(sample_triggers[0]),
-                    rf_on_trigger, NULL);
+    /* NOTE: sample_triggers removed — real trigger records are wired from the
+     * loaded map below (g_map->records). The legacy sample table was a placeholder
+     * during Task L4b prototyping. */
 
     /* Task M2: load a real map (FARM_01_SPRING) with walkability + records.
      * Falls back to the house map if the farm map is missing. */
@@ -373,11 +398,16 @@ int main(int argc, char **argv)
             rf_triggers_update(sprite_x, sprite_y, 16, 16);
         }
 
-        /* Clamp camera to map bounds */
-        if (camera_x < 0) camera_x = 0;
-        if (camera_y < 0) camera_y = 0;
-        if (camera_x > map_width - RF_WINDOW_WIDTH) camera_x = map_width - RF_WINDOW_WIDTH;
-        if (camera_y > map_height - RF_WINDOW_HEIGHT) camera_y = map_height - RF_WINDOW_HEIGHT;
+        /* Clamp camera to map bounds (map-aware). When a map is loaded, use its
+         * dimensions; otherwise fall back to the hardcoded camp_bg03 256×192. */
+        {
+            int clamp_w = g_map ? rf_map_width(g_map) * RF_TILE_PX : map_width;
+            int clamp_h = g_map ? rf_map_height(g_map) * RF_TILE_PX : map_height;
+            if (camera_x < 0) camera_x = 0;
+            if (camera_y < 0) camera_y = 0;
+            if (camera_x > clamp_w - RF_WINDOW_WIDTH) camera_x = clamp_w - RF_WINDOW_WIDTH;
+            if (camera_y > clamp_h - RF_WINDOW_HEIGHT) camera_y = clamp_h - RF_WINDOW_HEIGHT;
+        }
 
         /* Begin frame */
         rf_render_begin(0x20, 0x20, 0x20);

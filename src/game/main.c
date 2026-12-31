@@ -90,8 +90,9 @@ static void rf_entities_load(void)
         npc->model_idx = 0;
         npc->is_player = false;
         npc->scale = 1.0f; /* native scale */
-        /* Spawn NPC at a walkable tile: try (62, 42) then scan nearby. */
-        int nx = 62, nz = 42;
+        /* Spawn NPC at a walkable tile far from player spawn (60,40).
+         * Try (70, 50) first — ~10 tiles away, clearly separate on screen. */
+        int nx = 70, nz = 50;
         if (rf_collision_gate(nx, nz, g_map->walk) != RF_WALK_PASS) {
             /* Scan for a passable tile within 5 tiles. */
             for (int r = 1; r <= 5 && rf_collision_gate(nx, nz, g_map->walk) != RF_WALK_PASS; r++) {
@@ -432,14 +433,12 @@ int main(int argc, char **argv)
     /* Task M3e-3: load entities (player + NPC) after the map is ready. */
     rf_entities_load();
 
-    printf("Task L3 Prototype: Scene machine + sprite overlay\n");
+    printf("Task M3e Prototype: 3D entities on map\n");
     printf("Controls:\n");
-    printf("  Title state (blue): Press ENTER to go to Map\n");
-    printf("  Map state (camp_bg03): Arrow keys = move red sprite, BACKSPACE = Title, ENTER = Menu\n");
-    printf("  Menu state: UP/DOWN = cursor (auto-repeat), A = run item "
-           "(0=Save, 1=Load, 2=Options, 3=Exit), BACKSPACE = Map\n");
+    printf("  Title (blue): ENTER = go to Map\n");
+    printf("  Map: Arrow keys = move, L = escape house, R = debug overlay\n");
+    printf("  Menu: UP/DOWN = cursor, A = item, BACKSPACE = Map\n");
     printf("  ESC = quit\n");
-    printf("Red square is the player sprite (16x16)\n");
 
     /* Main event loop */
     while (!rf_pal_should_quit()) {
@@ -474,12 +473,14 @@ int main(int argc, char **argv)
         int sprite_x, sprite_y;
         rf_sprite_get_pos(player, &sprite_x, &sprite_y);
 
-        /* Task M3e fix: BACKSPACE (SELECT) escapes house back to farm.
-         * Temporary until M4 event system provides proper door transitions. */
+        /* Task M3e fix: L key escapes house back to farm.
+         * Temporary until M4 event system provides proper door transitions.
+         * Uses L (not SELECT/BACKSPACE) because the scene machine intercepts
+         * SELECT for title/menu transitions. */
         if (ctx.scene_state == 2 && g_map &&
-            (rf_pal_keys_pressed() & RF_KEY_SELECT) &&
+            (rf_pal_keys_pressed() & RF_KEY_L) &&
             g_map_path && strcmp(g_map_path, "extracted/fs/res/FARM_ROOM01A.map") == 0) {
-            printf("M3e: BACKSPACE escape from house -> FARM_01_SPRING\n");
+            printf("M3e: L escape from house -> FARM_01_SPRING\n");
             rf_map *new_map = rf_map_load("extracted/fs/res/FARM_01_SPRING.map");
             if (new_map) {
                 rf_map_free(g_map);

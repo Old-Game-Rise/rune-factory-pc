@@ -753,6 +753,36 @@ M6 optional; M7 is the gate + packaging.
   - **M3e** (integration): spawn player + NPC 3D models as entities on the M2
     map scene; drive animation from NSBCA tracks. **Done when**: player and ≥1
     NPC render as animated 3D models walking on a real map.
+    **SPLIT 2026-12-31** into M3e-1..M3e-4 (scope > 15 tool calls; finish
+    M3e-1 first). Key finding: NSBMD RenderCommandList is **unused** (garbage
+    bytes in RAGNA/N22/NB05/BOSS00/board) — the game renders via its own ARM9
+    code (J2 3D dispatch `0x0205b408`/`0x0205b6bc`). No per-vertex bone weights
+    or InvBindMatrices in the mesh data. Animation (NSBCA) clearly moves 30
+    bones with trans+rot over 53 frames (full skeletal). **Binding question**:
+    how the game applies animated bone matrices to mesh vertices is unknown
+    (would require Ghidra RE of the game's model renderer). Pragmatic approach
+    for M3e: rigid-body animation (root bone matrix applied to whole model),
+    documented as a limitation; full skeletal animation deferred pending RE.
+    - **M3e-1** (NSBCA loader): DONE 2026-12-31 — binary sidecar
+      `tools/pack_nsca.py` (NSBCA JSON → `converted/animations/*.rfca`,
+      **579/579 pack, 0 errors**) + C loader `src/game/anim_loader.{h,c}`
+      (pre-resolved per-frame poses; RFCA1 fixed-layout LE; mirrors M3d-1
+      pattern). Validation `tools/test_m3e_loader.py`: 37-clip round-trip
+      (player/effects/NPC), 0 failures. Key finding: NSBMD RenderCommandList
+      unused (garbage) — see `analysis/reports/nsbmd_runtime.md`.
+      **Done when**: ≥1 animation packs and the C loader reproduces JSON
+      track/curve/frame counts ✓.
+    - **M3e-2** (bone animation): per-frame bone matrix computation from NSBCA
+      tracks (trans/rot/scale curves → bone local matrices); bone hierarchy
+      world matrix accumulation; `rf_anim_sample()` API. **Done when**: bone
+      world matrices vary over time for a sample clip.
+    - **M3e-3** (entity system): player/NPC entities with position/orientation/
+      animation state on the M2 map; spawn from map data; update per tick.
+      **Done when**: ≥2 entities (player + 1 NPC) exist on the map scene.
+    - **M3e-4** (map integration + animation playback): render entities as 3D
+      models on the map (replacing the R-key debug overlay); drive animation
+      from NSBCA (walk/idle states); camera follow. **Done when**: player and
+      ≥1 NPC render as animated 3D models walking on a real map.
   - Original M3 scope (kept for reference):
     - Complete the J5-deferred NSBMD converter: vertex meshes (GXFIFO blobs),
       bone matrices, materials, TEX0 textures, render command lists → JSON

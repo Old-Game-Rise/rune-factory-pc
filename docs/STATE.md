@@ -2151,7 +2151,39 @@ Report: `analysis/reports/nsbmd_runtime.md` (M3d-2..M3d-5 section).
 - **Next**: M3e (spawn player + NPC 3D models as entities, NSBCA animation,
   per-bone skinning), then M4 (event system).
 
-## Next Steps (updated 2026-12-30)
+### Task M3e-1 (2026-12-31): NSBCA runtime loader — DONE
+
+Report: `analysis/reports/nsbmd_runtime.md` (M3e skinning investigation +
+M3e-1 sections). M3e split into M3e-1..M3e-4 in `docs/TASKS.md`.
+
+- **Key finding (supersedes M3d-3 assumption)**: the NSBMD RenderCommandList
+  is **unused** — `tools/dump_rendercmd.py` decodes it per GBATEK and finds
+  only NOPs + garbage bytes in RAGNA/N22/NB05/BOSS00/board. The game renders
+  3D via its own ARM9 code (J2 3D dispatch `0x0205b408`/`0x0205b6bc`, direct
+  GPU FIFO pushes), not the embedded script. No per-vertex bone indices/
+  weights or InvBindMatrices exist in the mesh data; the mesh→bone binding the
+  game uses is **unknown** (would need Ghidra RE of the model renderer).
+  **Decision**: gate-1 renders entities with rigid-body animation (root/world
+  bone matrix from entity position/facing); full skeletal deformation deferred
+  pending RE. Documented for user sign-off.
+- **M3e-1 loader**: `tools/pack_nsca.py` (NSBCA JSON → `converted/animations/
+  *.rfca`; **579/579 pack, 0 errors**) + C loader `src/game/anim_loader.{h,c}`
+  (added to build; `-Wall -Wextra -Werror` clean). Format RFCA1: header 48 B +
+  string table + joint records (20 B) + track records (24 B) + pose blob
+  (per track: frames × 60 B = trans[3] + rot[9] row-major + scale[3]).
+  **Design**: the packer pre-resolves curves (sampled/const) + pivot/basis
+  rotation matrices into flat per-frame poses, so C sampling is O(1) and the
+  runtime carries no curve/matrix logic. Effect-clip scale consts/samples may
+  be `{val, unk}` dicts (M3c: val + 1/val) — packer extracts `val`.
+- **Validation**: `tools/test_m3e_loader.py` round-trips loader output vs the
+  JSON (re-resolved in Python): **37-clip sample (player 00_*, effects efc_*,
+  NPC 01_*/02_*/03_*) — 0 failures**, ~250k pose-component checks. Full corpus
+  packs 579/579.
+- **Next**: M3e-2 (bone animation playback: per-frame bone matrices from
+  NSBCA tracks + hierarchy accumulation), M3e-3 (entity system), M3e-4 (map
+  integration + animation playback).
+
+## Next Steps (updated 2026-12-31)
 
 All .rules priorities 1–5 are DONE: extraction (C1–C5, validated 40/40),
 Ghidra import + memory map (D/E), SDK identification (G1: NitroSDK), entry /
@@ -2164,9 +2196,16 @@ documented; event.bin opcodes, NSBMD 3D, NFTR fonts and VX media remain
 port), M2 DONE (real maps + warps + camera), M3a DONE (NSBMD format RE/probe),
 M3b DONE (NSBMD → JSON converter, corpus-verified), M3c DONE (NSBCA → JSON
 converter, 579/579), **M3d DONE** (3D software renderer: math, rigid skinning,
-rasterizer, camera, debug overlay; board + RAGNA render textured). **Next:
-M3e** — spawn player + NPC 3D models as entities on the M2 map scene + NSBCA
-animation, then M4 (event system).
+rasterizer, camera, debug overlay; board + RAGNA render textured).
+**M3e SPLIT 2026-12-31** into M3e-1..M3e-4 (scope > 15 tool calls). **M3e-1
+DONE** — NSBCA runtime loader: `tools/pack_nsca.py` (JSON → `.rfca`, 579/579
+pack, 0 errors) + C loader `src/game/anim_loader.{h,c}` (pre-resolved per-frame
+poses; round-trip validated 37-clip sample, 0 failures). Key finding: NSBMD
+RenderCommandList is **unused** (garbage bytes) — the game renders via its own
+ARM9 code; no per-vertex bone binding exists in the model data, so gate-1 uses
+rigid-body animation (documented in `analysis/reports/nsbmd_runtime.md`).
+**Next: M3e-2** — bone animation playback (per-frame bone matrices from NSBCA
+tracks), then M3e-3 (entity system) and M3e-4 (map integration).
 
 - **Data dirs are gitignored and currently EMPTY** (`roms/`, `extracted/`,
   `converted/`): a fresh checkout must regenerate them via the tools/ scripts

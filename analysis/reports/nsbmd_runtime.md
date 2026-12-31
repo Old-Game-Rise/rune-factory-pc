@@ -217,3 +217,72 @@ still pass after the renderer changes.
 - Vertex-color scaling inconsistency (M3b stores 5-bit 0–31 unscaled on COLOR
   commands but defaults 255; models with COLOR would render dark) — revisit if
   it shows up.
+
+---
+
+# M3e skinning investigation — RenderCommandList is UNUSED
+
+**Date**: 2026-12-31 · **Status**: investigation complete; M3e-1 next.
+
+## Key finding: the game does not use NSBMD RenderCommandList
+
+`tools/dump_rendercmd.py` (new) decodes the RenderCommandList per GBATEK
+`dsfiles3dvideobmd0nsbmdmodeldata.md`. Results on 5 models:
+
+| model | rc_off | commands | verdict |
+|---|---|---|---|
+| RAGNA | 0x5D0 | 10 | 4×NOP, then `36 FE FA FC AF` (garbage), END |
+| N22 | 0x5D0 | 10 | identical garbage pattern to RAGNA |
+| NB05 | 0x5D0 | 14 | NOPs + `4D FE AB 00 FB 0F 93 FF 2A` garbage, END |
+| BOSS00 | 0x6E4 | 60 | `5C 37 02 00...` — no valid cmd sequence, END |
+| board | 0x78 | 15 | `7C F7 0E 32 48 9C 10 00...` garbage, END |
+
+**Conclusion (CONFIRMED by byte-level decode):** the RenderCommandList region
+contains no valid command stream — it is padding/garbage. The game's ARM9 code
+renders 3D models via its own pipeline (J2 3D dispatch `0x0205b408`/`0x0205b6bc`,
+direct GPU FIFO pushes), **not** via the NSBMD-embedded script. This supersedes
+the M3d-3 assumption that "per-bone skinning would require parsing the
+RenderCommandList" — there is nothing to parse.
+
+## Corroborating evidence
+
+1. **No InvBindMatrices** on RAGNA/BOSS00/board (M3a: `invbind_off == size`).
+   GBATEK: InvBind is only needed for multi-bone skinning (render cmd 09h);
+   single-weight models store verts in bone space. But the mesh vertices are
+   **not** in bone-local space (see §2), so even single-weight binding is absent.
+2. **No per-vertex bone indices/weights** in the GXFIFO vertex data (M3b
+   corpus-verified decode: VTX_16/10/XY/XZ/YZ/DIFF formats carry position/UV/
+   normal/color only; no bone stream).
+3. **Mesh vertices are in a single coherent space**: RAGNA mesh extents
+   x[-2.99, 5.61] y[-3.37, 3.41] z[-2.95, 2.92] ≈ 2× the model bbox
+   [4.30, 3.39, 2.93] — consistent with a normalized bind-pose space, not
+   scattered bone-local spaces. Bone translations (25–52 units) are ~10× the
+   vertex scale, so they cannot be bone-local offsets of these vertices.
+4. **The animation is full skeletal**: `converted/nsbca/00_carry.json` has 30
+   tracks (targets 0–29) with sampled trans AND rot curves over 53 frames —
+   bones demonstrably move independently (not just root translation).
+
+## The binding question (OPEN)
+
+The game animates 30 bones but the model data carries no mesh→bone binding.
+How the game applies animated bone matrices to vertices is **unknown** and
+would require Ghidra RE of the ARM9 model-render path (`0x0205b408`/`0x0205b6bc`
+and their callers; HYPOTHESIS: the game may deform vertices in software with a
+binding table stored elsewhere, or bind each mesh to one bone by a convention
+not present in the file).
+
+**Decision for M3e (pragmatic, documented):** gate-1 renders entities with
+**rigid-body animation** — the root/world bone matrix (translation + yaw from
+the entity's map position/facing) applied to the whole model. This satisfies
+"renders as animated 3D models walking on a real map" (the character moves and
+turns on the map) without skeletal deformation. Full per-bone skinning is
+**deferred** pending RE of the game's renderer; if the user wants true skeletal
+animation, that is a separate RE task (estimate: locate the vertex-deform path
+in Ghidra, find the binding table, port it).
+
+## Tool
+
+`tools/dump_rendercmd.py` — usage: `python3 tools/dump_rendercmd.py
+extracted/fs/res/RAGNA.nsbmd`. Decodes BMD0→MDL0→Model→RenderCommandList with
+GBATEK command table (NOP/END/NODE_VIS/LOAD_STACK/BIND_MAT/DRAW_MESH/
+MUL_BONE*/SKIN_EQ/SCALE_UP/DOWN/UNK). Run: `--all` not implemented; pass paths.

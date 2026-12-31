@@ -555,17 +555,78 @@ while running on PC.
     deferred** (111 sequencer files require full NDS sound hardware emulation).
     Report: `analysis/reports/audio_format.md`.
 
-## Phase M: Playable PC Port (roadmap to PORTING.md gate 1)
+## Phase M: Playable PC Port (SUPERSEDED 2026-12-31)
 
-Goal: a native PC build where the game boots to a navigable scene with real
-converted assets — 2D tilemap world, **3D character models** (player/NPCs are
-NSBMD meshes, not sprites — FS histogram: 804 .nsbmd + 579 .nsbca,
-`fs_survey.md`), walls, dialogue and music — meeting the gate-1 exit criteria
-in `docs/PORTING.md` §4. Persian (gate 2) and Android (gate 3) come after M7.
+**SUPERSEDED by Phase N (decompile-and-reconstruct).** User decision 2026-12-31:
+Approach B (decompile-and-reconstruct) chosen over Approach A (reimplementation)
+for ~99% fidelity to original game logic. See `docs/PORTING.md` §4.
 
-Order matters: M0 is a hard prerequisite (data dirs gitignored/empty).
-M1–M3 are the "finish what's half-done" tier; M4–M5 gameplay depth;
-M6 optional; M7 is the gate + packaging.
+Phase M work (M0–M4) is retained as reference: asset pipeline, RE findings,
+emulator traces, and partial implementations inform the reconstruction.
+The reimplementation code in `src/game/` is NOT the target; reconstructed
+original code will replace it.
+
+---
+
+## Phase N: Decompile-and-Reconstruct (PORTING.md §4 decision, 2026-12-31)
+
+Goal: reconstruct the original Rune Factory game logic from Ghidra decompilation,
+adapt NitroSDK HAL calls to PC equivalents (SDL2), and compile natively.
+Target: ~99% fidelity to original game behavior.
+
+Reference projects: `docs/reference/raw/projects/fossil-fighters-decomp/`
+(mwccarm/NitroSDK patterns, library sources, build workflow) and
+`docs/reference/raw/projects/mlbis-decomp/` (SDK mappings).
+
+Scope: PC (Linux) only. Android + Persian deferred.
+
+- [ ] **Task N0**: Reconstruction infrastructure setup.
+  - Create `src/reconstructed/` directory tree mirroring arm9 structure.
+  - Copy/adapt NitroSDK headers from fossil-fighters `include/nitro/`.
+  - Set up CMakeLists.txt for reconstructed code (separate from `src/game/`).
+  - Verify: empty .c file compiles and links against SDL2 + math.
+  - **Done when**: `cmake --build` produces a runnable binary from
+    `src/reconstructed/main.c` stub.
+
+- [ ] **Task N1**: Decompile + reconstruct main game loop.
+  - Ghidra: decompile `0x02001368` (main loop) + `0x02025080` (frame tick).
+  - Clean up pseudocode → compilable C using fossil-fighters patterns.
+  - Stub NitroSDK calls (OS_Init, GX_Beg, etc.) with PC equivalents.
+  - Validate: loop runs at 60Hz, prints frame count.
+  - **Done when**: reconstructed main loop compiles + runs.
+
+- [ ] **Task N2**: Reconstruct scene/state machine.
+  - Ghidra: decompile `FUN_02024024` (scene machine) + handlers.
+  - Reconstruct state transitions, ramp/transition logic.
+  - Wire to reconstructed main loop.
+  - **Done when**: title→map→menu state transitions work.
+
+- [ ] **Task N3**: Reconstruct map loading + collision.
+  - Ghidra: decompile `FUN_02018654` (FS loader) + collision chain.
+  - Port walkability probe + resolver from M1c findings.
+  - Load real .map files from extracted/.
+  - **Done when**: player walks on a real map with wall collision.
+
+- [ ] **Task N4**: Reconstruct entity/rendering system.
+  - Ghidra: decompile model renderer (J2 3D dispatch `0x0205b408`).
+  - Reconstruct NSBMD/NSBCA rendering with PC software rasterizer.
+  - Spawn player + NPC entities.
+  - **Done when**: 3D models render on the map.
+
+- [ ] **Task N5**: Reconstruct dialogue/event system.
+  - Ghidra: locate + decompile dialogue trigger + text display.
+  - Load rfTxt tables, display dialogue windows.
+  - **Done when**: talking to NPC shows dialogue.
+
+- [ ] **Task N6**: Replace remaining NitroSDK HAL calls.
+  - Audio (SSEQ/SBNK), input, timing, memory.
+  - SDL2 backend for all platform services.
+  - **Done when**: full game loop runs without NDS hardware assumptions.
+
+- [ ] **Task N7**: Validation + packaging.
+  - Compare behavior against emulator at each subsystem.
+  - CMake install target, asset bundle, README.
+  - **Done when**: playable build matches original game behavior.
 
 - [x] **Task M0**: Restore data pipeline (ROM + extraction + conversion).
   - User places the ROM at `roms/original/Rune_Factory_A_Fantasy_Harvest_Moon_(U)(Xenophobia)UNDUB.nds`

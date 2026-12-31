@@ -161,23 +161,35 @@ Persian localization · Android portability · long-term maintainability.
 
 ## 4. Decision status
 
-**Native cross-platform reimplementation is the preliminary recommendation.
-No final architecture decision has been made.**
+**DECIDED 2026-12-31: Approach B — Decompile-and-reconstruct.**
 
-The decision should be revisited after:
+User decision: prioritize ~99% fidelity to original game logic over
+reimplementation. Android and Persian localization deferred for rethink
+after the core port is functional.
 
-1. **A minimal playable Linux prototype** — proposed exit criteria: game
-   boots to a navigable scene; frame loop stable; keyboard input responsive;
-   at least one real game scene runs with converted assets.
-2. **A working Persian dialogue-rendering prototype** — proposed exit
-   criteria: ≥20 real dialogue lines render correctly (RTL order, contextual
-   shaping, wrapping, mixed digits/punctuation, control codes preserved).
-3. **A proof-of-concept Android build using the shared game core** — proposed
-   exit criteria: the same core builds and runs on Android; touch input
-   works; suspend/resume lifecycle handled.
+Rationale:
+- Reimplementation (Approach A) deviates from original logic by design;
+  achieving 99% fidelity would require years of RE + validation.
+- Decompile-and-reconstruct starts with actual game code from Ghidra,
+  adapts NitroSDK HAL calls to PC equivalents, and compiles natively.
+- Reference decompilation projects (fossil-fighters-decomp, mlbis-decomp)
+  provide mwccarm/NitroSDK patterns, library sources, and build workflows.
+- Emulator (DeSmuME) remains available as behavior oracle for validation.
 
-Each prototype's results and any compatibility tests must be documented in
-`analysis/reports/` before the architecture decision is revisited.
+Scope adjustment:
+- **In scope**: PC (Linux) native build using reconstructed arm9/overlay code.
+- **Deferred**: Android port, Persian/RTL text support (user will revisit
+  after core port is playable).
+- **Retained from Phase M**: asset pipeline (extracted/converted), RE tools,
+  Ghidra sessions, emulator trace infrastructure.
+
+Next steps (Phase N in TASKS.md):
+1. Set up reconstruction build infrastructure (headers, SDK stubs, Makefile).
+2. Decompile + reconstruct the main game loop (0x02001368 / 0x02025080).
+3. Reconstruct scene machine + map loading.
+4. Reconstruct collision + entity systems.
+5. Replace NitroSDK HAL calls with PC equivalents (SDL2 backend already exists).
+6. Validate against emulator behavior at each step.
 
 ## 5. References
 

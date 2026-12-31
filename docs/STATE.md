@@ -2218,32 +2218,34 @@ garbage; see `analysis/reports/nsbmd_runtime.md` §M3e-2). Gate-1 renders entiti
 as rigid models positioned/rotated by the entity system; full skeletal animation
 deferred pending RE of the game's ARM9 model renderer.
 
-## Next Steps (updated 2026-12-31)
+## Next Steps (updated 2026-12-31 — PIVOT to Phase N)
 
-All .rules priorities 1–5 are DONE: extraction (C1–C5, validated 40/40),
-Ghidra import + memory map (D/E), SDK identification (G1: NitroSDK), entry /
-main loop / VBlank / scene machine (H1–H4). Priority 6 (file formats) is
-partially done — FS / nitro-2D / compression / text / SDAT / map-collision
-documented; event.bin opcodes, NSBMD 3D, NFTR fonts and VX media remain
-(J5/I4 follow-ups).
+**Architecture pivot (user-approved, 2026-12-31): Phase M reimplementation is
+SUPERSEDED.** Goal changed from "reimplement the game" to "decompile-and-
+reconstruct" (~99% fidelity to original game logic, per user: "near 99% same
+game logic instead of remaking it with assumed logics"). Decision recorded in
+`docs/PORTING.md` §4 (Approach B). New roadmap: **Phase N in `docs/TASKS.md`
+(N0–N7)** — reconstruct C from the ROM via Ghidra, adapt NitroSDK HAL calls to
+SDL2, compile natively. Android + Persian localization deferred by user.
 
-**Phase M progress**: M0 DONE (data pipeline), M1a/b/c DONE (collision re-anchor +
-port), M2 DONE (real maps + warps + camera), M3a DONE (NSBMD format RE/probe),
-M3b DONE (NSBMD → JSON converter, corpus-verified), M3c DONE (NSBCA → JSON
-converter, 579/579), **M3d DONE** (3D software renderer: math, rigid skinning,
-rasterizer, camera, debug overlay; board + RAGNA render textured),
-**M3e DONE** (animation runtime + entity system + map integration: player RAGNA
-+ NPC N22 render as 3D models on the farm map with walk/idle animation states;
-rigid-body animation per user decision; 4/4 test PASS).
-**Next: M4** — event system (RE event.bin opcodes + dialogue VM).
+**Phase M progress (retained as history / reference)**: M0 DONE (data pipeline),
+M1a/b/c DONE (collision re-anchor + port), M2 DONE (real maps + warps + camera),
+M3a–M3e DONE (NSBMD/NSBCA converters, 3D software renderer, animation runtime,
+entity system on the farm map; 4/4 test PASS). **M4a DONE then exhausted**:
+static RE of event/dialogue system dead-ended (no Ghidra function at
+0x02024xxx, scalar search misses pool-loaded constants, DeSmuME watchpoints
+broken); dynamic traces captured only scene transitions, never dialogue
+(`analysis/reports/event_trace.log`, `dialogue_trace.log`). Phase M code stays in
+`src/game/` as reference only.
 
 - **Data dirs are gitignored and currently EMPTY** (`roms/`, `extracted/`,
   `converted/`): a fresh checkout must regenerate them via the tools/ scripts
-  before any runtime work (Phase M0).
-- Remaining RE gaps: event.bin opcode layout (HYPOTHESIS, `text_samples.md`; M4),
-  NSBMD/NSBCA 3D models + animation (804/579 files, `fs_survey.md`; M3),
-  SSEQ sequencer (L8; M5).
-- **Roadmap to a playable PC port: Phase M in `docs/TASKS.md` (M0–M7)**,
-  ending at the PORTING.md §4 gate-1 criteria + architecture decision.
-  Note: player/NPCs are **3D models (NSBMD)**, not 2D sprites — the L3
-  "NCER sprite" follow-up assumption is superseded by M3.
+  before any runtime work.
+- **Next: Task N0** (reconstruction infrastructure: `src/reconstructed/` tree,
+  NitroSDK headers/sources adapted from
+  `docs/reference/raw/projects/fossil-fighters-decomp/`, CMake target, SDL2
+  stub build), then **N1** (main loop `0x02001368` + frame tick
+  `0x02025080`).
+- Reference projects for patterns (structural only — never copy code into
+  `src/`): `docs/reference/raw/projects/fossil-fighters-decomp/` (~11,777 named
+  functions, NitroSDK lib sources + headers) and `mlbis-decomp/`.

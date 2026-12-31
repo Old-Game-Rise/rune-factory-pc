@@ -580,13 +580,16 @@ Reference projects: `docs/reference/raw/projects/fossil-fighters-decomp/`
 
 Scope: PC (Linux) only. Android + Persian deferred.
 
-- [ ] **Task N0**: Reconstruction infrastructure setup.
-  - Create `src/reconstructed/` directory tree mirroring arm9 structure.
-  - Copy/adapt NitroSDK headers from fossil-fighters `include/nitro/`.
-  - Set up CMakeLists.txt for reconstructed code (separate from `src/game/`).
-  - Verify: empty .c file compiles and links against SDL2 + math.
-  - **Done when**: `cmake --build` produces a runnable binary from
-    `src/reconstructed/main.c` stub.
+- [x] **Task N0**: Reconstruction infrastructure setup. **(DONE 2026-12-31)**
+  - Created `src/reconstructed/` tree (`main.c`, `hal/hal.{c,h}`).
+  - Adapted NitroSDK headers → `include/nitro/` + `include/types.h`
+    (fixed `u32`/`s32` to fixed-width types for LP64 Linux).
+  - CMakeLists.txt for `rf_reconstructed` target (SDL2 via pkg-config,
+    separate from `src/game/`).
+  - Verified: clean build `-Wall -Wextra -Werror`, links SDL2 + `-lm`,
+    runs 120 frames at 60 Hz pacing, exits rc=0 (`SDL_VIDEODRIVER=dummy`).
+  - Note: pre-existing `src/game/model_render.c` build error (unrelated,
+    fails identically on stashed tree); not blocking Phase N.
 
 - [ ] **Task N1**: Decompile + reconstruct main game loop.
   - Ghidra: decompile `0x02001368` (main loop) + `0x02025080` (frame tick).

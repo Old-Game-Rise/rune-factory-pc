@@ -2241,13 +2241,21 @@ broken); dynamic traces captured only scene transitions, never dialogue
 - **Data dirs are gitignored and currently EMPTY** (`roms/`, `extracted/`,
   `converted/`): a fresh checkout must regenerate them via the tools/ scripts
   before any runtime work.
-- **Next: Task N1** (main loop `0x02001368` + frame tick `0x02025080`).
-  **N0 DONE** (2026-12-31): `src/reconstructed/` tree created (`main.c`,
-  `hal/hal.{c,h}`), NitroSDK headers adapted to `include/nitro/` +
-  `include/types.h` (fixed-width types for LP64), CMake target
-  `rf_reconstructed` builds clean and runs 120 frames at 60 Hz pacing
-  (`SDL_VIDEODRIVER=dummy`, rc=0). Pre-existing `src/game/model_render.c`
-  build error is unrelated (fails identically on stashed tree).
+- **N0 DONE** (2026-12-31): `src/reconstructed/` tree (`main.c`,
+  `hal/hal.{c,h}`), NitroSDK headers → `include/nitro/` + `include/types.h`
+  (fixed-width for LP64), CMake `rf_reconstructed` builds clean, runs.
+- **N1 DONE (skeleton)** (2026-12-31): frame tick `FUN_02024824` (11-state
+  SM) reconstructed → `src/reconstructed/frame_tick.c` + `game_ctx.h` +
+  stubbed callees; `main.c` runs a 60Hz outer loop calling the tick
+  (verified 600 frames/10s). Boot region `0x02000800`–`0x02002000` is all
+  NitroSDK; no BL callers/pointers to the tick exist in arm9, so the exact
+  outer loop is not statically recoverable (standard skeleton used).
+  Offset-faithful translation of the tick deferred to N2.
+  See `analysis/reports/n1_main_loop_findings.md` +
+  `analysis/reports/n1_boot_region_decomp.c`.
+- **Next: Task N2** (scene/state machine `FUN_02024024` + ramp/transition
+  logic + faithful context offsets), then N3 (map load + collision),
+  N4 (rendering), N5 (dialogue), N6 (HAL), N7 (validation).
 - Reference projects for patterns (structural only — never copy code into
   `src/`): `docs/reference/raw/projects/fossil-fighters-decomp/` (~11,777 named
   functions, NitroSDK lib sources + headers) and `mlbis-decomp/`.

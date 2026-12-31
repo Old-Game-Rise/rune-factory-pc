@@ -591,18 +591,19 @@ Scope: PC (Linux) only. Android + Persian deferred.
   - Note: pre-existing `src/game/model_render.c` build error (unrelated,
     fails identically on stashed tree); not blocking Phase N.
 
-- [ ] **Task N1**: Decompile + reconstruct main game loop.
-  - **N1a** (in progress): Reconstruct `FUN_02024824` (frame tick, 11-state
-    SM at `0x02024824`–`0x0202532b`) → compilable C. Pseudocode already
-    decompiled; needs cleanup + NitroSDK stubs.
-  - **N1b**: Hand-decode or Ghidra-seed the undisassembled startup/main-loop
-    region (`0x02000800`–`0x02002000`). Find outer loop that calls
-    `FUN_02024824`. See `analysis/reports/n1_main_loop_findings.md`.
-  - **N1c**: Wire N1a + N1b into `src/reconstructed/main.c` with HAL stubs.
-    Validate: loop runs at 60Hz, prints frame count.
-  - **Done when**: reconstructed main loop compiles + runs.
+- [x] **Task N1**: Decompile + reconstruct main game loop. **(DONE 2026-12-31**
+  **as skeleton; offset-faithful translation folded into N2**)
+  - **N1a DONE**: `FUN_02024824` (frame tick, 11-state SM) reconstructed as
+    `src/reconstructed/frame_tick.c` + `game_ctx.h` + stubbed callees.
+  - **N1b DONE (investigated)**: boot region `0x02000800`–`0x02002000` is
+    all NitroSDK (29 funcs, `analysis/reports/n1_boot_region_decomp.c`);
+    NO BL callers or data pointers to the frame tick exist in arm9, so the
+    exact outer loop is not statically recoverable. Used a standard NDS
+    60Hz outer-loop skeleton instead (low risk; logic lives in the tick).
+  - **N1c DONE**: `src/reconstructed/main.c` runs the tick at 60Hz, prints
+    frame count. Verified: 600 frames / 10s = exactly 60Hz.
   - Note: handoff address `0x02001368` was wrong (data region, not code);
-    `0x02025080` = `FUN_02024824` (frame tick, confirmed via callees).
+    `0x02025080` = inside `FUN_02024824` (frame tick, confirmed via callees).
 
 - [ ] **Task N2**: Reconstruct scene/state machine.
   - Ghidra: decompile `FUN_02024024` (scene machine) + handlers.

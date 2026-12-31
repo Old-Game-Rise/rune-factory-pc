@@ -592,11 +592,17 @@ Scope: PC (Linux) only. Android + Persian deferred.
     fails identically on stashed tree); not blocking Phase N.
 
 - [ ] **Task N1**: Decompile + reconstruct main game loop.
-  - Ghidra: decompile `0x02001368` (main loop) + `0x02025080` (frame tick).
-  - Clean up pseudocode → compilable C using fossil-fighters patterns.
-  - Stub NitroSDK calls (OS_Init, GX_Beg, etc.) with PC equivalents.
-  - Validate: loop runs at 60Hz, prints frame count.
+  - **N1a** (in progress): Reconstruct `FUN_02024824` (frame tick, 11-state
+    SM at `0x02024824`–`0x0202532b`) → compilable C. Pseudocode already
+    decompiled; needs cleanup + NitroSDK stubs.
+  - **N1b**: Hand-decode or Ghidra-seed the undisassembled startup/main-loop
+    region (`0x02000800`–`0x02002000`). Find outer loop that calls
+    `FUN_02024824`. See `analysis/reports/n1_main_loop_findings.md`.
+  - **N1c**: Wire N1a + N1b into `src/reconstructed/main.c` with HAL stubs.
+    Validate: loop runs at 60Hz, prints frame count.
   - **Done when**: reconstructed main loop compiles + runs.
+  - Note: handoff address `0x02001368` was wrong (data region, not code);
+    `0x02025080` = `FUN_02024824` (frame tick, confirmed via callees).
 
 - [ ] **Task N2**: Reconstruct scene/state machine.
   - Ghidra: decompile `FUN_02024024` (scene machine) + handlers.

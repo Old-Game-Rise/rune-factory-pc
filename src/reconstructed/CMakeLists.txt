@@ -3,6 +3,8 @@
 add_executable(rf_reconstructed
     main.c
     hal/hal.c
+    frame_tick.c
+    frame_tick_stubs.c
 )
 
 target_include_directories(rf_reconstructed PRIVATE

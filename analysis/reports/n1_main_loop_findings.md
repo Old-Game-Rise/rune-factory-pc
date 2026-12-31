@@ -80,6 +80,28 @@ it, which lives in the undisassembled region. Split N1 into:
 **Recommendation**: Start with N1a (we have the pseudocode already). For N1b,
 use Ghidra seed file or manual disassembly of the boot sequence.
 
+## Resolution (2026-12-31, persistent-project pass)
+
+Ran `analysis/scripts/n1_boot_region.java` via analyzeHeadless against the
+persistent `build/rf` project's `arm9` program (which HAS more analysis than
+the ephemeral MCP import). Findings:
+
+- The region `0x02000800`–`0x02002000` contains **29 functions, all NitroSDK**
+  (card/FS drivers, cache flush, message queues, string utils). NONE is the
+  game main loop. Decompilations: `analysis/reports/n1_boot_region_decomp.c`.
+- **No BL callers and no data pointers to `FUN_02024824` (frame tick) or
+  `FUN_02024024` (scene SM) exist anywhere in arm9** (verified by
+  `search_bytes` for the little-endian address + Ghidra reference scan).
+  The frame tick is reached only through code Ghidra has not disassembled
+  (the `0x02024xxx`–`0x02025xxx` dispatch region) or via a runtime-filled
+  table. The exact outer loop is **not statically recoverable** without
+  further disassembly seeding.
+- **Decision**: for a functional port, reconstruct the frame tick
+  (`FUN_02024824`, fully decompiled) + a standard NDS outer-loop skeleton
+  (`while(1){ waitVBlank; frameTick(ctx); }`) wired to the HAL. The outer
+  loop shape is low-risk (vblank-paced tick dispatch); the game logic lives
+  in the frame tick and its callees, which we reconstruct faithfully.
+
 ## Evidence
 
 - `resolve_containing_procedure(0x02001368)` → not_in_procedure

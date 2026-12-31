@@ -47,6 +47,37 @@
 - **Placeholders**: `%0`, `%2`, `%b` present (printf-style, per I4 report).
 - **I4 stats**: 17,906 text runs extracted, 5,855 complete lines.
 
+### Dynamic trace results (2026-12-31, session 3)
+
+**Trace**: `tools/run_desmume_event_trace.sh` + `tools/trace_desmume_event.py`
+Breakpoint at `FUN_02021f98` (transition executor entry). User talked to 2 NPCs
++ triggered an event. **4 hits captured** (`analysis/reports/event_trace.log`).
+
+#### HIT #1 (most interesting — dialogue/event path)
+- `pc=0x02021f98`, **`lr=0x02024fbc`** — NOT in any Ghidra-analyzed procedure.
+- `r1=0x00000001` (transition type = 1?)
+- `r0=0x02140b40` → data `[02 02 00 01 00 00 00 00 01 00 ...]`
+- Stack code-words include `0x202537c` (also not in a procedure).
+- **Decoded**: The BL at `0x02024fb8` calls `FUN_02021f98`. Loads r2/r3 from
+  static data at `0x02025058`/`0x0202505c` (= `0x02108820`/`0x02108810`).
+  This is **unanalyzed code** — likely the event/dialogue system calling the
+  transition executor directly (bypassing the interaction state machine).
+
+#### HIT #2-4 (map transitions)
+- `lr=0x02021d30` — inside `FUN_02021b34` (interaction state machine, known).
+- `r1` varies: 0x00, 0x0d, 0x15 (different transition types).
+- `r0` data: `[03 03 00 01 02 02 02 00 ...]` — matches event.bin control bytes.
+- These are normal map transitions (enter/exit buildings).
+
+#### Key finding
+The region `0x02024xxx`–`0x02025xxx` contains **unanalyzed ARM code** that:
+1. Calls the transition executor (`FUN_02021f98`) via BL at `0x02024fb8`.
+2. Is NOT reached by Ghidra auto-analysis (no function entry discovered).
+3. Likely entered via a dispatch table or function pointer (explains why
+   auto-analysis missed it).
+4. This is the **event/dialogue dispatcher** — it reads event data (r0 points
+   to event script bytes) and triggers transitions/dialogues.
+
 ### NOT YET FOUND
 
 #### Event script interpreter / opcode dispatch

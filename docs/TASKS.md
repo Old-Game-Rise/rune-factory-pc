@@ -675,7 +675,7 @@ M6 optional; M7 is the gate + packaging.
   - **Done when**: walk a real village map with walls, doors/warps transition
     between maps, camera follows the player.
 
-- [ ] **Task M3**: 3D character rendering — NSBMD/NSBCA converter + renderer.
+- [x] **Task M3**: 3D character rendering — NSBMD/NSBCA converter + renderer.
   - **Supersedes the L3 "NCER sprite" follow-up**: player/NPCs are 3D models.
     (NCER cells remain available for UI/effects if needed.)
   - **SPLIT 2026-12-30** into M3a–M3e (scope > 15 tool calls; finish M3a first).

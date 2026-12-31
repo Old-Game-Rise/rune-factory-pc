@@ -810,14 +810,17 @@ M6 optional; M7 is the gate + packaging.
     real map, with textures and palettes correct.
 
 - [ ] **Task M4**: Event system — RE then dialogue implementation.
-  - M4a (RE): locate the event-script interpreter in arm9/overlays (xrefs to
+  - **SPLIT 2026-12-31** into M4a/M4b (scope > 15 tool calls; finish M4a first).
+  - **M4a** (RE): locate the event-script interpreter in arm9/overlays (xrefs to
     `txt/event.bin` loads via the J3 FS chain); decompile opcode dispatch;
     verify record layout against the 588,548 B file + melonDS trace;
     report `analysis/reports/event_script_re.md`.
-  - M4b (impl): event VM in `src/game/` (opcode execution, text windows,
+    **Done when**: interpreter function located + opcode dispatch decompiled +
+    record layout verified against event.bin ✓.
+  - **M4b** (impl): event VM in `src/game/` (opcode execution, text windows,
     control codes + `%0`/`%b` placeholders per `text_samples.md`); wire events
     to M2 triggers and map transitions.
-  - **Done when**: ≥1 real in-game event plays (dialogue window, NPC movement,
+    **Done when**: ≥1 real in-game event plays (dialogue window, NPC movement,
     control codes preserved).
 
 - [ ] **Task M5**: SSEQ sequencer — real BGM (finish L8 deferral).

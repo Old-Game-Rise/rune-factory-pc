@@ -192,7 +192,7 @@ int main(int argc, char **argv)
         pe->model = ragna;
         pe->model_idx = 0;
         pe->is_player = true;
-        pe->scale = 0.5f;
+        pe->scale = 1.0f;
         pe->ent.x = 10;
         pe->ent.z = 20;
         pe->facing = RF_FACING_S;
@@ -206,7 +206,7 @@ int main(int argc, char **argv)
         ne->model = n22;
         ne->model_idx = 0;
         ne->is_player = false;
-        ne->scale = 0.5f;
+        ne->scale = 1.0f;
         ne->ent.x = 15;
         ne->ent.z = 25;
         ne->facing = RF_FACING_W;
@@ -220,13 +220,13 @@ int main(int argc, char **argv)
     float *zbuf = (float *)malloc(RF_WINDOW_WIDTH * RF_WINDOW_HEIGHT * sizeof(float));
     rf_camera cam;
     float cx = 10 * 8.0f, cz = 20 * 8.0f;
-    cam.eye[0] = cx; cam.eye[1] = 200.0f; cam.eye[2] = cz;
+    cam.eye[0] = cx; cam.eye[1] = 30.0f; cam.eye[2] = cz;
     cam.target[0] = cx; cam.target[1] = 0.0f; cam.target[2] = cz;
     cam.up[0] = 0.0f; cam.up[1] = 0.0f; cam.up[2] = 1.0f;
-    cam.fovy_deg = 60.0f;
+    cam.fovy_deg = 75.0f;
     cam.aspect = (float)RF_WINDOW_WIDTH / (float)RF_WINDOW_HEIGHT;
     cam.near_z = 1.0f;
-    cam.far_z = 500.0f;
+    cam.far_z = 200.0f;
 
     for (int i = 0; i < RF_WINDOW_WIDTH * RF_WINDOW_HEIGHT; i++) zbuf[i] = 1.0f;
 

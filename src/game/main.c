@@ -64,7 +64,7 @@ static void rf_entities_load(void)
         player->model = rf_model_file_load("converted/models/RAGNA.rfm", err, sizeof(err));
         player->model_idx = 0;
         player->is_player = true;
-        player->scale = 0.5f; /* scale down to fit tile grid */
+        player->scale = 1.0f; /* native scale (~4 units tall, ~17px on screen) */
         player->ent.x = g_ent.x;
         player->ent.z = g_ent.z;
         player->facing = RF_FACING_S;
@@ -89,7 +89,7 @@ static void rf_entities_load(void)
         npc->model = rf_model_file_load("converted/models/N22.rfm", err, sizeof(err));
         npc->model_idx = 0;
         npc->is_player = false;
-        npc->scale = 0.5f;
+        npc->scale = 1.0f; /* native scale */
         /* Spawn NPC at a walkable tile: try (62, 42) then scan nearby. */
         int nx = 62, nz = 42;
         if (rf_collision_gate(nx, nz, g_map->walk) != RF_WALK_PASS) {
@@ -386,7 +386,9 @@ int main(int argc, char **argv)
     }
     int model_loaded = 0;
 
-    /* Create player sprite (red 16x16 rectangle at center) */
+    /* Task M3e fix: red sprite placeholder removed — 3D entities replace it.
+     * Sprite is still created for non-map scenes (title/menu) but not rendered
+     * on the map. We keep it for backward compat with save/load code. */
     rf_sprite *player = rf_sprite_create(g_player_x, g_player_y, 16, 16, 255, 50, 50);
     if (!player) {
         fprintf(stderr, "rf: failed to create player sprite\n");
@@ -467,11 +469,33 @@ int main(int argc, char **argv)
                 model_loaded = 0;
             }
         }
-        /* Move player sprite with arrow keys. Task M2: when a map is loaded,
-         * movement goes through the collision resolver in tile space (1 tile = 8 px);
-         * otherwise the old px clamp applies. */
+        /* Move player with arrow keys. Task M2/M3e: tile-space movement via
+         * collision resolver when a map is loaded; px clamp otherwise. */
         int sprite_x, sprite_y;
         rf_sprite_get_pos(player, &sprite_x, &sprite_y);
+
+        /* Task M3e fix: BACKSPACE (SELECT) escapes house back to farm.
+         * Temporary until M4 event system provides proper door transitions. */
+        if (ctx.scene_state == 2 && g_map &&
+            (rf_pal_keys_pressed() & RF_KEY_SELECT) &&
+            g_map_path && strcmp(g_map_path, "extracted/fs/res/FARM_ROOM01A.map") == 0) {
+            printf("M3e: BACKSPACE escape from house -> FARM_01_SPRING\n");
+            rf_map *new_map = rf_map_load("extracted/fs/res/FARM_01_SPRING.map");
+            if (new_map) {
+                rf_map_free(g_map);
+                g_map = new_map;
+                g_map_path = "extracted/fs/res/FARM_01_SPRING.map";
+                g_ent.x = 60; g_ent.z = 40; g_ent.vx = 0; g_ent.vz = 0;
+                if (g_map->record_count > 0) {
+                    rf_triggers_set(g_map->records, g_map->record_count, rf_on_trigger, NULL);
+                }
+                /* Re-sync player entity. */
+                rf_entity *pe = rf_entity_find_player(&g_entities);
+                if (pe) { pe->ent.x = g_ent.x; pe->ent.z = g_ent.z; }
+                printf("M3e: returned to farm (%dx%d tiles)\n",
+                       rf_map_width(g_map), rf_map_height(g_map));
+            }
+        }
 
         if (g_map && ctx.scene_state == 2) {
             /* Build the desired velocity from held keys (±1 tile/frame). */
@@ -595,15 +619,17 @@ int main(int argc, char **argv)
             /* Task M3e-4: render entities (player + NPCs) as 3D models on the
              * map. Each entity is rendered with its own world transform
              * (position + facing + scale) into the render_buffer after the map.
-             * Uses a fixed camera looking down at the map plane. */
+             * Uses a close top-down camera so models are ~20px tall. */
             if (g_entities_loaded && g_entities.count > 0) {
                 /* Build a top-down camera centered on the player. */
                 rf_entity *pe = rf_entity_find_player(&g_entities);
                 float cx = pe ? (float)pe->ent.x * 8.0f : (float)(camera_x + RF_WINDOW_WIDTH / 2);
                 float cz = pe ? (float)pe->ent.z * 8.0f : (float)(camera_y + RF_WINDOW_HEIGHT / 2);
-                /* Camera above the map, looking down. */
+                /* Camera close above the map for visible model size (~20px).
+                 * At d=30, fovy=75: visible height = 2*30*tan(37.5) = 46 units.
+                 * RAGNA native ~4 units tall -> 4/46*192 = ~17px. Good. */
                 g_entity_cam.eye[0] = cx;
-                g_entity_cam.eye[1] = 200.0f; /* height above map */
+                g_entity_cam.eye[1] = 30.0f;
                 g_entity_cam.eye[2] = cz;
                 g_entity_cam.target[0] = cx;
                 g_entity_cam.target[1] = 0.0f;
@@ -611,10 +637,10 @@ int main(int argc, char **argv)
                 g_entity_cam.up[0] = 0.0f;
                 g_entity_cam.up[1] = 0.0f;
                 g_entity_cam.up[2] = 1.0f; /* +Z is up in world space */
-                g_entity_cam.fovy_deg = 60.0f;
+                g_entity_cam.fovy_deg = 75.0f;
                 g_entity_cam.aspect = (float)RF_WINDOW_WIDTH / (float)RF_WINDOW_HEIGHT;
                 g_entity_cam.near_z = 1.0f;
-                g_entity_cam.far_z = 500.0f;
+                g_entity_cam.far_z = 200.0f;
                 g_entity_cam_ready = 1;
 
                 /* Clear zbuffer for entity rendering. */
@@ -644,8 +670,9 @@ int main(int argc, char **argv)
             free(gray_buffer);
         }
         
-        /* Render sprites on top (only in map state) */
-        if (ctx.scene_state == 2) {
+        /* Task M3e fix: skip sprite rendering on map (3D entities replace it).
+         * Sprites still render in non-map scenes if needed. */
+        if (ctx.scene_state != 2) {
             rf_sprite_render_all(render_buffer, RF_WINDOW_WIDTH, RF_WINDOW_HEIGHT);
             rf_render_update_texture(render_buffer, RF_WINDOW_WIDTH, RF_WINDOW_HEIGHT);
         }

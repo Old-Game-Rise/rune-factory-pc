@@ -51,22 +51,38 @@
 
 #### Event script interpreter / opcode dispatch
 The function that **reads and executes** event.bin opcodes has not been located.
-Candidates to investigate:
-1. **Overlay_0** (572 KB at `0x22d0000`) — may contain the event VM.
-   Need to import into Ghidra and search for opcode dispatch patterns
-   (switch/jump table on byte values, read loops over event data).
-2. **ARM9 functions called by FUN_02021f98** — specifically `FUN_020dcaa0`
-   (takes transition type byte) or functions it calls that process event data.
-3. **Data flow trace**: Find where event.bin is read into memory (after FS open),
-   then trace consumers of that buffer.
+
+**Static analysis exhausted (M4a session 2026-12-31):**
+- **Overlay_0 searched**: No named procedures with msg/dialog/event/text keywords.
+  No `ldr pc` jump-table dispatch patterns found (129k instructions searched).
+  `\msg\` string xrefs lead to debug logging (`FUN_02332544`, 204 B), not event VM.
+- **ARM9 candidates checked**: `FUN_020dcaa0` (called by transition executor with
+  transition type byte) is a small state-change helper, not an opcode dispatcher.
+- **Scalar search for 5228**: No matches (constant loaded from data pool, invisible
+  to `search_instructions` — same limitation as M3e-2 binding RE).
+
+**Conclusion**: The event interpreter is either:
+1. In overlay_0 but uses a non-standard dispatch pattern (function pointer array,
+   if-else chain, or computed goto via ARM `bx` with register offset) that static
+   instruction search cannot locate.
+2. Tightly coupled with the map/scene system (event.bin opened during transitions
+   suggests scripts drive map loads, not dialogue — may be a data-driven config
+   rather than a bytecode VM).
+3. Requires **dynamic tracing** to locate: trigger an in-game event/dialogue in
+   DeSmuME, capture the PC at the point where event.bin data is consumed.
 
 ### Next steps for M4a completion
-1. Import overlay_0.bin into Ghidra (if not already done).
-2. Search overlay_0 for opcode dispatch patterns or references to event data.
-3. Alternatively, use DeSmuME GDB trace to capture the event interpreter when
-   a dialogue/event fires (requires triggering an in-game event).
-4. Verify record layout against event.bin offset table.
-5. Document opcode semantics (movement, dialogue, conditional, etc.).
+**Option A (recommended)**: Dynamic GDB trace — trigger a known in-game dialogue
+(e.g., talk to an NPC), capture the call stack when text is displayed. This will
+reveal the interpreter function directly.
+
+**Option B**: Binary diff approach — compare event.bin against known Rune Factory
+dialogue format documentation (if available in docs/reference/) to infer opcode
+semantics from the data structure alone.
+
+**Option C**: Accept partial RE — implement a minimal dialogue renderer based on
+the confirmed text format (UTF-8 + 0x03 separators + control codes) without full
+opcode RE. Gate-1 may not require full event scripting.
 
 ### References
 - `analysis/reports/evt_field_trace.md` — transition chain + dynamic trace results

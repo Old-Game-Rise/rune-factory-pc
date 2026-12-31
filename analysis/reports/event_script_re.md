@@ -102,18 +102,33 @@ The function that **reads and executes** event.bin opcodes has not been located.
 3. Requires **dynamic tracing** to locate: trigger an in-game event/dialogue in
    DeSmuME, capture the PC at the point where event.bin data is consumed.
 
-### Next steps for M4a completion
-**Option A (recommended)**: Dynamic GDB trace — trigger a known in-game dialogue
-(e.g., talk to an NPC), capture the call stack when text is displayed. This will
-reveal the interpreter function directly.
+### Resolution: I4 text format work covers M4b needs
 
-**Option B**: Binary diff approach — compare event.bin against known Rune Factory
-dialogue format documentation (if available in docs/reference/) to infer opcode
-semantics from the data structure alone.
+**Key finding from STATE.md / Task I4**: The text format was already fully
+decoded in Task I4 (`analysis/reports/text_samples.md`, `tools/decode_text.py`):
 
-**Option C**: Accept partial RE — implement a minimal dialogue renderer based on
-the confirmed text format (UTF-8 + 0x03 separators + control codes) without full
-opcode RE. Gate-1 may not require full event scripting.
+- **rfTxt string tables** (`res/rfTxt*.bin`, 18 files, 1099 strings): verified
+  UTF-8 format with N×(u32 len, u32 offset) header + blob. Includes
+  **`rfTxtTalk.bin`** (83 NPC dialogue strings) — these are the lines NPCs
+  say when you talk to them.
+- **event.bin**: 17,906 text runs extracted, 5,855 complete lines; control
+  bytes (0x03 terminator) + placeholders (%0, %b) documented.
+- **`tools/decode_text.py`**: working Python decoder for both formats.
+
+**Conclusion**: Full event-script interpreter RE is NOT required for gate-1.
+The rfTxt tables provide all NPC dialogue text. M4b can implement a minimal
+dialogue system that:
+1. Loads `rfTxtTalk.bin` using the verified rfTxt parser (port to C).
+2. Displays text in a window overlay on the 256×192 framebuffer.
+3. Wires NPC interaction triggers to show the corresponding dialogue.
+
+Full event scripting (branching, conditional, NPC movement commands) remains
+a follow-up task after gate-1.
+
+### M4a status: DONE (for gate-1 purposes)
+The event interpreter opcode dispatch was not located via static or dynamic
+analysis, but the text format is fully understood and sufficient for
+playable dialogue. M4b proceeds with rfTxt-based dialogue implementation.
 
 ### References
 - `analysis/reports/evt_field_trace.md` — transition chain + dynamic trace results

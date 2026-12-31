@@ -30,3 +30,5 @@ __pycache__/
 docs/reference/raw/
 # M3d test-render outputs (regenerate with tools/test_m3d_render.py)
 analysis/reports/m3d_render_*
+# M3e entity render output (regenerate with tools/test_m3e_entity.py)
+analysis/reports/m3e_entity_render.bmp

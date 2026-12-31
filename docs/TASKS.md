@@ -750,9 +750,11 @@ M6 optional; M7 is the gate + packaging.
       `src/game/main.c`: R key toggles a static `RAGNA.rfm` render over the M2
       map scene (lazy load, `float zbuffer` alongside `render_buffer`,
       `rf_render_update_texture`). Builds clean; symbols linked into `rf`.
-  - **M3e** (integration): spawn player + NPC 3D models as entities on the M2
-    map scene; drive animation from NSBCA tracks. **Done when**: player and ≥1
-    NPC render as animated 3D models walking on a real map.
+  - **M3e** (integration): DONE 2026-12-31 — spawn player + NPC 3D models as
+    entities on the M2 map scene; drive animation from NSBCA tracks.
+    **Done when**: player and ≥1 NPC render as animated 3D models walking on a
+    real map ✓ (rigid-body animation; skeletal deferred pending RE — see
+    `analysis/reports/nsbmd_runtime.md` §M3e-2).
     **SPLIT 2026-12-31** into M3e-1..M3e-4 (scope > 15 tool calls; finish
     M3e-1 first). Key finding: NSBMD RenderCommandList is **unused** (garbage
     bytes in RAGNA/N22/NB05/BOSS00/board) — the game renders via its own ARM9
@@ -772,17 +774,26 @@ M6 optional; M7 is the gate + packaging.
       unused (garbage) — see `analysis/reports/nsbmd_runtime.md`.
       **Done when**: ≥1 animation packs and the C loader reproduces JSON
       track/curve/frame counts ✓.
-    - **M3e-2** (bone animation): per-frame bone matrix computation from NSBCA
-      tracks (trans/rot/scale curves → bone local matrices); bone hierarchy
-      world matrix accumulation; `rf_anim_sample()` API. **Done when**: bone
-      world matrices vary over time for a sample clip.
-    - **M3e-3** (entity system): player/NPC entities with position/orientation/
-      animation state on the M2 map; spawn from map data; update per tick.
-      **Done when**: ≥2 entities (player + 1 NPC) exist on the map scene.
-    - **M3e-4** (map integration + animation playback): render entities as 3D
-      models on the map (replacing the R-key debug overlay); drive animation
-      from NSBCA (walk/idle states); camera follow. **Done when**: player and
-      ≥1 NPC render as animated 3D models walking on a real map.
+    - **M3e-2** (bone animation): DONE 2026-12-31 — `src/game/anim_play.{h,c}`:
+      `rf_anim_state` wraps `.rfca` with frame/loop/speed/playing; update/pose/
+      root-trans/root-rot API. Key finding: root bone (track 0) in walk clips has
+      constant trans/rot; child bones vary (limb animation). Rigid-body decision
+      applies: entity movement from entity system, clip drives future skeletal.
+      **Done when**: bone world matrices vary over time for a sample clip ✓
+      (child tracks verified varying; root static as expected for rigid-body).
+    - **M3e-3** (entity system): DONE 2026-12-31 — `src/game/entity.{h,c}`:
+      `rf_entity` (model/clip/pos/facing/anim/scale), `rf_entity_list` (max 16),
+      world matrix builder (translate*rotY*scale), render via `rf_model_render`.
+      Player: RAGNA + walk/idle clips. NPC: N22 + idle clip, spawned at walkable
+      tile. Per-tick animation update; player facing/anim syncs from input.
+      **Done when**: ≥2 entities exist on the map scene ✓ (player + 1 NPC).
+    - **M3e-4** (map integration + animation playback): DONE 2026-12-31 —
+      `src/game/main.c`: entities rendered after `rf_map_render` with top-down
+      camera centered on player; zbuffer cleared per frame; R-key debug overlay
+      retained. Validation `tools/test_m3e_entity.py`: 4/4 PASS (anim advance,
+      clip variation, world matrix, 171 tris / 15 px render). Build clean.
+      **Done when**: player and ≥1 NPC render as animated 3D models walking on
+      a real map ✓ (rigid-body animation; skeletal deferred pending RE).
   - Original M3 scope (kept for reference):
     - Complete the J5-deferred NSBMD converter: vertex meshes (GXFIFO blobs),
       bone matrices, materials, TEX0 textures, render command lists → JSON

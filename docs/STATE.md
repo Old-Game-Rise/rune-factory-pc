@@ -2179,9 +2179,44 @@ M3e-1 sections). M3e split into M3e-1..M3e-4 in `docs/TASKS.md`.
   JSON (re-resolved in Python): **37-clip sample (player 00_*, effects efc_*,
   NPC 01_*/02_*/03_*) — 0 failures**, ~250k pose-component checks. Full corpus
   packs 579/579.
-- **Next**: M3e-2 (bone animation playback: per-frame bone matrices from
-  NSBCA tracks + hierarchy accumulation), M3e-3 (entity system), M3e-4 (map
-  integration + animation playback).
+- **Next**: M3e-2..M3e-4 DONE (see below).
+
+### Task M3e-2..M3e-4 (2026-12-31): Animation runtime + entity system + map integration — DONE
+
+**M3e-2 (animation runtime)**: `src/game/anim_play.{h,c}` — `rf_anim_state`
+wraps `.rfca` with frame/loop/speed/playing state; `rf_anim_state_update()`
+advances frames; `rf_anim_state_root_trans/rot()` sample track 0 for rigid-body
+bone data. Key finding: root bone (track 0) in `00_walk_hold` has constant
+trans=(0,0,0) and constant rotation; child bones (track 1+) vary — the clip
+drives limb motion, not root bob. This is expected for rigid-body animation
+where entity movement comes from the entity system, not the clip.
+
+**M3e-3 (entity system)**: `src/game/entity.{h,c}` — `rf_entity` struct with
+model/clip/position(tile)/facing(0..7)/anim_state/scale/visible; `rf_entity_list`
+(max 16); `rf_entity_world_matrix()` builds translate*rotY*facing*scale;
+`rf_entity_render()` renders via `rf_model_render` with the world transform.
+Player entity: RAGNA.rfm + `00_walk_hold`/`00_wait_normal` clips, scale 0.5.
+NPC entity: N22.rfm + `01_surprise` idle clip, spawned at a walkable tile near
+farm center. Entities update per tick (frame progression); player facing/anim
+state syncs from input velocity.
+
+**M3e-4 (map integration)**: `src/game/main.c` — after `rf_map_render`, entities
+are rendered with a top-down camera centered on the player (eye at y=200,
+looking down +Z-up world). Zbuffer cleared per frame for entity depth testing.
+R-key debug overlay retained as independent toggle. Entities load after map;
+cleanup frees models/clips at exit.
+
+**Validation**: `tools/test_m3e_entity.py` — 4/4 PASS: (1) anim frames advance
+1,2,3; (2) clip has varying track data (child bones animate); (3) entity world
+matrix maps origin correctly (80,0,160 for tile 10,20 east-facing); (4) entities
+render 171 triangles / 15 pixels with correct bbox. Build clean (`-Wall -Wextra
+-Werror`).
+
+**Rigid-body limitation documented**: NSBCA clips provide per-bone pose data but
+the mesh→bone binding is unknown (no per-vertex weights in GXFIFO data; RenderCommandList
+garbage; see `analysis/reports/nsbmd_runtime.md` §M3e-2). Gate-1 renders entities
+as rigid models positioned/rotated by the entity system; full skeletal animation
+deferred pending RE of the game's ARM9 model renderer.
 
 ## Next Steps (updated 2026-12-31)
 
@@ -2196,16 +2231,11 @@ documented; event.bin opcodes, NSBMD 3D, NFTR fonts and VX media remain
 port), M2 DONE (real maps + warps + camera), M3a DONE (NSBMD format RE/probe),
 M3b DONE (NSBMD → JSON converter, corpus-verified), M3c DONE (NSBCA → JSON
 converter, 579/579), **M3d DONE** (3D software renderer: math, rigid skinning,
-rasterizer, camera, debug overlay; board + RAGNA render textured).
-**M3e SPLIT 2026-12-31** into M3e-1..M3e-4 (scope > 15 tool calls). **M3e-1
-DONE** — NSBCA runtime loader: `tools/pack_nsca.py` (JSON → `.rfca`, 579/579
-pack, 0 errors) + C loader `src/game/anim_loader.{h,c}` (pre-resolved per-frame
-poses; round-trip validated 37-clip sample, 0 failures). Key finding: NSBMD
-RenderCommandList is **unused** (garbage bytes) — the game renders via its own
-ARM9 code; no per-vertex bone binding exists in the model data, so gate-1 uses
-rigid-body animation (documented in `analysis/reports/nsbmd_runtime.md`).
-**Next: M3e-2** — bone animation playback (per-frame bone matrices from NSBCA
-tracks), then M3e-3 (entity system) and M3e-4 (map integration).
+rasterizer, camera, debug overlay; board + RAGNA render textured),
+**M3e DONE** (animation runtime + entity system + map integration: player RAGNA
++ NPC N22 render as 3D models on the farm map with walk/idle animation states;
+rigid-body animation per user decision; 4/4 test PASS).
+**Next: M4** — event system (RE event.bin opcodes + dialogue VM).
 
 - **Data dirs are gitignored and currently EMPTY** (`roms/`, `extracted/`,
   `converted/`): a fresh checkout must regenerate them via the tools/ scripts

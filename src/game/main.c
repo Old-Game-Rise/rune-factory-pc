@@ -20,6 +20,9 @@
 #include "map_render.h"
 #include "model_loader.h"
 #include "model_render.h"
+#include "anim_loader.h"
+#include "anim_play.h"
+#include "entity.h"
 
 #include <sys/stat.h>
 #include <sys/types.h>
@@ -37,8 +40,89 @@ static rf_map *g_map;
  * tools/verify_m2_warps.py against walkability.c's 2-bpp formula. */
 static rf_collision_ent g_ent = { .x = 60, .z = 40, .vx = 0, .vz = 0 };
 
+/* Task M3e-3: entity list (player + NPCs). */
+static rf_entity_list g_entities;
+static int g_entities_loaded = 0;
+
+/* Task M3e-4: entity camera (frames the entity, not the whole model). */
+static rf_camera g_entity_cam;
+static int g_entity_cam_ready = 0;
+
 /* Task M2: path of the currently loaded map (for diagnostics on warp). */
 static const char *g_map_path;
+
+/* Load entities for the current map. Player = RAGNA with walk/idle clips;
+ * NPC = N22 with idle clip. Falls back gracefully if assets are missing. */
+static void rf_entities_load(void)
+{
+    char err[128];
+    rf_entity_list_init(&g_entities);
+
+    /* Player entity: RAGNA model + walk/idle clips. */
+    rf_entity *player = rf_entity_add(&g_entities);
+    if (player) {
+        player->model = rf_model_file_load("converted/models/RAGNA.rfm", err, sizeof(err));
+        player->model_idx = 0;
+        player->is_player = true;
+        player->scale = 0.5f; /* scale down to fit tile grid */
+        player->ent.x = g_ent.x;
+        player->ent.z = g_ent.z;
+        player->facing = RF_FACING_S;
+
+        player->clip_walk = rf_anim_file_load("converted/animations/00_walk_hold.rfca", err, sizeof(err));
+        player->clip_idle = rf_anim_file_load("converted/animations/00_wait_normal.rfca", err, sizeof(err));
+        if (player->clip_walk) {
+            rf_anim_state_init(&player->anim, player->clip_walk);
+            player->anim_state = RF_ENTITY_ANIM_WALK;
+        } else if (player->clip_idle) {
+            rf_anim_state_init(&player->anim, player->clip_idle);
+            player->anim_state = RF_ENTITY_ANIM_IDLE;
+        }
+        if (!player->model) {
+            printf("M3e: player model load failed: %s\n", err);
+        }
+    }
+
+    /* NPC entity: N22 model (heiman_man). Place at a walkable tile near center. */
+    rf_entity *npc = rf_entity_add(&g_entities);
+    if (npc && g_map) {
+        npc->model = rf_model_file_load("converted/models/N22.rfm", err, sizeof(err));
+        npc->model_idx = 0;
+        npc->is_player = false;
+        npc->scale = 0.5f;
+        /* Spawn NPC at a walkable tile: try (62, 42) then scan nearby. */
+        int nx = 62, nz = 42;
+        if (rf_collision_gate(nx, nz, g_map->walk) != RF_WALK_PASS) {
+            /* Scan for a passable tile within 5 tiles. */
+            for (int r = 1; r <= 5 && rf_collision_gate(nx, nz, g_map->walk) != RF_WALK_PASS; r++) {
+                for (int dx = -r; dx <= r; dx++) {
+                    for (int dz = -r; dz <= r; dz++) {
+                        int tx = nx + dx, tz = nz + dz;
+                        if (tx >= 0 && tz >= 0 && tx < rf_map_width(g_map) && tz < rf_map_height(g_map)) {
+                            if (rf_collision_gate(tx, tz, g_map->walk) == RF_WALK_PASS) {
+                                nx = tx; nz = tz; dx = r + 1; dz = r + 1; /* break out */
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        npc->ent.x = nx;
+        npc->ent.z = nz;
+        npc->facing = RF_FACING_W;
+        npc->clip_idle = rf_anim_file_load("converted/animations/01_surprise.rfca", err, sizeof(err));
+        if (npc->clip_idle) {
+            rf_anim_state_init(&npc->anim, npc->clip_idle);
+            npc->anim_state = RF_ENTITY_ANIM_IDLE;
+        }
+        if (!npc->model) {
+            printf("M3e: NPC model load failed: %s\n", err);
+        }
+    }
+
+    g_entities_loaded = 1;
+    printf("M3e: loaded %zu entities\n", g_entities.count);
+}
 
 /* Clamp a tile coordinate into [0, max-1] (spawn-tile safety). */
 static int rf_clamp_tile(int v, int max)
@@ -343,6 +427,9 @@ int main(int argc, char **argv)
         printf("M2: %zu interactable records loaded\n", g_map->record_count);
     }
 
+    /* Task M3e-3: load entities (player + NPC) after the map is ready. */
+    rf_entities_load();
+
     printf("Task L3 Prototype: Scene machine + sprite overlay\n");
     printf("Controls:\n");
     printf("  Title state (blue): Press ENTER to go to Map\n");
@@ -400,6 +487,21 @@ int main(int argc, char **argv)
             g_player_x = sprite_x;
             g_player_y = sprite_y;
 
+            /* Task M3e-3: sync player entity position + facing + anim state. */
+            rf_entity *pe = rf_entity_find_player(&g_entities);
+            if (pe) {
+                pe->ent.x = g_ent.x;
+                pe->ent.z = g_ent.z;
+                /* Update facing from velocity direction. */
+                if (g_ent.vx > 0) pe->facing = RF_FACING_E;
+                else if (g_ent.vx < 0) pe->facing = RF_FACING_W;
+                else if (g_ent.vz > 0) pe->facing = RF_FACING_S;
+                else if (g_ent.vz < 0) pe->facing = RF_FACING_N;
+                /* Walk when moving, idle when stopped. */
+                bool moving = (g_ent.vx != 0 || g_ent.vz != 0);
+                rf_entity_set_anim(pe, moving ? RF_ENTITY_ANIM_WALK : RF_ENTITY_ANIM_IDLE);
+            }
+
             /* Task M2: camera follows the player (centered, clamped to map). */
             int map_px_w = rf_map_width(g_map) * RF_TILE_PX;
             int map_px_h = rf_map_height(g_map) * RF_TILE_PX;
@@ -432,6 +534,9 @@ int main(int argc, char **argv)
         if (ctx.scene_state == 2) {
             rf_triggers_update(sprite_x, sprite_y, 16, 16);
         }
+
+        /* Task M3e-3: update all entity animations. */
+        rf_entity_list_update_anim(&g_entities);
 
         /* Clamp camera to map bounds (map-aware). When a map is loaded, use its
          * dimensions; otherwise fall back to the hardcoded camp_bg03 256×192. */
@@ -486,6 +591,46 @@ int main(int argc, char **argv)
                 rf_render_update_texture(render_buffer, RF_WINDOW_WIDTH,
                                          RF_WINDOW_HEIGHT);
             }
+
+            /* Task M3e-4: render entities (player + NPCs) as 3D models on the
+             * map. Each entity is rendered with its own world transform
+             * (position + facing + scale) into the render_buffer after the map.
+             * Uses a fixed camera looking down at the map plane. */
+            if (g_entities_loaded && g_entities.count > 0) {
+                /* Build a top-down camera centered on the player. */
+                rf_entity *pe = rf_entity_find_player(&g_entities);
+                float cx = pe ? (float)pe->ent.x * 8.0f : (float)(camera_x + RF_WINDOW_WIDTH / 2);
+                float cz = pe ? (float)pe->ent.z * 8.0f : (float)(camera_y + RF_WINDOW_HEIGHT / 2);
+                /* Camera above the map, looking down. */
+                g_entity_cam.eye[0] = cx;
+                g_entity_cam.eye[1] = 200.0f; /* height above map */
+                g_entity_cam.eye[2] = cz;
+                g_entity_cam.target[0] = cx;
+                g_entity_cam.target[1] = 0.0f;
+                g_entity_cam.target[2] = cz;
+                g_entity_cam.up[0] = 0.0f;
+                g_entity_cam.up[1] = 0.0f;
+                g_entity_cam.up[2] = 1.0f; /* +Z is up in world space */
+                g_entity_cam.fovy_deg = 60.0f;
+                g_entity_cam.aspect = (float)RF_WINDOW_WIDTH / (float)RF_WINDOW_HEIGHT;
+                g_entity_cam.near_z = 1.0f;
+                g_entity_cam.far_z = 500.0f;
+                g_entity_cam_ready = 1;
+
+                /* Clear zbuffer for entity rendering. */
+                for (int i = 0; i < RF_WINDOW_WIDTH * RF_WINDOW_HEIGHT; i++) {
+                    model_zbuf[i] = 1.0f;
+                }
+
+                /* Render each entity. */
+                for (size_t i = 0; i < g_entities.count; i++) {
+                    rf_entity_render(&g_entities.entities[i], render_buffer,
+                                     RF_WINDOW_WIDTH, RF_WINDOW_HEIGHT,
+                                     model_zbuf, &g_entity_cam);
+                }
+                rf_render_update_texture(render_buffer, RF_WINDOW_WIDTH,
+                                         RF_WINDOW_HEIGHT);
+            }
         } else {
             /* Other states: show gray */
             uint8_t *gray_buffer = (uint8_t *)malloc(RF_WINDOW_WIDTH * RF_WINDOW_HEIGHT * 4);
@@ -516,6 +661,13 @@ int main(int argc, char **argv)
     free(model_zbuf);
     if (g_model) {
         rf_model_file_free(g_model);
+    }
+    /* Task M3e-3: free entity resources. */
+    for (size_t i = 0; i < g_entities.count; i++) {
+        rf_entity *e = &g_entities.entities[i];
+        if (e->model) rf_model_file_free(e->model);
+        if (e->clip_idle) rf_anim_file_free(e->clip_idle);
+        if (e->clip_walk) rf_anim_file_free(e->clip_walk);
     }
     rf_sprite_destroy(player);
     rf_asset_free(scene);

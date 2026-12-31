@@ -286,3 +286,84 @@ in Ghidra, find the binding table, port it).
 extracted/fs/res/RAGNA.nsbmd`. Decodes BMD0→MDL0→Model→RenderCommandList with
 GBATEK command table (NOP/END/NODE_VIS/LOAD_STACK/BIND_MAT/DRAW_MESH/
 MUL_BONE*/SKIN_EQ/SCALE_UP/DOWN/UNK). Run: `--all` not implemented; pass paths.
+
+---
+
+# M3e-2 RE investigation — mesh→bone binding is NOT in any analyzable binary
+
+**Date**: 2026-12-31 · **Status**: static RE EXHAUSTED; binding located in
+runtime-only code. Decision needed from user (see §Decision).
+
+## Goal
+
+User chose option (b): find the game's actual mesh→bone binding via Ghidra RE
+for true skeletal animation (instead of the rigid-body approximation).
+
+## Decisive technical evidence (CONFIRMED)
+
+1. **Mesh GXFIFO command set is restricted.** GBATEK
+   `dsfiles3dvideobmd0nsbmdmodeldata.md` §VertexMesh lists the ONLY commands
+   allowed in a mesh blob: `NOP(00), MTX_RESTORE(14), MTX_SCALE(1B),
+   BEGIN_VTXS(40), END_VTXS(41), COLOR(20), NORMAL(21), TEXCOORD(22),
+   VTX_16(23), VTX_10(24), VTX_XY(25), VTX_XZ(26), VTX_YZ(27), VTX_DIFF(28)`.
+   Verified: RAGNA mesh0/mesh1 histograms (tools/probe_nsbmd.py) contain ONLY
+   these — **no MTX_LOAD(16/17), MTX_MULT(18/19/1A), MTX_PUSH(11), MTX_POP(12)**.
+   `observed − allowed = ∅` (script-checked). **Consequence:** a mesh blob
+   cannot push a bone matrix onto the GPU stack itself; the game must load the
+   bone matrix CPU-side (G3_LoadMtx / G3_MultMtx) before submitting each mesh.
+   So the binding is in **game code**, not the file.
+2. **GBATEK §BoneMatrices:** "A Model doesn't contain any actual bones or
+   skeleton information ... that has all been compiled down to an imperative
+   list of rendering commands that build up all the necessary skinning matrices
+   directly." RF1's RenderCommandList is empty/garbage (M3e-1 finding), so RF1
+   replaces that imperative list with its **own** ARM9/overlay code.
+3. **No format magic in any binary.** `BMD0`/`MDL0`/`BCA0`/`JNT0` absent from
+   arm9.bin, overlay_0.bin, overlay_1.bin, arm7.bin (python byte scan). The
+   NSBMD/NSBCA parse is done by stripped NitroSDK library code or is
+   runtime-generated — not statically locatable by magic.
+4. **No model/bone name strings in any binary.** `heimin`, `RAGNA`, `Bip01`,
+   `world_root` absent from arm9/overlay_0/arm7. The game does not embed
+   bone/mesh names for binding.
+5. **file_id 4849 (RAGNA) is not an immediate** in arm9 (search_instructions
+   scalar 4849 / 0x12F1 → 0 matches). It is loaded from a runtime data table
+   (consistent with J3 §5: file_ids selected from tables, no static ref).
+
+## Why static RE is exhausted
+
+The binding lives in code that is **not present as static analyzable bytes** in
+the artifacts we have:
+- The 3D engine / model-draw path is either in stripped NitroSDK library code
+  (no strings, no magic) or loaded/generated at runtime.
+- The map-load trace (M2) showed RAGNA.nsbmd opened via `FS_OpenFileFast` with
+  the file_id passed through a runtime-computed table — the consumer of that
+  id (the model loader + binder) was not statically resolvable (J3 §5 HYPOTHESIS
+  still open).
+- Fossil Fighters reference (`docs/reference/raw/projects/fossil-fighters-decomp`)
+  uses a **different** asset pipeline (tagged-block resources, tags
+  0x50/0x51/0x52/0x53, `M3DModel`/`MAnmModel`), NOT raw NSBMD/NSBCA — so it
+  does not reveal RF1's binding. Its `M3DModel::Draw` is also not decompiled.
+
+**Conclusion:** true skeletal animation cannot be recovered from static analysis
+of the available binaries. It requires either (A) a DeSmuME runtime trace that
+captures the GPU FIFO stream + bone matrices during a character draw (ground
+truth, but the user's DeSmuME build has had trap/capture difficulties), or
+(B) deeper RE of the NitroSDK 3D engine internals (large, open-ended).
+
+## Decision (needs user sign-off)
+
+Option (b) — true skeletal animation — is **not achievable from current
+evidence** without a runtime trace or major NitroSDK engine RE. Two paths:
+
+- **Path 1 (recommended for gate-1):** proceed with the **rigid-body animation**
+  approximation (M3e-2..M3e-4 as originally scoped): entities move/turn on the
+  map with the root bone matrix; NSBCA drives a whole-model bob/turn. Gets a
+  playable port to gate-1. Skeletal deformation deferred.
+- **Path 2 (true skeletal):** set up a DeSmuME GDB trace anchored on the model
+  draw (once the draw function is located via runtime trace), capture the
+  bone-matrix→mesh submission, decode the binding, port it. Higher faithfulness,
+  significantly more time, and depends on DeSmuME capture working reliably
+  (prior traps failed).
+
+**Recommendation:** Path 1 now (unblocks M3e-2..M3e-4 and gate-1), revisit
+Path 2 as a follow-up RE task if the user wants true limb animation. This is a
+**documented decision point**, not a silent downgrade.
